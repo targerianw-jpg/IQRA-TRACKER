@@ -1079,12 +1079,336 @@
     let activeModalChapterId = null;
     let confirmCallback = null;
     let toastTimer = null;
+    let liveSyncSource = null;
+    let lastLocalSaveAt = 0;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Local storage save issue:', err);
+      }
+      saveProgressEverywhere(state);
+    }
+
+    function applyThemeClass() {
+      document.documentElement.classList.toggle('dark', state.theme !== 'light');
+    }
+    applyThemeClass();
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyThemeClass();
+      saveState();
+    }
+
+    function toggleDataMenu() {
+      const dropdown = document.getElementById('data-menu-dropdown');
+      if (dropdown) dropdown.classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const textEl = document.getElementById('toast-message');
+      if (!banner || !textEl) return;
+      textEl.textContent = msg;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.id === 'tab-' + tabName;
+        btn.classList.toggle('bg-pw-indigo', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('dark:text-slate-400', !active);
+      });
+
+      const views = ['dashboard', 'planner', 'calendar', 'settings'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('hidden', v !== tabName);
+      });
+
+      if (tabName === 'planner') renderSyllabus();
+      if (tabName === 'calendar') renderBatchCalendar();
+      if (tabName === 'settings') populateSettingsForm();
+    }
+
+    function switchPlannerSubtab(subtab) {
+      state.plannerSubtab = subtab;
+      document.querySelectorAll('.planner-subtab').forEach(btn => {
+        const active = btn.id === 'subtab-' + subtab;
+        btn.classList.toggle('bg-pw-indigo', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('dark:text-slate-400', !active);
+      });
+
+      document.querySelectorAll('.planner-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== 'planner-panel-' + subtab);
+      });
+    }
+
+    function openDailyTimetableSection() {
+      switchTab('dashboard');
+      switchPlannerSubtab('timetable');
+      const panel = document.getElementById('planner-panel-timetable');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function onReferenceDateChange(val) {
+      if (!val) return;
+      state.referenceDate = val;
+      saveState();
+      renderAll();
+    }
+
+    function resetToLiveToday() {
+      state.referenceDate = getLocalTodayISO();
+      saveState();
+      renderAll();
+      showToast('Set anchor date to device today');
+    }
+
+    function syncToLiveBatchDate() {
+      state.referenceDate = getLocalTodayISO();
+      saveState();
+      renderAll();
+      showToast('Synced anchor date to live batch date');
+    }
+
+    function getNextSerialLectureForChapter(chap) {
+      if (!chap || !Array.isArray(chap.lectures)) return null;
+      const idx = chap.lectures.findIndex(l => !l.done);
+      if (idx === -1) return null;
+      return { lecture: chap.lectures[idx], index: idx };
+    }
+
+    function toggleSerialLecture(chapId, lecNum) {
+      const chap = state.chapters.find(c => c.id === chapId);
+      if (!chap || !Array.isArray(chap.lectures)) return;
+      const lec = chap.lectures.find(l => l.number === lecNum);
+      if (!lec) return;
+      lec.done = !lec.done;
+      if (lec.done) {
+        lec.completedOn = state.referenceDate;
+      } else {
+        delete lec.completedOn;
+      }
+      syncChapterCountersFromLectures(chap);
+      saveState();
+      renderAll();
+    }
+
+    function toggleLectureSubItem(chapId, lecNum, field) {
+      const chap = state.chapters.find(c => c.id === chapId);
+      if (!chap || !Array.isArray(chap.lectures)) return;
+      const lec = chap.lectures.find(l => l.number === lecNum);
+      if (!lec) return;
+      lec[field] = !lec[field];
+      if (field === 'done') {
+        if (lec.done) lec.completedOn = state.referenceDate;
+        else delete lec.completedOn;
+      }
+      syncChapterCountersFromLectures(chap);
+      saveState();
+      renderAll();
+    }
+
+    function buildSerialQueueForDate(dateKey, excludeRefs = []) {
+      const cap = Math.max(1, Number(state.config.maxLecturesPerDay) || 4.5);
+      const count = Math.ceil(cap);
+      const hasHalf = cap % 1 !== 0;
+
+      const usedSet = new Set(excludeRefs.map(r => `${r.chapterId}::${r.lecNumber}`));
+      const buckets = {};
+      SUBJECT_ORDER.forEach(sub => { buckets[sub] = []; });
+
+      state.chapters.forEach(chap => {
+        const sub = buckets[chap.subject] ? chap.subject : 'Physics';
+        (chap.lectures || []).forEach(lec => {
+          const key = `${chap.id}::${lec.number}`;
+          if (!lec.done && !usedSet.has(key)) {
+            buckets[sub].push({ chapterId: chap.id, lecNumber: lec.number });
+          }
+        });
+      });
+
+      const picked = [];
+      let round = 0;
+      let guard = 0;
+      while (picked.length < count && guard < 60) {
+        let addedInRound = false;
+        for (const sub of SUBJECT_ORDER) {
+          if (picked.length >= count) break;
+          if (buckets[sub][round]) {
+            picked.push({
+              ...buckets[sub][round],
+              isHalf: hasHalf && picked.length === count - 1
+            });
+            addedInRound = true;
+          }
+        }
+        if (!addedInRound) break;
+        round++;
+        guard++;
+      }
+
+      return picked;
+    }
+
+    function resolveQueueRefs(refs) {
+      return (refs || [])
+        .map(ref => {
+          const chap = state.chapters.find(c => c.id === ref.chapterId);
+          if (!chap) return null;
+          const lec = (chap.lectures || []).find(l => l.number === ref.lecNumber);
+          if (!lec) return null;
+          return { chapter: chap, lecture: lec, isHalf: Boolean(ref.isHalf) };
+        })
+        .filter(Boolean);
+    }
+
+    function getTodayLockedQueue() {
+      const dateKey = state.referenceDate;
+      if (!state.dailyLockedQueues) state.dailyLockedQueues = {};
+      let refs = state.dailyLockedQueues[dateKey];
+      if (!Array.isArray(refs) || refs.length === 0) {
+        refs = buildSerialQueueForDate(dateKey, []);
+        state.dailyLockedQueues[dateKey] = refs;
+        saveState();
+      }
+      return resolveQueueRefs(refs);
+    }
+
+    function getFutureSerialPlans(numDays) {
+      const plans = [];
+      const todayRefs = (state.dailyLockedQueues && state.dailyLockedQueues[state.referenceDate]) || [];
+      const reserved = [...todayRefs];
+
+      for (let d = 1; d <= numDays; d++) {
+        const dateISO = addDaysISO(state.referenceDate, d);
+        const sunday = isSundayISO(dateISO);
+        if (sunday) {
+          plans.push({ date: dateISO, isSunday: true, items: [] });
+          continue;
+        }
+        const dayRefs = buildSerialQueueForDate(dateISO, reserved);
+        reserved.push(...dayRefs);
+        plans.push({
+          date: dateISO,
+          isSunday: false,
+          items: resolveQueueRefs(dayRefs)
+        });
+      }
+      return plans;
+    }
+
+    function computeStats() {
+      const refDate = state.referenceDate || getLocalTodayISO();
+      let totalLectures = 0;
+      let completedLectures = 0;
+      let airedLectures = 0;
+      let totalDpps = 0;
+      let solvedDpps = 0;
+      let totalNotes = 0;
+      let completedNotes = 0;
+      let ncertDoneChapters = 0;
+      const pendingWatchedItems = [];
+
+      const bySubject = {};
+      SUBJECT_ORDER.forEach(sub => {
+        bySubject[sub] = {
+          total: 0,
+          done: 0,
+          dppTotal: 0,
+          dppDone: 0,
+          notesTotal: 0,
+          notesDone: 0
+        };
+      });
+
+      state.chapters.forEach(chap => {
+        syncChapterCountersFromLectures(chap);
+        const sub = bySubject[chap.subject] ? chap.subject : 'Physics';
+        const lecs = chap.lectures || [];
+        const chapDone = lecs.filter(l => l.done).length;
+        const chapDppDone = lecs.filter(l => l.dppDone).length;
+        const chapNotesDone = lecs.filter(l => l.notesDone).length;
+        const chapAired = lecs.filter(l => (l.date || chap.startDate) <= refDate).length;
+
+        totalLectures += lecs.length;
+        completedLectures += chapDone;
+        airedLectures += chapAired;
+        totalDpps += lecs.length;
+        solvedDpps += chapDppDone;
+        totalNotes += lecs.length;
+        completedNotes += chapNotesDone;
+        if (chap.ncertDone) ncertDoneChapters++;
+
+        bySubject[sub].total += lecs.length;
+        bySubject[sub].done += chapDone;
+        bySubject[sub].dppTotal += lecs.length;
+        bySubject[sub].dppDone += chapDppDone;
+        bySubject[sub].notesTotal += lecs.length;
+        bySubject[sub].notesDone += chapNotesDone;
+
+        lecs.forEach(lec => {
+          if (lec.done && (!lec.dppDone || !lec.notesDone)) {
+            pendingWatchedItems.push({ chapter: chap, lecture: lec });
+          }
+        });
+      });
+
+      const trueBacklog = Math.max(0, airedLectures - completedLectures);
+      const remainingLectures = Math.max(0, totalLectures - completedLectures);
+      const cap = Math.max(1, Number(state.config.maxLecturesPerDay) || 4.5);
+      const studyDaysNeeded = remainingLectures === 0 ? 0 : Math.ceil(remainingLectures / cap);
+
+      let calendarDaysNeeded = 0;
+      let remDays = studyDaysNeeded;
+      let cursor = 0;
+      while (remDays > 0 && cursor < 800) {
+        cursor++;
+        const dISO = addDaysISO(refDate, cursor);
+        if (!isSundayISO(dISO)) {
+          remDays--;
+        }
+        calendarDaysNeeded = cursor;
+      }
+      const finishDate = studyDaysNeeded === 0 ? refDate : addDaysISO(refDate, calendarDaysNeeded);
+
+      return {
+        totalChapters: state.chapters.length,
+        totalLectures,
+        completedLectures,
+        airedLectures,
+        trueBacklog,
+        remainingLectures,
+        totalDpps,
+        solvedDpps,
+        totalNotes,
+        completedNotes,
+        ncertDoneChapters,
+        pendingWatchedItems,
+        studyDaysNeeded,
+        finishDate,
+        bySubject
+      };
+    }
 
     const FIREBASE_DB_URL = 'https://iqra-tracker-sync-default-rtdb.asia-southeast1.firebasedatabase.app';
     const FIREBASE_SYNC_PATH = '/iqra_neet_2027_state.json';
 
     async function saveProgressEverywhere(nextState) {
       try {
+        lastLocalSaveAt = Date.now();
         await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -1107,326 +1431,60 @@
       }
     }
 
-    function saveState() {
+    function applyCloudStateSnapshot(cloudState) {
+      if (!cloudState || !Array.isArray(cloudState.chapters) || cloudState.chapters.length === 0) return;
+      state = {
+        ...createFreshState(),
+        ...cloudState,
+        dailyDiagnosisLogs: cloudState.dailyDiagnosisLogs || {},
+        config: { ...createFreshState().config, ...(cloudState.config || {}) },
+        faculties: { ...createFreshState().faculties, ...(cloudState.faculties || {}) }
+      };
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        saveProgressEverywhere(state);
       } catch (err) {
-        console.warn('Could not persist state to localStorage:', err);
+        console.warn('Could not cache cloud state to localStorage:', err);
       }
-    }
-
-    function applyThemeClass() {
-      const isDark = state.theme !== 'light';
-      document.documentElement.classList.toggle('dark', isDark);
-    }
-    applyThemeClass();
-
-    function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyThemeClass();
-      saveState();
-    }
-
-    function toggleDataMenu() {
-      const dd = document.getElementById('data-menu-dropdown');
-      if (dd) dd.classList.toggle('hidden');
-    }
-
-    function showToast(msg) {
-      const banner = document.getElementById('toast-banner');
-      const textEl = document.getElementById('toast-message');
-      if (!banner || !textEl) return;
-      textEl.textContent = msg;
-      banner.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 3400);
-    }
-
-    function onReferenceDateChange(val) {
-      if (!val) return;
-      state.referenceDate = val;
-      saveState();
       renderAll();
     }
 
-    function resetToLiveToday() {
-      state.referenceDate = getLocalTodayISO();
-      saveState();
-      renderAll();
-      showToast('Synced to today: ' + formatReadableDate(state.referenceDate));
-    }
+    function startLiveSync() {
+      if (typeof EventSource === 'undefined') return;
+      if (liveSyncSource) {
+        liveSyncSource.close();
+        liveSyncSource = null;
+      }
 
-    function syncToLiveBatchDate() {
-      state.referenceDate = getLocalTodayISO();
-      saveState();
-      renderAll();
-      showToast('Synced anchor to live batch date: ' + formatReadableDate(state.referenceDate));
-    }
+      const streamUrl = `${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`;
+      const es = new EventSource(streamUrl);
+      liveSyncSource = es;
 
-    function switchTab(tab) {
-      state.activeTab = tab;
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.id === 'tab-' + tab;
-        btn.classList.toggle('bg-pw-indigo', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('shadow-sm', active);
-        btn.classList.toggle('text-slate-600', !active);
-        btn.classList.toggle('dark:text-slate-400', !active);
-      });
-      document.getElementById('view-dashboard').classList.toggle('hidden', tab !== 'dashboard');
-      document.getElementById('view-planner').classList.toggle('hidden', tab !== 'planner');
-      document.getElementById('view-calendar').classList.toggle('hidden', tab !== 'calendar');
-      document.getElementById('view-settings').classList.toggle('hidden', tab !== 'settings');
-      if (tab === 'planner') renderSyllabus();
-      if (tab === 'calendar') renderBatchCalendar();
-      if (tab === 'settings') populateSettingsForm();
-    }
-
-    function switchPlannerSubtab(sub) {
-      state.plannerSubtab = sub;
-      document.querySelectorAll('.planner-subtab').forEach(btn => {
-        const active = btn.id === 'subtab-' + sub;
-        btn.classList.toggle('bg-pw-indigo', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('text-slate-600', !active);
-        btn.classList.toggle('dark:text-slate-400', !active);
-      });
-      document.querySelectorAll('.planner-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== 'planner-panel-' + sub);
-      });
-    }
-
-    function openDailyTimetableSection() {
-      switchTab('dashboard');
-      switchPlannerSubtab('timetable');
-      const panel = document.getElementById('planner-panel-timetable');
-      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function getNextSerialLectureForChapter(chap) {
-      if (!chap || !Array.isArray(chap.lectures)) return null;
-      const next = chap.lectures.find(l => !l.done);
-      return next ? { chapter: chap, lecture: next } : null;
-    }
-
-    function getSerialTracks() {
-      const tracks = {
-        Physics: [],
-        Chemistry: [],
-        Botany: [],
-        Zoology: []
-      };
-      state.chapters.forEach(chap => {
-        const trackKey =
-          chap.subject === 'Physics' ? 'Physics' :
-          (chap.subject === 'Physical Chemistry' || chap.subject === 'Organic Chemistry' || chap.subject === 'Inorganic Chemistry') ? 'Chemistry' :
-          chap.subject === 'Botany' ? 'Botany' : 'Zoology';
-        (chap.lectures || []).forEach(lec => {
-          if (!lec.done) {
-            tracks[trackKey].push({ chapter: chap, lecture: lec });
-          }
-        });
-      });
-      return tracks;
-    }
-
-    function buildBalancedSerialSlice(tracks, count, isHalfSlot) {
-      const trackKeys = ['Physics', 'Chemistry', 'Botany', 'Zoology'];
-      const picked = [];
-      let safety = 0;
-      while (picked.length < count && safety < 50) {
-        let addedInRound = false;
-        for (const key of trackKeys) {
-          if (picked.length >= count) break;
-          if (tracks[key] && tracks[key].length > 0) {
-            const nextItem = tracks[key].shift();
-            picked.push({
-              ...nextItem,
-              isHalf: isHalfSlot && picked.length === count - 1
+      es.addEventListener('put', event => {
+        // Skip echo updates right after this device writes to Firebase
+        if (Date.now() - lastLocalSaveAt < 1200) return;
+        try {
+          const payload = JSON.parse(event.data || '{}');
+          if (!payload || payload.data === null || typeof payload.data !== 'object') return;
+          if (payload.path === '/' || !payload.path) {
+            applyCloudStateSnapshot(payload.data);
+            showToast('Live synced from another device');
+          } else {
+            // Pull latest full state if a nested node changed
+            loadProgressEverywhere().then(latest => {
+              if (latest) {
+                applyCloudStateSnapshot(latest);
+                showToast('Live synced from another device');
+              }
             });
-            addedInRound = true;
           }
+        } catch (err) {
+          console.warn('Live sync stream parse issue:', err);
         }
-        if (!addedInRound) break;
-        safety++;
-      }
-      return picked;
-    }
-
-    function getTodayLockedQueue() {
-      const cap = Math.max(1, Number(state.config.maxLecturesPerDay) || 4.5);
-      const slotCount = Math.ceil(cap);
-      const isHalfSlot = cap % 1 !== 0;
-      const dateKey = state.referenceDate;
-
-      if (!state.dailyLockedQueues) state.dailyLockedQueues = {};
-      const existing = state.dailyLockedQueues[dateKey];
-
-      if (existing && Array.isArray(existing) && existing.length > 0) {
-        const resolved = [];
-        existing.forEach(ref => {
-          const chap = state.chapters.find(c => c.id === ref.chapterId);
-          if (!chap) return;
-          const lec = (chap.lectures || []).find(l => l.number === ref.lecNumber);
-          if (!lec) return;
-          resolved.push({ chapter: chap, lecture: lec, isHalf: Boolean(ref.isHalf) });
-        });
-        if (resolved.length > 0) return resolved;
-      }
-
-      const tracks = getSerialTracks();
-      const fresh = buildBalancedSerialSlice(tracks, slotCount, isHalfSlot);
-      state.dailyLockedQueues[dateKey] = fresh.map(item => ({
-        chapterId: item.chapter.id,
-        lecNumber: item.lecture.number,
-        isHalf: item.isHalf
-      }));
-      saveState();
-      return fresh;
-    }
-
-    function getFutureSerialPlans(daysCount) {
-      const cap = Math.max(1, Number(state.config.maxLecturesPerDay) || 4.5);
-      const slotCount = Math.ceil(cap);
-      const isHalfSlot = cap % 1 !== 0;
-
-      const todayQueue = getTodayLockedQueue();
-      const todaySet = new Set(todayQueue.map(x => `${x.chapter.id}::${x.lecture.number}`));
-
-      const tracks = getSerialTracks();
-      Object.keys(tracks).forEach(k => {
-        tracks[k] = tracks[k].filter(x => !todaySet.has(`${x.chapter.id}::${x.lecture.number}`));
       });
 
-      const plans = [];
-      for (let d = 1; d <= daysCount; d++) {
-        const iso = addDaysISO(state.referenceDate, d);
-        const sunday = isSundayISO(iso);
-        const items = sunday ? [] : buildBalancedSerialSlice(tracks, slotCount, isHalfSlot);
-        plans.push({ date: iso, isSunday: sunday, items });
-      }
-      return plans;
-    }
-
-    function toggleSerialLecture(chapterId, lecNumber) {
-      const chap = state.chapters.find(c => c.id === chapterId);
-      if (!chap || !Array.isArray(chap.lectures)) return;
-      const lec = chap.lectures.find(l => l.number === lecNumber);
-      if (!lec) return;
-
-      lec.done = !lec.done;
-      if (lec.done && !lec.completedOn) {
-        lec.completedOn = state.referenceDate || getLocalTodayISO();
-      } else if (!lec.done) {
-        lec.completedOn = null;
-      }
-      syncChapterCountersFromLectures(chap);
-      saveState();
-      renderAll();
-    }
-
-    function toggleLectureSubItem(chapterId, lecNumber, field) {
-      const chap = state.chapters.find(c => c.id === chapterId);
-      if (!chap || !Array.isArray(chap.lectures)) return;
-      const lec = chap.lectures.find(l => l.number === lecNumber);
-      if (!lec) return;
-
-      lec[field] = !lec[field];
-      if (field === 'done') {
-        lec.completedOn = lec.done ? (state.referenceDate || getLocalTodayISO()) : null;
-      }
-      syncChapterCountersFromLectures(chap);
-      saveState();
-      renderAll();
-      if (activeModalChapterId === chapterId) {
-        openChapterDetailModal(chapterId);
-      }
-    }
-
-    function computeStats() {
-      let totalLectures = 0;
-      let completedLectures = 0;
-      let airedLectures = 0;
-      let solvedDpps = 0;
-      let totalDpps = 0;
-      let ncertDoneChapters = 0;
-      const totalChapters = state.chapters.length;
-      const pendingWatchedItems = [];
-
-      const bySubject = {};
-      SUBJECT_ORDER.forEach(sub => {
-        bySubject[sub] = { total: 0, done: 0, dppTotal: 0, dppDone: 0, notesTotal: 0, notesDone: 0 };
-      });
-
-      const refDate = state.referenceDate || getLocalTodayISO();
-      state.chapters.forEach(chap => {
-        syncChapterCountersFromLectures(chap);
-        const sub = chap.subject || 'Physics';
-        if (!bySubject[sub]) {
-          bySubject[sub] = { total: 0, done: 0, dppTotal: 0, dppDone: 0, notesTotal: 0, notesDone: 0 };
-        }
-        const lecs = chap.lectures || [];
-        const chapTotal = lecs.length;
-        const chapDone = lecs.filter(l => l.done).length;
-        const chapAired = lecs.filter(l => l.date && l.date <= refDate).length;
-        const chapDppsSolved = lecs.filter(l => l.dppDone).length;
-        const chapNotesDone = lecs.filter(l => l.notesDone).length;
-
-        totalLectures += chapTotal;
-        completedLectures += chapDone;
-        airedLectures += chapAired;
-        totalDpps += chapTotal;
-        solvedDpps += chapDppsSolved;
-        if (chap.ncertDone) ncertDoneChapters++;
-
-        lecs.forEach(l => {
-          if (l.done && (!l.dppDone || !l.notesDone)) {
-            pendingWatchedItems.push({ chapter: chap, lecture: l });
-          }
-        });
-
-        bySubject[sub].total += chapTotal;
-        bySubject[sub].done += chapDone;
-        bySubject[sub].dppTotal += chapTotal;
-        bySubject[sub].dppDone += chapDppsSolved;
-        bySubject[sub].notesTotal += chapTotal;
-        bySubject[sub].notesDone += chapNotesDone;
-      });
-
-      const trueBacklog = Math.max(0, airedLectures - completedLectures);
-      const remainingLectures = Math.max(0, totalLectures - completedLectures);
-      const cap = Math.max(1, Number(state.config.maxLecturesPerDay) || 4.5);
-      const studyDaysNeeded = remainingLectures > 0 ? Math.ceil(remainingLectures / cap) : 0;
-
-      let finishDate = refDate;
-      let addedStudyDays = 0;
-      let cursorOffset = 0;
-      while (addedStudyDays < studyDaysNeeded && cursorOffset < 730) {
-        cursorOffset++;
-        const candidate = addDaysISO(refDate, cursorOffset);
-        if (!isSundayISO(candidate)) {
-          addedStudyDays++;
-          finishDate = candidate;
-        }
-      }
-
-      return {
-        totalLectures,
-        completedLectures,
-        airedLectures,
-        trueBacklog,
-        remainingLectures,
-        solvedDpps,
-        totalDpps,
-        ncertDoneChapters,
-        totalChapters,
-        bySubject,
-        pendingWatchedItems,
-        studyDaysNeeded,
-        finishDate
+      es.onerror = () => {
+        // EventSource automatically reconnects; keep silent unless needed
       };
     }
 
@@ -2818,17 +2876,9 @@
       (async () => {
         const cloudState = await loadProgressEverywhere();
         if (cloudState && Array.isArray(cloudState.chapters) && cloudState.chapters.length > 0) {
-          state = {
-            ...createFreshState(),
-            ...cloudState,
-            dailyDiagnosisLogs: cloudState.dailyDiagnosisLogs || {},
-            config: { ...createFreshState().config, ...(cloudState.config || {}) },
-            faculties: { ...createFreshState().faculties, ...(cloudState.faculties || {}) }
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          applyThemeClass();
-          renderAll();
+          applyCloudStateSnapshot(cloudState);
         }
+        startLiveSync();
       })();
     });
   </script>
