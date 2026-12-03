@@ -1030,7 +1030,45 @@
         mistakes: []
       };
     }
+const SYNC_URL = "https://iqra-tracker-sync-default-rtdb.asia-southeast1.firebasedatabase.app/iqra_state.json";
 
+async function saveProgressEverywhere(stateObj) {
+  const payload = {
+    updatedAt: Date.now(),
+    data: stateObj
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+  try {
+    await fetch(SYNC_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    console.warn("Saved locally only.", err);
+  }
+}
+
+async function loadProgressEverywhere() {
+  const localRaw = localStorage.getItem(STORAGE_KEY);
+  const localParsed = localRaw ? JSON.parse(localRaw) : null;
+
+  try {
+    const res = await fetch(SYNC_URL);
+    if (res.ok) {
+      const remoteParsed = await res.json();
+      if (remoteParsed && (!localParsed || remoteParsed.updatedAt >= localParsed.updatedAt)) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteParsed));
+        return remoteParsed.data;
+      }
+    }
+  } catch (err) {
+    console.warn("Using local copy.", err);
+  }
+
+  return localParsed ? localParsed.data : null;
+}
     function loadState() {
       try {
         let raw = localStorage.getItem(STORAGE_KEY);
@@ -1092,7 +1130,14 @@
         return createFreshState();
       }
     }
-
+(async () => {
+  const cloudState = await loadProgressEverywhere();
+  if (cloudState && Array.isArray(cloudState.chapters) && cloudState.chapters.length > 0) {
+    state = cloudState;
+    if (typeof render === "function") render();
+    if (typeof applyThemeClass === "function") applyThemeClass();
+  }
+})();
     let state = loadState();
     let activeModalChapterId = null;
     let confirmCallback = null;
@@ -1103,6 +1148,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+saveProgressEverywhere(state);
       } catch (err) {
         console.warn('Could not persist state to localStorage:', err);
       }
@@ -2839,7 +2885,7 @@
 
     function closeImportModal() {
       const modal = document.getElementById('import-chapter-modal');
-      modal.classList.add('hidden');
+      modal.classList.add('hidden<button type="submit" class="sm:co');
       modal.classList.remove('flex');
     }
 
