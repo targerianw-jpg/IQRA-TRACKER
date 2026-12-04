@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
+    // Configure Tailwind CSS with custom brand palette and class-based dark mode
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -38,6 +39,134 @@
     }
     .slot-flash-icon {
       animation: slotFlashBeacon 1.15s ease-in-out infinite;
+    }
+    @keyframes activeSlotPulseCard {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.22), 0 12px 24px -12px rgba(244, 63, 94, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(244, 63, 94, 0.04), 0 16px 28px -10px rgba(244, 63, 94, 0.45); }
+    }
+    .ongoing-alert-card {
+      animation: activeSlotPulseCard 2s ease-in-out infinite;
+    }
+    @keyframes urgentBannerSweep {
+      0%, 100% { border-color: rgba(244, 63, 94, 0.45); }
+      50% { border-color: rgba(245, 158, 11, 0.75); }
+    }
+    .radar-urgent-banner {
+      animation: urgentBannerSweep 2.2s ease-in-out infinite;
+    }
+
+    .salah-header-widget {
+      display: flex; align-items: center; justify-content: center; gap: 0.3rem;
+      padding: 0.25rem 0.45rem; border-radius: 0.8rem; flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(16,185,129,0.14), rgba(16,185,129,0.05));
+      border: 1px solid rgba(16,185,129,0.35);
+    }
+    .salah-header-icon { font-size: 0.8rem; }
+    .salah-header-times { display: flex; align-items: center; justify-content: center; gap: 0.2rem; flex-wrap: wrap; }
+    .salah-header-item {
+      display: inline-flex; align-items: center; gap: 0.15rem;
+      padding: 0.1rem 0.3rem; border-radius: 0.5rem;
+      background: rgba(255,255,255,0.85); border: 1px solid rgba(16,185,129,0.28);
+      font-size: 8.5px; font-weight: 900; color: #047857; white-space: nowrap;
+    }
+    .dark .salah-header-item { background: rgba(15,23,42,0.85); border-color: rgba(16,185,129,0.32); color: #6ee7b7; }
+    .salah-header-item input {
+      width: 4rem; border: none; background: transparent; color: inherit;
+      font-size: 8.5px; font-weight: 800; text-align: center; padding: 0;
+    }
+    .salah-header-item input:focus { outline: 2px solid rgba(16,185,129,0.55); border-radius: 0.25rem; }
+    .salah-next-badge {
+      padding: 0.12rem 0.4rem; border-radius: 9999px;
+      background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.35);
+      color: #047857; font-size: 8.5px; font-weight: 900; white-space: nowrap;
+    }
+    .dark .salah-next-badge { color: #6ee7b7; }
+
+    @keyframes upcomingSalahFlash {
+      0%, 100% {
+        background: rgba(255,255,255,0.9);
+        border-color: rgba(16,185,129,0.35);
+        box-shadow: 0 0 0 0 rgba(16,185,129,0.55);
+        transform: scale(1);
+      }
+      50% {
+        background: rgba(16,185,129,0.28);
+        border-color: rgba(16,185,129,1);
+        box-shadow: 0 0 0 7px rgba(16,185,129,0), 0 0 18px rgba(16,185,129,0.65);
+        transform: scale(1.06);
+      }
+    }
+    .salah-upcoming-flash { animation: upcomingSalahFlash 1.15s ease-in-out infinite; }
+    .dark .salah-upcoming-flash {
+      background: rgba(16,185,129,0.25);
+      border-color: rgba(110,231,183,1);
+    }
+
+    @keyframes salahNextBadgeFlash {
+      0%, 100% {
+        background: rgba(16,185,129,0.16);
+        border-color: rgba(16,185,129,0.35);
+        box-shadow: 0 0 0 0 rgba(16,185,129,0.55);
+        transform: scale(1);
+      }
+      50% {
+        background: rgba(16,185,129,0.35);
+        border-color: rgba(16,185,129,1);
+        box-shadow: 0 0 0 7px rgba(16,185,129,0), 0 0 18px rgba(16,185,129,0.7);
+        transform: scale(1.06);
+      }
+    }
+    .salah-next-badge { animation: salahNextBadgeFlash 1.15s ease-in-out infinite; }
+
+    .daily-stat-card {
+      border-radius: 1rem; padding: 0.8rem; text-align: center;
+      background: linear-gradient(135deg, rgba(99,102,241,0.10), rgba(16,185,129,0.10));
+      border: 1px solid rgba(99,102,241,0.22);
+    }
+    .daily-stat-card span { display: block; font-size: 10px; font-weight: 900; text-transform: uppercase; color: #64748b; }
+    .dark .daily-stat-card span { color: #94a3b8; }
+    .daily-stat-card strong { display: block; margin-top: 0.2rem; font-size: 1.4rem; font-weight: 900; color: #4f46e5; }
+    .dark .daily-stat-card strong { color: #a5b4fc; }
+    .daily-chart-card {
+      border-radius: 1.25rem; padding: 0.9rem; border: 1px solid rgba(148,163,184,0.25);
+      background: rgba(248,250,252,0.75);
+    }
+    .dark .daily-chart-card { background: rgba(15,23,42,0.55); border-color: rgba(31,41,55,0.9); }
+    .daily-bar-chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.3rem; height: 140px; margin-top: 0.75rem; }
+    .daily-bar-column { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.25rem; height: 100%; }
+    .daily-bar-value { font-size: 9px; font-weight: 900; color: #334155; }
+    .dark .daily-bar-value { color: #cbd5e1; }
+    .daily-bar {
+      width: 70%; max-width: 26px; border-radius: 0.45rem 0.45rem 0.15rem 0.15rem;
+      background: linear-gradient(180deg, #6366f1, #4f46e5);
+      box-shadow: 0 4px 10px rgba(79,70,229,0.25);
+      transition: height 0.5s ease;
+    }
+    .daily-bar.hours { background: linear-gradient(180deg, #34d399, #059669); box-shadow: 0 4px 10px rgba(5,150,105,0.25); }
+    .daily-bar.dpp { background: linear-gradient(180deg, #fbbf24, #d97706); box-shadow: 0 4px 10px rgba(217,119,6,0.25); }
+    .daily-bar.backlog { background: linear-gradient(180deg, #fb7185, #e11d48); box-shadow: 0 4px 10px rgba(225,29,72,0.25); }
+    .daily-bar-label { font-size: 9px; font-weight: 800; color: #64748b; }
+    .dark .daily-bar-label { color: #94a3b8; }
+    .daily-mix-chart { display: flex; flex-direction: column; gap: 0.55rem; }
+    .daily-mix-row { display: grid; grid-template-columns: 5.5rem 1fr 2.6rem; align-items: center; gap: 0.5rem; }
+    .daily-mix-label { font-size: 10px; font-weight: 900; color: #475569; }
+    .dark .daily-mix-label { color: #cbd5e1; }
+    .daily-mix-track { height: 0.65rem; border-radius: 999px; background: rgba(148,163,184,0.22); overflow: hidden; }
+    .daily-mix-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+    .daily-mix-value { font-size: 10px; font-weight: 900; text-align: right; color: #334155; }
+    .dark .daily-mix-value { color: #e2e8f0; }
+    .daily-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; font-size: 10px; font-weight: 800; color: #475569; }
+    .dark .daily-legend { color: #cbd5e1; }
+    .daily-legend i { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 999px; margin-right: 0.25rem; }
+    .daily-report-field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .daily-report-field span { font-size: 10px; font-weight: 900; text-transform: uppercase; color: #64748b; }
+    .dark .daily-report-field span { color: #94a3b8; }
+    .daily-report-field input, .daily-report-field textarea {
+      width: 100%; border-radius: 0.75rem; border: 1px solid #e2e8f0;
+      background: #f8fafc; padding: 0.5rem 0.65rem; font-size: 12px; font-weight: 600;
+    }
+    .dark .daily-report-field input, .dark .daily-report-field textarea {
+      background: rgba(15,23,42,0.85); border-color: #1f2937; color: #e2e8f0;
     }
   </style>
 </head>
@@ -69,9 +198,12 @@
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">IQRA · NEET 2027</h1>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">IQRA</h1>
               <span class="px-2.5 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
                 CHRONICLE 360° • اقرأ
+              </span>
+              <span id="cloud-sync-pill" class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
+                ● LIVE SYNC
               </span>
             </div>
             <p id="header-date-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
@@ -101,7 +233,29 @@
           </button>
         </nav>
 
-        <div class="flex items-center gap-2">
+        <!-- Right-aligned Live Date & Larger Clock Time + Action Controls -->
+        <div class="flex items-center gap-2 sm:gap-2.5 ml-auto">
+          <div id="header-date-clock-widget" class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-center gap-2 sm:gap-3 shadow-sm w-full lg:w-auto">
+            <span id="header-live-date-badge" class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+              📅 Syncing...
+            </span>
+            <span class="text-slate-300 dark:text-slate-700 font-bold">|</span>
+            <span id="header-live-clock-badge" class="font-mono text-base sm:text-lg font-black text-pw-indigo dark:text-indigo-400 tabular-nums tracking-tight whitespace-nowrap">
+              🕒 Syncing...
+            </span>
+            <span class="text-slate-300 dark:text-slate-700 font-bold">|</span>
+            <div class="salah-header-widget">
+              <span class="salah-header-icon">🕌</span>
+              <div class="salah-header-times">
+                <label id="salah-wrap-fajr" class="salah-header-item"><span>Fajr</span><input id="salah-fajr" type="time" value="05:30" onchange="onSalahTimeChange()" /></label>
+                <label id="salah-wrap-dhuhr" class="salah-header-item"><span>Dhuhr</span><input id="salah-dhuhr" type="time" value="12:30" onchange="onSalahTimeChange()" /></label>
+                <label id="salah-wrap-asr" class="salah-header-item"><span>Asr</span><input id="salah-asr" type="time" value="15:45" onchange="onSalahTimeChange()" /></label>
+                <label id="salah-wrap-maghrib" class="salah-header-item"><span>Maghrib</span><input id="salah-maghrib" type="time" value="18:05" onchange="onSalahTimeChange()" /></label>
+                <label id="salah-wrap-isha" class="salah-header-item"><span>Isha</span><input id="salah-isha" type="time" value="19:25" onchange="onSalahTimeChange()" /></label>
+              </div>
+              <span id="salah-next-badge" class="salah-next-badge">Next: --</span>
+            </div>
+          </div>
           <button type="button" onclick="openImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo/10 hover:bg-pw-indigo/20 text-pw-indigo dark:text-indigo-300 border border-pw-indigo/25 transition">
             + Add Custom Chapter
           </button>
@@ -136,23 +290,53 @@
 
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
-      <!-- Top Bar: Previous / Ongoing / Upcoming (Independent from Today's Target + Lecture/DPP/Notes) -->
-      <section id="top-timeslot-tracker-strip" class="bg-white dark:bg-pw-darkCard border border-slate-200/80 dark:border-pw-darkBorder rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-sm">
+      <!-- Top Bar: Previous / Ongoing / Upcoming -->
+      <section id="top-timeslot-tracker-strip" class="relative overflow-hidden bg-gradient-to-br from-white via-rose-500/[0.04] to-amber-500/[0.05] dark:from-pw-darkCard dark:via-rose-950/25 dark:to-amber-950/20 border-2 border-rose-500/35 dark:border-rose-500/45 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-xl shadow-rose-500/[0.07]">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="slot-flash-icon inline-flex h-3 w-3 rounded-full bg-rose-500 shrink-0"></span>
-            <h2 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="slot-flash-icon inline-flex h-3.5 w-3.5 rounded-full bg-rose-500 shrink-0"></span>
+            <h2 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">
               Live Timeslot Radar • Previous / Ongoing / Upcoming
             </h2>
+            <span id="radar-live-alert-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500 text-white shadow-sm shadow-rose-500/35">
+              ● ON-AIR ALERT
+            </span>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span id="top-live-device-clock" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-pw-indigo/15 text-pw-indigo dark:text-indigo-300">
+            <button id="radar-sound-toggle-btn" type="button" onclick="toggleRadarSoundAlert()" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/35 transition" title="Toggle gentle slot reminder chime">
+              🔔 Chime: ON
+            </button>
+            <span id="top-live-device-clock" class="px-3 py-1 rounded-xl text-xs font-mono font-black bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 tabular-nums">
               🕒 Device Syncing...
             </span>
-            <button type="button" onclick="openDailyTimetableSection()" class="px-3 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <button type="button" onclick="openDailyTimetableSection()" class="px-3 py-1 rounded-xl text-[11px] font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white shadow-sm transition">
               Open Daily Timetable →
             </button>
           </div>
+        </div>
+        <div id="radar-urgent-reminder-banner" class="radar-urgent-banner rounded-2xl px-3.5 py-2.5 bg-gradient-to-r from-rose-500/15 via-amber-500/15 to-pw-indigo/15 dark:from-rose-500/20 dark:via-amber-500/15 dark:to-indigo-500/20 border border-rose-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-base shrink-0">🚨</span>
+            <div class="min-w-0">
+              <div id="radar-reminder-headline" class="text-xs font-black text-rose-700 dark:text-rose-200 truncate">
+                CRITICAL STUDY REMINDER: Stay locked on your active schedule block
+              </div>
+              <div id="radar-reminder-subtext" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">
+                Complete Lecture + DPP + Notes before switching focus.
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="radar-slot-countdown-pill" class="px-2.5 py-1 rounded-xl text-[11px] font-mono font-black bg-slate-900/80 dark:bg-white/15 text-amber-300 tabular-nums">
+              --m left
+            </span>
+            <button id="radar-ack-btn" type="button" onclick="acknowledgeActiveRadarSlot()" class="px-3 py-1 rounded-xl text-[11px] font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+              Acknowledge
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
+          <div id="radar-slot-progress-bar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
         <div id="top-prev-ongoing-upcoming-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
       </section>
@@ -269,7 +453,7 @@
               </div>
               <div class="py-2.5 flex items-center justify-between gap-2">
                 <span class="text-slate-500 dark:text-slate-400 font-medium">Daily DPP + NCERT Target</span>
-                <span class="font-bold text-right">2.0 hrs/day</span>
+                <span id="engine-dpp-ncert-hrs" class="font-bold text-right">2.0 hrs/day</span>
               </div>
               <div class="pt-3 pb-1 flex items-center justify-between gap-2">
                 <span class="font-extrabold text-sm">Sustainable Study / Day</span>
@@ -384,68 +568,67 @@
               </span>
             </div>
             <div id="fourteen-day-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </div>
 
-        <!-- Subtab 3b: Full Day-by-Day Diagnosis -->
-        <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-extrabold flex items-center gap-2">
-                <span>🩺</span> Full Day-by-Day Study Diagnosis
-              </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">
-                Inspect each day’s completed lectures, lecture watch hours, and time spent on DPP, NCERT, and revision.
-              </p>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="diagnosis-streak-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
-                🔥 0-Day Streak
-              </span>
-              <span id="diagnosis-avg-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-pw-indigo/15 text-pw-indigo dark:text-indigo-300">
-                Avg 0.0h / Day
-              </span>
+            <!-- Full Day-by-Day Diagnosis -->
+            <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-extrabold flex items-center gap-2">
+                    <span>🩺</span> Full Day-by-Day Study Diagnosis
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">
+                    Inspect each day’s completed lectures, lecture watch hours, and time spent on DPP, NCERT, and revision.
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="diagnosis-streak-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+                    🔥 0-Day Streak
+                  </span>
+                  <span id="diagnosis-avg-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-pw-indigo/15 text-pw-indigo dark:text-indigo-300">
+                    Avg 0.0h / Day
+                  </span>
+                </div>
+              </div>
+
+              <!-- Log / Adjust Time Spent on DPP, NCERT & Revision for Any Date -->
+              <form onsubmit="saveDayDiagnosisLog(event)" class="rounded-2xl bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800 p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div class="sm:col-span-3">
+                  <label for="diag-date-input" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                    Day to Diagnose
+                  </label>
+                  <input id="diag-date-input" type="date" onchange="syncDiagnosisFormForDate(this.value)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="diag-lec-hrs-override" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                    Lec Hrs (Auto/Edit)
+                  </label>
+                  <input id="diag-lec-hrs-override" type="number" step="0.1" min="0" max="24" placeholder="Auto" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="diag-dpp-hrs" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                    DPP / PYQ Hrs
+                  </label>
+                  <input id="diag-dpp-hrs" type="number" step="0.25" min="0" max="16" value="1.5" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="diag-ncert-hrs" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                    NCERT / Rev Hrs
+                  </label>
+                  <input id="diag-ncert-hrs" type="number" step="0.25" min="0" max="16" value="1.0" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs font-bold" />
+                </div>
+                <div class="sm:col-span-3 flex gap-2">
+                  <input id="diag-note-input" type="text" placeholder="Day note / bottleneck..." class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs" />
+                  <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white shrink-0 transition">
+                    Save Day
+                  </button>
+                </div>
+              </form>
+
+              <div id="daily-diagnosis-list" class="space-y-2.5 max-h-[420px] overflow-y-auto custom-scroll pr-1"></div>
             </div>
           </div>
 
-          <!-- Log / Adjust Time Spent on DPP, NCERT & Revision for Any Date -->
-          <form onsubmit="saveDayDiagnosisLog(event)" class="rounded-2xl bg-slate-50/90 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800 p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-            <div class="sm:col-span-3">
-              <label for="diag-date-input" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                Day to Diagnose
-              </label>
-              <input id="diag-date-input" type="date" onchange="syncDiagnosisFormForDate(this.value)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-bold" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="diag-lec-hrs-override" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                Lec Hrs (Auto/Edit)
-              </label>
-              <input id="diag-lec-hrs-override" type="number" step="0.1" min="0" max="24" placeholder="Auto" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs font-bold" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="diag-dpp-hrs" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                DPP / PYQ Hrs
-              </label>
-              <input id="diag-dpp-hrs" type="number" step="0.25" min="0" max="16" value="1.5" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs font-bold" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="diag-ncert-hrs" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-                NCERT / Rev Hrs
-              </label>
-              <input id="diag-ncert-hrs" type="number" step="0.25" min="0" max="16" value="1.0" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs font-bold" />
-            </div>
-            <div class="sm:col-span-3 flex gap-2">
-              <input id="diag-note-input" type="text" placeholder="Day note / bottleneck..." class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs" />
-              <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white shrink-0 transition">
-                Save Day
-              </button>
-            </div>
-          </form>
-
-          <div id="daily-diagnosis-list" class="space-y-2.5 max-h-[420px] overflow-y-auto custom-scroll pr-1"></div>
-        </div>
-      </div>
-
-      <!-- Subtab 4: Daily Timetable -->
+          <!-- Subtab 4: Daily Timetable -->
           <div id="planner-panel-timetable" class="planner-panel hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
@@ -462,18 +645,41 @@
               <span id="timetable-hours-badge" class="text-xs font-extrabold text-emerald-500">Active blocks</span>
             </div>
 
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+                <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Today’s Focus</h4>
+                <div id="timetable-summary" class="space-y-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300"></div>
+              </div>
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+                <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Time Allocation</h4>
+                <div id="timetable-time-allocation" class="space-y-1.5"></div>
+              </div>
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+                <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Calendar Sync</h4>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Export this timetable as an .ics file, then import it into Google Calendar. Each task includes a 10-minute notification.</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="exportTimetableToICS()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white">📅 Export .ics</button>
+                  <button type="button" onclick="exportRecurringTimetableToICS()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-500 hover:bg-amber-600 text-white">🔁 Export 14-Day Repeating Timetable</button>
+                  <button type="button" onclick="exportTimetableToGoogleCalendar()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white">Open Google Calendar</button>
+                </div>
+              </div>
+            </div>
+
             <form onsubmit="addTimetableSlot(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <input id="tt-time-input" type="text" required placeholder="e.g., 08:00 PM - 09:00 PM" class="sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
-              <input id="tt-title-input" type="text" required placeholder="Custom block title..." class="sm:col-span-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs" />
-              <select id="tt-tag-input" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-2 text-xs font-bold">
-                <option value="Study">Study</option>
-                <option value="Practice">Practice</option>
-                <option value="Revision">Revision</option>
-                <option value="Break">Break</option>
+              <input id="tt-start-input" type="time" required value="08:00" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
+              <input id="tt-end-input" type="time" required value="09:00" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
+              <input id="tt-title-input" type="text" required placeholder="Task / lecture title..." class="sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs" />
+              <select id="tt-subject-input" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-2 text-xs font-bold">
+                <option>Physics</option><option>Physical Chemistry</option><option>Organic Chemistry</option><option>Inorganic Chemistry</option><option>Botany</option><option>Zoology</option><option>Revision</option><option>Test</option><option>Break</option>
               </select>
-              <button type="submit" class="sm:col-span-1 px-3 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white">
-                +
-              </button>
+              <select id="tt-tag-input" class="sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-2 text-xs font-bold">
+                <option value="Study">Study</option><option value="Practice">Practice</option><option value="Revision">Revision</option><option value="Break">Break</option>
+              </select>
+              <select id="tt-priority-input" class="sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-2 text-xs font-bold">
+                <option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option>
+              </select>
+              <input id="tt-notes-input" type="text" placeholder="Target / notes..." class="sm:col-span-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs" />
+              <button type="submit" class="sm:col-span-3 px-3 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white">+ Add Task</button>
             </form>
 
             <div id="timetable-slots-list" class="space-y-2"></div>
@@ -535,6 +741,94 @@
             </div>
           </div>
         </div>
+
+        <!-- DAY-TO-DAY DAILY REPORT (360 COMMAND ONLY) -->
+        <section id="daily-report-section" class="bg-white dark:bg-pw-darkCard border border-slate-200/80 dark:border-pw-darkBorder rounded-3xl p-4 sm:p-5 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg sm:text-xl font-black tracking-tight">Day-to-Day Daily Report</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">Visual daily performance: lectures, study hours, DPP/PYQs, revision, and backlog clearance.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="daily-report-date" type="date" onchange="renderDailyReportSection()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs font-bold" />
+              <button type="button" onclick="openDailyEntryModal()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">+ Add Today’s Report</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="daily-stat-card"><span>Lectures</span><strong id="daily-total-lectures">0</strong></div>
+            <div class="daily-stat-card"><span>Study Hours</span><strong id="daily-total-hours">0</strong></div>
+            <div class="daily-stat-card"><span>DPP / PYQs</span><strong id="daily-total-dpp">0</strong></div>
+            <div class="daily-stat-card"><span>Backlog Cleared</span><strong id="daily-total-backlog">0</strong></div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div class="daily-chart-card">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-black uppercase tracking-wider">Last 7 Days • Lectures</h4>
+                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Bars update automatically</span>
+              </div>
+              <div id="daily-lectures-chart" class="daily-bar-chart"></div>
+            </div>
+            <div class="daily-chart-card">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-black uppercase tracking-wider">Last 7 Days • Study Hours</h4>
+                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Target: consistent daily effort</span>
+              </div>
+              <div id="daily-hours-chart" class="daily-bar-chart"></div>
+            </div>
+            <div class="daily-chart-card">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-black uppercase tracking-wider">Last 7 Days • DPP / PYQs</h4>
+                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Practice consistency</span>
+              </div>
+              <div id="daily-dpp-chart" class="daily-bar-chart"></div>
+            </div>
+            <div class="daily-chart-card">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-black uppercase tracking-wider">Last 7 Days • Backlog Cleared</h4>
+                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Reduce pending lectures</span>
+              </div>
+              <div id="daily-backlog-chart" class="daily-bar-chart"></div>
+            </div>
+          </div>
+
+          <div class="daily-chart-card">
+            <h4 class="text-xs font-black uppercase tracking-wider mb-3">7-Day Activity Mix</h4>
+            <div id="daily-mix-chart" class="daily-mix-chart"></div>
+            <div class="daily-legend">
+              <span><i class="bg-indigo-500"></i>Lectures</span>
+              <span><i class="bg-emerald-500"></i>Study Hours</span>
+              <span><i class="bg-amber-500"></i>DPP / PYQs</span>
+              <span><i class="bg-rose-500"></i>Backlog Cleared</span>
+            </div>
+          </div>
+
+          <div id="daily-report-status" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400"></div>
+        </section>
+
+        <!-- Daily Report Entry Modal -->
+        <div id="daily-entry-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+          <div class="max-w-2xl mx-auto bg-white dark:bg-pw-darkCard border border-slate-200 dark:border-pw-darkBorder rounded-3xl p-4 sm:p-5 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-black">Add Daily Report</h3>
+              <button type="button" onclick="closeDailyEntryModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <label class="daily-report-field"><span>Lectures</span><input id="daily-lectures" type="number" min="0" step="0.5" placeholder="0" /></label>
+              <label class="daily-report-field"><span>Study Hours</span><input id="daily-hours" type="number" min="0" step="0.25" placeholder="0" /></label>
+              <label class="daily-report-field"><span>DPP / PYQs</span><input id="daily-dpp" type="number" min="0" placeholder="0" /></label>
+              <label class="daily-report-field"><span>Revision Minutes</span><input id="daily-revision" type="number" min="0" placeholder="0" /></label>
+              <label class="daily-report-field"><span>Tests / Mocks</span><input id="daily-tests" type="number" min="0" placeholder="0" /></label>
+              <label class="daily-report-field"><span>Backlog Cleared</span><input id="daily-backlog" type="number" min="0" step="0.5" placeholder="0" /></label>
+            </div>
+            <label class="daily-report-field"><span>Notes</span><textarea id="daily-notes" rows="2" placeholder="What did you complete or improve today?"></textarea></label>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" onclick="closeDailyEntryModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Cancel</button>
+              <button type="button" onclick="saveDailyReport()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white">Save Report</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- TAB 2: LECTURE PLANNER & CHAPTERS -->
@@ -591,7 +885,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              <label for="cfg-max-lecs" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                 Max Lectures / Day Cap
               </label>
               <select id="cfg-max-lecs" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2.5 text-sm font-bold">
@@ -604,7 +898,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              <label for="cfg-playback-speed" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                 Playback Speed
               </label>
               <select id="cfg-playback-speed" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2.5 text-sm font-bold">
@@ -616,7 +910,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              <label for="cfg-note-buffer" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                 Note-Taking Buffer / Lec (mins)
               </label>
               <input id="cfg-note-buffer" type="number" min="0" max="90" step="5" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2.5 text-sm font-bold" />
@@ -786,42 +1080,42 @@
 
     const SUBJECT_CONFIG = {
       'Physics': {
-        batch: 'IQRA NEET 2027',
+        batch: 'IQRA ',
         defaultFaculty: 'Saleem Ahmad Sir',
         icon: '⚛️',
         badgeBg: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/30',
         barClass: 'bg-indigo-500'
       },
       'Physical Chemistry': {
-        batch: 'IQRA NEET 2027',
+        batch: 'IQRA ',
         defaultFaculty: 'Amit Mahajan Sir',
         icon: '🧪',
         badgeBg: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30',
         barClass: 'bg-cyan-500'
       },
       'Organic Chemistry': {
-        batch: 'IQRA NEET 2027',
+        batch: 'IQRA ',
         defaultFaculty: 'Pankaj Sijariya Sir',
         icon: '🧬',
         badgeBg: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
         barClass: 'bg-emerald-500'
       },
       'Inorganic Chemistry': {
-        batch: 'IQRA NEET 2027',
+        batch: 'IQRA ',
         defaultFaculty: 'Kunwar Om Pandey Sir',
         icon: '🧲',
         badgeBg: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
         barClass: 'bg-amber-500'
       },
       'Botany': {
-        batch: 'IQRA NEET 2027',
+        batch: 'IQRA ',
         defaultFaculty: "Archana Rathi Ma'am",
         icon: '🌿',
         badgeBg: 'bg-lime-500/15 text-lime-700 dark:text-lime-300 border-lime-500/30',
         barClass: 'bg-lime-500'
       },
       'Zoology': {
-        batch: 'IQRA NEET 2027',
+        batch: 'IQRA ',
         defaultFaculty: "Tulika Jha Ma'am",
         icon: '🦁',
         badgeBg: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
@@ -955,19 +1249,20 @@
 
     function buildLecturesForChapter(seed) {
       const list = [];
+      const count = Math.max(1, Number(seed.lecs) || 1);
       const [sy, sm, sd] = seed.startDate.split('-').map(Number);
-      const [ey, em, ed] = seed.endDate.split('-').map(Number);
+      const [ey, em, ed] = (seed.endDate || seed.startDate).split('-').map(Number);
       const startMs = new Date(sy, sm - 1, sd).getTime();
       const endMs = new Date(ey, em - 1, ed).getTime();
       const span = Math.max(0, endMs - startMs);
 
-      for (let i = 1; i <= seed.lecs; i++) {
-        const ratio = seed.lecs > 1 ? (i - 1) / (seed.lecs - 1) : 0;
+      for (let i = 1; i <= count; i++) {
+        const ratio = count > 1 ? (i - 1) / (count - 1) : 0;
         const dt = new Date(startMs + Math.round(span * ratio));
         const lecDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
         list.push({
           number: i,
-          title: seed.topics[i - 1] || `${seed.name} — Lecture ${i}`,
+          title: (Array.isArray(seed.topics) && seed.topics[i - 1]) || `${seed.name} — Lecture ${i}`,
           date: lecDate,
           done: false,
           dppDone: false,
@@ -978,7 +1273,25 @@
     }
 
     function syncChapterCountersFromLectures(chap) {
-      const lecs = Array.isArray(chap.lectures) ? chap.lectures : [];
+      if (!chap || typeof chap !== 'object') return;
+      if (!Array.isArray(chap.lectures) || chap.lectures.length === 0) {
+        const fallbackCount = Math.max(1, Math.round(Number(chap.lecs) || 1));
+        const topics = Array.isArray(chap.topics) ? chap.topics : [];
+        chap.lectures = buildLecturesForChapter({
+          name: chap.name || 'Chapter',
+          startDate: chap.startDate || getLocalTodayISO(),
+          endDate: chap.endDate || chap.startDate || getLocalTodayISO(),
+          lecs: fallbackCount,
+          topics
+        });
+      }
+      const lecs = chap.lectures;
+      lecs.forEach((l, idx) => {
+        l.number = idx + 1;
+        l.done = Boolean(l.done);
+        l.dppDone = Boolean(l.dppDone);
+        l.notesDone = Boolean(l.notesDone);
+      });
       const total = lecs.length;
       chap.lecs = total;
       chap.dpps = total;
@@ -996,6 +1309,13 @@
         plannerSubtab: 'today',
         timetableMode: 'today',
         subjectFilter: 'All',
+        salahTimes: {
+          fajr: '05:30',
+          dhuhr: '12:30',
+          asr: '15:45',
+          maghrib: '18:05',
+          isha: '19:25'
+        },
         config: {
           maxLecturesPerDay: 4.5,
           playbackSpeed: 1.25,
@@ -1023,6 +1343,7 @@
         dailyLockedQueues: {},
         timetablesByDate: {},
         dailyDiagnosisLogs: {},
+        dailyReportsByDate: {},
         customTests: [
           { id: 'test-1', name: 'Minor Test 1 (Cumulative)', date: addDaysISO(getLocalTodayISO(), 6), syllabus: 'Basic Maths, Vectors, Mole Concept, Cell & Animal Kingdom' },
           { id: 'test-2', name: 'AITS Part Syllabus Test 1', date: addDaysISO(getLocalTodayISO(), 14), syllabus: 'Kinematics, NLM, Solutions, Thermodynamics, Cell Cycle' }
@@ -1040,18 +1361,31 @@
           return createFreshState();
         }
         const normalizedChapters = parsed.chapters.map(chap => {
-          const lecCount = Array.isArray(chap.lectures) ? chap.lectures.length : (Number(chap.lecs) || 0);
+          const lecCount = Array.isArray(chap.lectures) && chap.lectures.length > 0
+            ? chap.lectures.length
+            : Math.max(1, Number(chap.lecs) || 0);
           const legacyDppCount = Math.min(lecCount, Number(chap.dppsSolved) || 0);
           const legacyAllNotes = Boolean(chap.notesDone);
           const seedMatch = SYLLABUS_SEEDS.find(s => s.id === chap.id);
-          const seededLecs = seedMatch ? buildLecturesForChapter(seedMatch) : [];
-          const lecs = (chap.lectures || []).map((l, idx) => ({
-            ...l,
-            date: (seededLecs[idx] && seededLecs[idx].date) || l.date || chap.startDate,
-            done: Boolean(l.done),
-            dppDone: typeof l.dppDone === 'boolean' ? l.dppDone : idx < legacyDppCount,
-            notesDone: typeof l.notesDone === 'boolean' ? l.notesDone : (legacyAllNotes && Boolean(l.done))
-          }));
+          const seededLecs = seedMatch ? buildLecturesForChapter(seedMatch) : buildLecturesForChapter({
+            name: chap.name || 'Chapter',
+            startDate: chap.startDate || getLocalTodayISO(),
+            endDate: chap.endDate || chap.startDate || getLocalTodayISO(),
+            lecs: lecCount,
+            topics: chap.topics || []
+          });
+          const lecs = seededLecs.map((baseLec, idx) => {
+            const existing = (chap.lectures && chap.lectures[idx]) || {};
+            return {
+              ...baseLec,
+              ...existing,
+              number: idx + 1,
+              date: existing.date || baseLec.date || chap.startDate,
+              done: Boolean(existing.done),
+              dppDone: typeof existing.dppDone === 'boolean' ? existing.dppDone : idx < legacyDppCount,
+              notesDone: typeof existing.notesDone === 'boolean' ? existing.notesDone : (legacyAllNotes && Boolean(existing.done))
+            };
+          });
           const normalized = {
             ...chap,
             lecs: lecCount,
@@ -1065,7 +1399,9 @@
           ...createFreshState(),
           ...parsed,
           referenceDate: parsed.referenceDate || getLocalTodayISO(),
+          salahTimes: { ...createFreshState().salahTimes, ...(parsed.salahTimes || {}) },
           dailyDiagnosisLogs: parsed.dailyDiagnosisLogs || {},
+          dailyReportsByDate: parsed.dailyReportsByDate || {},
           config: { ...createFreshState().config, ...(parsed.config || {}) },
           faculties: { ...createFreshState().faculties, ...(parsed.faculties || {}) },
           chapters: normalizedChapters
@@ -1081,6 +1417,124 @@
     let toastTimer = null;
     let liveSyncSource = null;
     let lastLocalSaveAt = 0;
+    let radarSoundEnabled = true;
+    let lastAlertedSlotSignature = '';
+    let acknowledgedSlotSignature = '';
+
+    function playRadarReminderChime() {
+      if (!radarSoundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = [659.25, 880];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.34);
+        });
+      } catch (err) {}
+    }
+
+    function toggleRadarSoundAlert() {
+      radarSoundEnabled = !radarSoundEnabled;
+      const btn = document.getElementById('radar-sound-toggle-btn');
+      if (btn) {
+        btn.textContent = radarSoundEnabled ? '🔔 Chime: ON' : '🔕 Chime: OFF';
+      }
+      if (radarSoundEnabled) playRadarReminderChime();
+      showToast(radarSoundEnabled ? 'Radar reminder chime enabled' : 'Radar reminder chime muted');
+    }
+
+    function acknowledgeActiveRadarSlot() {
+      if (lastAlertedSlotSignature) {
+        acknowledgedSlotSignature = lastAlertedSlotSignature;
+      }
+      renderTopTimeslotRadar();
+      showToast('Timeslot reminder acknowledged');
+    }
+
+    function onSalahTimeChange() {
+      if (!state.salahTimes) state.salahTimes = {};
+      ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => {
+        const el = document.getElementById('salah-' + k);
+        if (el && el.value) state.salahTimes[k] = el.value;
+      });
+      saveState();
+      updateSalahWidget();
+    }
+
+    function updateSalahWidget() {
+      const times = state.salahTimes || { fajr: '05:30', dhuhr: '12:30', asr: '15:45', maghrib: '18:05', isha: '19:25' };
+      const order = [
+        { key: 'fajr', label: 'Fajr' },
+        { key: 'dhuhr', label: 'Dhuhr' },
+        { key: 'asr', label: 'Asr' },
+        { key: 'maghrib', label: 'Maghrib' },
+        { key: 'isha', label: 'Isha' }
+      ];
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      let nextSalah = null;
+      let minDiff = Infinity;
+
+      order.forEach(item => {
+        const inp = document.getElementById('salah-' + item.key);
+        const wrap = document.getElementById('salah-wrap-' + item.key);
+        if (inp && document.activeElement !== inp && times[item.key]) {
+          inp.value = times[item.key];
+        }
+        if (wrap) wrap.classList.remove('salah-upcoming-flash');
+        const val = (inp && inp.value) || times[item.key];
+        if (!val) return;
+        const [hh, mm] = val.split(':').map(Number);
+        let mins = hh * 60 + mm;
+        let diff = mins - nowMins;
+        if (diff < 0) diff += 1440;
+        if (diff < minDiff) {
+          minDiff = diff;
+          nextSalah = { ...item, diff, val };
+        }
+      });
+
+      const badge = document.getElementById('salah-next-badge');
+      if (nextSalah) {
+        const wrap = document.getElementById('salah-wrap-' + nextSalah.key);
+        if (wrap && nextSalah.diff <= 30) {
+          wrap.classList.add('salah-upcoming-flash');
+        }
+        if (badge) {
+          const hrs = Math.floor(nextSalah.diff / 60);
+          const mins = nextSalah.diff % 60;
+          const remStr = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+          badge.textContent = `Next: ${nextSalah.label} (${remStr})`;
+        }
+      }
+    }
+
+    function updateTopDateAndClock() {
+      const now = new Date();
+      const dateBadge = document.getElementById('header-live-date-badge');
+      if (dateBadge) {
+        dateBadge.textContent = `📅 ${now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}`;
+      }
+
+      const clockBadge = document.getElementById('header-live-clock-badge');
+      if (clockBadge) {
+        clockBadge.textContent = `🕒 ${now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      }
+      updateSalahWidget();
+    }
 
     function saveState() {
       try {
@@ -1192,7 +1646,8 @@
 
     function toggleSerialLecture(chapId, lecNum) {
       const chap = state.chapters.find(c => c.id === chapId);
-      if (!chap || !Array.isArray(chap.lectures)) return;
+      if (!chap) return;
+      syncChapterCountersFromLectures(chap);
       const lec = chap.lectures.find(l => l.number === lecNum);
       if (!lec) return;
       lec.done = !lec.done;
@@ -1208,7 +1663,8 @@
 
     function toggleLectureSubItem(chapId, lecNum, field) {
       const chap = state.chapters.find(c => c.id === chapId);
-      if (!chap || !Array.isArray(chap.lectures)) return;
+      if (!chap) return;
+      syncChapterCountersFromLectures(chap);
       const lec = chap.lectures.find(l => l.number === lecNum);
       if (!lec) return;
       lec[field] = !lec[field];
@@ -1231,6 +1687,7 @@
       SUBJECT_ORDER.forEach(sub => { buckets[sub] = []; });
 
       state.chapters.forEach(chap => {
+        syncChapterCountersFromLectures(chap);
         const sub = buckets[chap.subject] ? chap.subject : 'Physics';
         (chap.lectures || []).forEach(lec => {
           const key = `${chap.id}::${lec.number}`;
@@ -1268,6 +1725,7 @@
         .map(ref => {
           const chap = state.chapters.find(c => c.id === ref.chapterId);
           if (!chap) return null;
+          syncChapterCountersFromLectures(chap);
           const lec = (chap.lectures || []).find(l => l.number === ref.lecNumber);
           if (!lec) return null;
           return { chapter: chap, lecture: lec, isHalf: Boolean(ref.isHalf) };
@@ -1338,25 +1796,26 @@
         syncChapterCountersFromLectures(chap);
         const sub = bySubject[chap.subject] ? chap.subject : 'Physics';
         const lecs = chap.lectures || [];
-        const chapDone = lecs.filter(l => l.done).length;
-        const chapDppDone = lecs.filter(l => l.dppDone).length;
-        const chapNotesDone = lecs.filter(l => l.notesDone).length;
+        const chapTotal = lecs.length;
+        const chapDone = chap.completedLectures;
+        const chapDppDone = chap.dppsSolved;
+        const chapNotesDone = chap.notesCompleted;
         const chapAired = lecs.filter(l => (l.date || chap.startDate) <= refDate).length;
 
-        totalLectures += lecs.length;
+        totalLectures += chapTotal;
         completedLectures += chapDone;
         airedLectures += chapAired;
-        totalDpps += lecs.length;
+        totalDpps += chapTotal;
         solvedDpps += chapDppDone;
-        totalNotes += lecs.length;
+        totalNotes += chapTotal;
         completedNotes += chapNotesDone;
         if (chap.ncertDone) ncertDoneChapters++;
 
-        bySubject[sub].total += lecs.length;
+        bySubject[sub].total += chapTotal;
         bySubject[sub].done += chapDone;
-        bySubject[sub].dppTotal += lecs.length;
+        bySubject[sub].dppTotal += chapTotal;
         bySubject[sub].dppDone += chapDppDone;
-        bySubject[sub].notesTotal += lecs.length;
+        bySubject[sub].notesTotal += chapTotal;
         bySubject[sub].notesDone += chapNotesDone;
 
         lecs.forEach(lec => {
@@ -1407,26 +1866,43 @@
     const FIREBASE_SYNC_PATH = '/iqra_neet_2027_state.json';
 
     async function saveProgressEverywhere(nextState) {
+      const pill = document.getElementById('cloud-sync-pill');
       try {
         lastLocalSaveAt = Date.now();
-        await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`, {
+        if (pill) {
+          pill.textContent = '↻ SYNCING...';
+        }
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(nextState)
+          body: JSON.stringify(nextState),
+          signal: controller.signal
         });
+        clearTimeout(timeoutId);
+        if (pill) {
+          pill.textContent = res.ok ? '● LIVE SYNC' : '⚠ LOCAL ONLY';
+        }
       } catch (err) {
-        console.warn('Firebase save skipped/offline:', err);
+        if (pill) {
+          pill.textContent = '⚠ OFFLINE CACHE';
+        }
       }
     }
 
     async function loadProgressEverywhere() {
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
         if (!res.ok) return null;
         const data = await res.json();
         return data && typeof data === 'object' ? data : null;
       } catch (err) {
-        console.warn('Firebase load skipped/offline:', err);
         return null;
       }
     }
@@ -1436,15 +1912,16 @@
       state = {
         ...createFreshState(),
         ...cloudState,
+        salahTimes: { ...createFreshState().salahTimes, ...(cloudState.salahTimes || {}) },
         dailyDiagnosisLogs: cloudState.dailyDiagnosisLogs || {},
+        dailyReportsByDate: cloudState.dailyReportsByDate || {},
         config: { ...createFreshState().config, ...(cloudState.config || {}) },
         faculties: { ...createFreshState().faculties, ...(cloudState.faculties || {}) }
       };
+      state.chapters.forEach(syncChapterCountersFromLectures);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.warn('Could not cache cloud state to localStorage:', err);
-      }
+      } catch (err) {}
       applyThemeClass();
       renderAll();
     }
@@ -1452,40 +1929,43 @@
     function startLiveSync() {
       if (typeof EventSource === 'undefined') return;
       if (liveSyncSource) {
-        liveSyncSource.close();
+        try {
+          liveSyncSource.close();
+        } catch (err) {}
         liveSyncSource = null;
       }
 
-      const streamUrl = `${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`;
-      const es = new EventSource(streamUrl);
-      liveSyncSource = es;
+      try {
+        const streamUrl = `${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`;
+        const es = new EventSource(streamUrl);
+        liveSyncSource = es;
 
-      es.addEventListener('put', event => {
-        // Skip echo updates right after this device writes to Firebase
-        if (Date.now() - lastLocalSaveAt < 1200) return;
-        try {
-          const payload = JSON.parse(event.data || '{}');
-          if (!payload || payload.data === null || typeof payload.data !== 'object') return;
-          if (payload.path === '/' || !payload.path) {
-            applyCloudStateSnapshot(payload.data);
-            showToast('Live synced from another device');
-          } else {
-            // Pull latest full state if a nested node changed
-            loadProgressEverywhere().then(latest => {
-              if (latest) {
-                applyCloudStateSnapshot(latest);
-                showToast('Live synced from another device');
-              }
-            });
+        es.addEventListener('put', event => {
+          if (Date.now() - lastLocalSaveAt < 1200) return;
+          try {
+            const payload = JSON.parse(event.data || '{}');
+            if (!payload || payload.data === null || typeof payload.data !== 'object') return;
+            if (payload.path === '/' || !payload.path) {
+              applyCloudStateSnapshot(payload.data);
+              showToast('Live synced from another device');
+            } else {
+              loadProgressEverywhere().then(latest => {
+                if (latest) {
+                  applyCloudStateSnapshot(latest);
+                  showToast('Live synced from another device');
+                }
+              });
+            }
+          } catch (err) {}
+        });
+
+        es.onerror = () => {
+          const pill = document.getElementById('cloud-sync-pill');
+          if (pill && pill.textContent === '● LIVE SYNC') {
+            pill.textContent = '↻ RECONNECTING';
           }
-        } catch (err) {
-          console.warn('Live sync stream parse issue:', err);
-        }
-      });
-
-      es.onerror = () => {
-        // EventSource automatically reconnects; keep silent unless needed
-      };
+        };
+      } catch (err) {}
     }
 
     function renderPendingAlert(stats) {
@@ -1548,6 +2028,7 @@
 
       const completedByDate = {};
       state.chapters.forEach(chap => {
+        syncChapterCountersFromLectures(chap);
         (chap.lectures || []).forEach(lec => {
           if (lec.done) {
             const dKey = lec.completedOn || lec.date || chap.startDate;
@@ -1719,7 +2200,7 @@
       if (watchedEl) watchedEl.innerHTML = `${stats.completedLectures} <span class="text-xs font-extrabold">(${pct}%)</span>`;
 
       const dppNcertEl = document.getElementById('hero-dpp-ncert-sub');
-      if (dppNcertEl) dppNcertEl.textContent = `${stats.solvedDpps} DPPs • ${stats.ncertDoneChapters}/${stats.totalChapters} NCERTs`;
+      if (dppNcertEl) dppNcertEl.textContent = `${stats.solvedDpps}/${stats.totalDpps} DPPs • ${stats.ncertDoneChapters}/${stats.totalChapters} NCERTs`;
 
       const upcomingEl = document.getElementById('hero-upcoming-count');
       if (upcomingEl) upcomingEl.innerHTML = `${upcomingLecs} <span class="text-xs font-bold">lecs</span>`;
@@ -2008,34 +2489,42 @@
       if (!state.timetablesByDate[key]) {
         if (mode === 'sunday') {
           state.timetablesByDate[key] = [
-            { id: 's1', time: '06:30 AM - 08:30 AM', title: 'Formula Sheet & Inorganic NCERT Rapid Revision', tag: 'Revision', done: false, dppDone: false, notesDone: false },
-            { id: 's2', time: '09:30 AM - 12:50 PM', title: 'Full 3h 20m NEET Mock Test (OMR Practice)', tag: 'Practice', done: false, dppDone: false, notesDone: false },
-            { id: 's3', time: '02:30 PM - 05:00 PM', title: 'Paper Analysis & Mistake Notebook Logging', tag: 'Study', done: false, dppDone: false, notesDone: false },
-            { id: 's4', time: '06:00 PM - 08:00 PM', title: 'Weak Topic PYQs & Next Week Setup', tag: 'Practice', done: false, dppDone: false, notesDone: false }
+            { id: 's1', time: '06:30 AM - 08:30 AM', startTime: '06:30', endTime: '08:30', durationMins: 120, subject: 'Revision', priority: 'High', title: 'Formula Sheet & Inorganic NCERT Rapid Revision', tag: 'Revision', done: false, dppDone: false, notesDone: false },
+            { id: 's2', time: '09:30 AM - 12:50 PM', startTime: '09:30', endTime: '12:50', durationMins: 200, subject: 'Test', priority: 'High', title: 'Full 3h 20m NEET Mock Test (OMR Practice)', tag: 'Practice', done: false, dppDone: false, notesDone: false },
+            { id: 's3', time: '02:30 PM - 05:00 PM', startTime: '14:30', endTime: '17:00', durationMins: 150, subject: 'Revision', priority: 'Medium', title: 'Paper Analysis & Mistake Notebook Logging', tag: 'Study', done: false, dppDone: false, notesDone: false },
+            { id: 's4', time: '06:00 PM - 08:00 PM', startTime: '18:00', endTime: '20:00', durationMins: 120, subject: 'Revision', priority: 'Medium', title: 'Weak Topic PYQs & Next Week Setup', tag: 'Practice', done: false, dppDone: false, notesDone: false }
           ];
         } else {
           const queue = mode === 'today' ? getTodayLockedQueue() : (getFutureSerialPlans(1)[0]?.items || []);
           const timeWindows = [
-            '06:30 AM - 08:30 AM',
-            '09:00 AM - 11:00 AM',
-            '11:30 AM - 01:30 PM',
-            '03:00 PM - 05:00 PM',
-            '05:30 PM - 06:45 PM'
+            { label: '06:30 AM - 08:30 AM', start: '06:30', end: '08:30', mins: 120 },
+            { label: '09:00 AM - 11:00 AM', start: '09:00', end: '11:00', mins: 120 },
+            { label: '11:30 AM - 01:30 PM', start: '11:30', end: '13:30', mins: 120 },
+            { label: '03:00 PM - 05:00 PM', start: '15:00', end: '17:00', mins: 120 },
+            { label: '05:30 PM - 06:45 PM', start: '17:30', end: '18:45', mins: 75 }
           ];
-          const lecBlocks = queue.map((item, idx) => ({
-            id: `tt-${mode}-${idx}`,
-            chapterId: item.chapter.id,
-            lecNumber: item.lecture.number,
-            time: timeWindows[idx] || '07:00 PM - 08:30 PM',
-            title: `${item.chapter.subject}: ${item.chapter.name} (Lec ${item.lecture.number})${item.isHalf ? ' [0.5 Slot]' : ''}`,
-            tag: 'Study',
-            done: Boolean(item.lecture.done),
-            dppDone: Boolean(item.lecture.dppDone),
-            notesDone: Boolean(item.lecture.notesDone)
-          }));
+          const lecBlocks = queue.map((item, idx) => {
+            const win = timeWindows[idx] || { label: '07:00 PM - 08:30 PM', start: '19:00', end: '20:30', mins: 90 };
+            return {
+              id: `tt-${mode}-${idx}`,
+              chapterId: item.chapter.id,
+              lecNumber: item.lecture.number,
+              time: win.label,
+              startTime: win.start,
+              endTime: win.end,
+              durationMins: win.mins,
+              subject: item.chapter.subject,
+              priority: 'High',
+              title: `${item.chapter.subject}: ${item.chapter.name} (Lec ${item.lecture.number})${item.isHalf ? ' [0.5 Slot]' : ''}`,
+              tag: 'Study',
+              done: Boolean(item.lecture.done),
+              dppDone: Boolean(item.lecture.dppDone),
+              notesDone: Boolean(item.lecture.notesDone)
+            };
+          });
           lecBlocks.push(
-            { id: `tt-${mode}-dpp`, time: '07:00 PM - 08:30 PM', title: 'Daily DPPs + NCERT Line-by-Line Highlighting', tag: 'Practice', done: false, dppDone: false, notesDone: false },
-            { id: `tt-${mode}-rev`, time: '09:30 PM - 10:30 PM', title: 'Today’s Class Notes Active Recall & Formula Recap', tag: 'Revision', done: false, dppDone: false, notesDone: false }
+            { id: `tt-${mode}-dpp`, time: '07:00 PM - 08:30 PM', startTime: '19:00', endTime: '20:30', durationMins: 90, subject: 'Practice', priority: 'High', title: 'Daily DPPs + NCERT Line-by-Line Highlighting', tag: 'Practice', done: false, dppDone: false, notesDone: false },
+            { id: `tt-${mode}-rev`, time: '09:30 PM - 10:30 PM', startTime: '21:30', endTime: '22:30', durationMins: 60, subject: 'Revision', priority: 'Medium', title: 'Today’s Class Notes Active Recall & Formula Recap', tag: 'Revision', done: false, dppDone: false, notesDone: false }
           );
           state.timetablesByDate[key] = lecBlocks;
         }
@@ -2070,33 +2559,27 @@
       if (!timeStr || typeof timeStr !== 'string') return null;
       const parts = timeStr.split('-').map(p => p.trim());
       if (parts.length !== 2) return null;
-      const parse12h = str => {
-        const m = str.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-        if (!m) return null;
-        let h = parseInt(m[1], 10);
-        const mins = parseInt(m[2], 10);
-        const mer = m[3].toUpperCase();
-        if (mer === 'PM' && h !== 12) h += 12;
-        if (mer === 'AM' && h === 12) h = 0;
-        return h * 60 + mins;
+      const parseTime = str => {
+        const m12 = str.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+        if (m12) {
+          let h = parseInt(m12[1], 10);
+          const mins = parseInt(m12[2], 10);
+          const mer = m12[3].toUpperCase();
+          if (mer === 'PM' && h !== 12) h += 12;
+          if (mer === 'AM' && h === 12) h = 0;
+          return h * 60 + mins;
+        }
+        const m24 = str.match(/^(\d{1,2}):(\d{2})$/);
+        if (m24) {
+          return parseInt(m24[1], 10) * 60 + parseInt(m24[2], 10);
+        }
+        return null;
       };
-      const start = parse12h(parts[0]);
-      let end = parse12h(parts[1]);
+      const start = parseTime(parts[0]);
+      let end = parseTime(parts[1]);
       if (start === null || end === null) return null;
       if (end <= start) end += 24 * 60;
       return { start, end };
-    }
-
-    // Updates ONLY the timetable block; never touches Today's Target lectures
-    function toggleTimetableBlockField(key, id, field) {
-      const blocks = (state.timetablesByDate && state.timetablesByDate[key]) || [];
-      const item = blocks.find(b => b.id === id);
-      if (item) {
-        item[field] = !item[field];
-        saveState();
-        renderTimetable();
-        renderTopTimeslotRadar();
-      }
     }
 
     function renderTopTimeslotRadar() {
@@ -2107,6 +2590,13 @@
       }
 
       const grid = document.getElementById('top-prev-ongoing-upcoming-grid');
+      const alertBadge = document.getElementById('radar-live-alert-badge');
+      const headlineEl = document.getElementById('radar-reminder-headline');
+      const subtextEl = document.getElementById('radar-reminder-subtext');
+      const countdownEl = document.getElementById('radar-slot-countdown-pill');
+      const progressBarEl = document.getElementById('radar-slot-progress-bar');
+      const ackBtnEl = document.getElementById('radar-ack-btn');
+      const bannerEl = document.getElementById('radar-urgent-reminder-banner');
       if (!grid) return;
 
       const activeDateKey = `day-${state.referenceDate}`;
@@ -2158,7 +2648,20 @@
         }
       }
 
-      const renderCard = (label, item, borderStyle, isLive) => {
+      if (alertBadge) {
+        if (ongoingItem) {
+          alertBadge.textContent = '● LIVE NOW';
+          alertBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500 text-white shadow-sm shadow-rose-500/40';
+        } else if (upcomingItem) {
+          alertBadge.textContent = '⏳ STANDBY NEXT';
+          alertBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-500/15 text-pw-indigo dark:text-indigo-300 border border-indigo-500/30';
+        } else {
+          alertBadge.textContent = '✓ ALL SLOTS CLEAR';
+          alertBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
+        }
+      }
+
+      const renderCard = (label, item, borderStyle, badgeStyle, isLive) => {
         if (!item) {
           return `
             <div class="p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 space-y-1">
@@ -2167,17 +2670,19 @@
             </div>
           `;
         }
+        const win = parseSlotTimeWindow(item.time);
+        const minsLeft = win && isLive ? Math.max(1, win.end - nowMins) : null;
         return `
-          <div class="p-3.5 rounded-2xl border ${borderStyle} flex flex-col justify-between gap-2.5">
-            <div class="space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider">
-                  ${isLive ? '<span class="slot-flash-icon inline-flex h-2 w-2 rounded-full bg-rose-500"></span>' : ''}
+          <div class="p-4 rounded-2xl border ${borderStyle} flex flex-col justify-between gap-2.5 transition">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${badgeStyle}">
+                  ${isLive ? '<span class="slot-flash-icon inline-flex h-2 w-2 rounded-full bg-white"></span>' : ''}
                   ${label}
                 </span>
-                <span class="text-[10px] font-extrabold text-slate-500 dark:text-slate-400">${item.time}</span>
+                <span class="text-[10px] font-extrabold text-slate-600 dark:text-slate-300">${item.time}${minsLeft ? ` • ${minsLeft}m left` : ''}</span>
               </div>
-              <div class="text-xs font-extrabold ${item.done ? 'line-through text-slate-400' : ''}">${item.title}</div>
+              <div class="text-xs sm:text-sm font-extrabold leading-snug ${item.done ? 'line-through text-slate-400' : ''}">${item.title}</div>
             </div>
             <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-200/60 dark:border-slate-800/80">
               <label class="inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer">
@@ -2198,50 +2703,195 @@
       };
 
       grid.innerHTML =
-        renderCard('⏮️ PREVIOUS TASK', prevItem, 'bg-emerald-500/[0.06] border-emerald-500/25', false) +
-        renderCard('🔴 ONGOING TASK', ongoingItem, 'bg-rose-500/[0.08] border-rose-500/45 ring-2 ring-rose-500/20', true) +
-        renderCard('⏭️ UPCOMING TASK', upcomingItem, 'bg-indigo-500/[0.06] border-pw-indigo/30', false);
+        renderCard('⏮️ PREVIOUS TASK', prevItem, 'bg-gradient-to-br from-emerald-500/[0.08] to-emerald-500/[0.02] border-emerald-500/30', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30', false) +
+        renderCard('🔴 ONGOING TASK', ongoingItem, 'ongoing-alert-card bg-gradient-to-br from-rose-500/[0.13] via-amber-500/[0.06] to-rose-500/[0.04] border-rose-500/55 ring-2 ring-rose-500/25', 'bg-rose-500 text-white shadow-sm shadow-rose-500/40', true) +
+        renderCard('⏭️ UPCOMING TASK', upcomingItem, 'bg-gradient-to-br from-indigo-500/[0.09] to-indigo-500/[0.02] border-pw-indigo/35', 'bg-pw-indigo/15 text-pw-indigo dark:text-indigo-300 border border-pw-indigo/30', false);
+
+      const focusItem = ongoingItem || upcomingItem;
+      const slotSig = focusItem ? `${activeDateKey}::${focusItem.id}::${ongoingItem ? 'LIVE' : 'NEXT'}` : 'NONE';
+      if (slotSig !== 'NONE' && slotSig !== lastAlertedSlotSignature) {
+        lastAlertedSlotSignature = slotSig;
+        playRadarReminderChime();
+      }
+      const isAcked = slotSig !== 'NONE' && slotSig === acknowledgedSlotSignature;
+
+      if (headlineEl && subtextEl && countdownEl && progressBarEl) {
+        if (ongoingItem) {
+          const win = parseSlotTimeWindow(ongoingItem.time);
+          const totalSpan = win ? Math.max(1, win.end - win.start) : 120;
+          const elapsed = win ? Math.min(totalSpan, Math.max(0, nowMins - win.start)) : 0;
+          const minsLeft = Math.max(1, totalSpan - elapsed);
+          const pctElapsed = Math.min(100, Math.round((elapsed / totalSpan) * 100));
+
+          headlineEl.textContent = `🚨 LIVE NOW: ${ongoingItem.title}`;
+          subtextEl.textContent = `Active Window: ${ongoingItem.time} • Don't miss this slot — finish Lecture, DPP & Notes.`;
+          countdownEl.textContent = `${minsLeft}m left`;
+          progressBarEl.style.width = `${pctElapsed}%`;
+        } else if (upcomingItem) {
+          const win = parseSlotTimeWindow(upcomingItem.time);
+          const minsUntil = win && nowMins < win.start ? Math.max(1, win.start - nowMins) : null;
+          headlineEl.textContent = `⏳ UPCOMING PRIORITY: ${upcomingItem.title}`;
+          subtextEl.textContent = `Scheduled for ${upcomingItem.time} • Get notes, NCERT & DPP ready ahead of time.`;
+          countdownEl.textContent = minsUntil ? `Starts in ${minsUntil}m` : upcomingItem.time;
+          progressBarEl.style.width = '15%';
+        } else {
+          headlineEl.textContent = `✅ ALL SCHEDULED SLOTS COMPLETED FOR ${formatReadableDate(state.referenceDate)}`;
+          subtextEl.textContent = `Great discipline! Review pending DPPs, Notes, or Mistake Notebook.`;
+          countdownEl.textContent = '100% Done';
+          progressBarEl.style.width = '100%';
+        }
+      }
+
+      if (ackBtnEl) {
+        ackBtnEl.textContent = isAcked ? '✓ Acknowledged' : 'Acknowledge';
+        ackBtnEl.className = isAcked
+          ? 'px-3 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-600 text-white shadow-sm transition'
+          : 'px-3 py-1 rounded-xl text-[11px] font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition';
+      }
+
+      if (bannerEl) {
+        bannerEl.classList.toggle('opacity-75', Boolean(isAcked));
+      }
     }
 
     function renderTimetable() {
       const listEl = document.getElementById('timetable-slots-list');
       const badge = document.getElementById('timetable-hours-badge');
       if (!listEl) return;
-
       const { key, blocks } = getTimetableKeyAndBlocks();
+      blocks.forEach(b => {
+        if (!b.durationMins && b.startTime && b.endTime) {
+          const sh = parseTimetableTime(b.startTime), eh = parseTimetableTime(b.endTime);
+          let d = (eh.h * 60 + eh.m) - (sh.h * 60 + sh.m);
+          if (d <= 0) d += 1440;
+          b.durationMins = d;
+        }
+      });
       const doneCount = blocks.filter(b => b.done).length;
       if (badge) badge.textContent = `${doneCount} / ${blocks.length} Blocks Done`;
 
-      listEl.innerHTML = blocks.map(b => `
-        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl border transition ${
-          b.done
-            ? 'bg-emerald-500/[0.07] border-emerald-500/30 opacity-80'
-            : 'bg-slate-50/80 dark:bg-slate-900/70 border-slate-200/80 dark:border-slate-800'
-        }">
-          <div class="flex items-center gap-3 min-w-0 flex-1">
-            <span class="text-[11px] font-extrabold text-pw-indigo dark:text-indigo-400 shrink-0">${b.time}</span>
-            <span class="text-xs font-bold truncate ${b.done ? 'line-through text-slate-400' : ''}">${b.title}</span>
+      const totalMinutes = blocks.reduce((sum, b) => sum + (b.durationMins || 60), 0);
+      const studyMinutes = blocks.filter(b => b.tag !== 'Break').reduce((sum, b) => sum + (b.durationMins || 60), 0);
+      const highPriority = blocks.filter(b => b.priority === 'High' && !b.done).length;
+      document.getElementById('timetable-summary').innerHTML = `
+        <div>Total planned: <span class="font-black">${Math.round(totalMinutes / 60 * 10) / 10} hrs</span></div>
+        <div>Study / practice / revision: <span class="font-black">${Math.round(studyMinutes / 60 * 10) / 10} hrs</span></div>
+        <div>High-priority pending: <span class="font-black text-rose-600 dark:text-rose-400">${highPriority}</span></div>
+        <div>Completed: <span class="font-black text-emerald-600 dark:text-emerald-400">${doneCount}/${blocks.length}</span></div>`;
+
+      const tagTotals = {};
+      blocks.forEach(b => { tagTotals[b.tag] = (tagTotals[b.tag] || 0) + (b.durationMins || 60); });
+      const colors = { Study: '#6366f1', Practice: '#f59e0b', Revision: '#10b981', Break: '#94a3b8' };
+      const maxTag = Math.max(...Object.values(tagTotals), 1);
+      document.getElementById('timetable-time-allocation').innerHTML = Object.keys(tagTotals).length ? Object.entries(tagTotals).map(([tag, mins]) => `
+        <div>
+          <div class="flex justify-between text-[10px] font-black"><span>${tag}</span><span>${Math.round(mins / 60 * 10) / 10}h</span></div>
+          <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div style="width:${Math.round(mins / maxTag * 100)}%;background:${colors[tag] || '#6366f1'}" class="h-full rounded-full"></div></div>
+        </div>`).join('') : '<div class="text-[11px] text-slate-400">No blocks yet.</div>';
+
+      listEl.innerHTML = blocks.map(b => {
+        const priorityColor = b.priority === 'High' ? 'border-rose-500/50 bg-rose-500/[0.06]' : b.priority === 'Medium' ? 'border-amber-500/40 bg-amber-500/[0.05]' : 'border-slate-200/80 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900/70';
+        return `
+        <div class="flex flex-wrap items-start justify-between gap-3 p-3 rounded-2xl border transition ${b.done ? 'bg-emerald-500/[0.07] border-emerald-500/30 opacity-80' : priorityColor}">
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <div class="text-center shrink-0">
+              <div class="text-[11px] font-black text-pw-indigo dark:text-indigo-400">${b.time || b.startTime}</div>
+              <div class="text-[9px] font-bold text-slate-400">${b.durationMins ? b.durationMins + ' min' : (b.endTime && b.startTime ? 'Scheduled' : '')}</div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-slate-200/80 dark:bg-slate-800">${b.subject || b.tag || 'Study'}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-pw-indigo/10 text-pw-indigo dark:text-indigo-300">${b.tag || 'Study'}</span>
+                ${b.priority === 'High' ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-500 text-white">HIGH</span>' : ''}
+              </div>
+              <div class="text-xs font-bold mt-1 ${b.done ? 'line-through text-slate-400' : ''}">${b.title}</div>
+              ${b.notes ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${b.notes}</div>` : ''}
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-3 shrink-0">
-            <label class="inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer">
-              <input type="checkbox" ${b.done ? 'checked' : ''} onchange="toggleTimetableBlockField('${key}', '${b.id}', 'done')" class="h-3.5 w-3.5 rounded accent-pw-indigo cursor-pointer" />
-              <span>Lecture</span>
-            </label>
-            <label class="inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer">
-              <input type="checkbox" ${b.dppDone ? 'checked' : ''} onchange="toggleTimetableBlockField('${key}', '${b.id}', 'dppDone')" class="h-3.5 w-3.5 rounded accent-cyan-500 cursor-pointer" />
-              <span>DPP</span>
-            </label>
-            <label class="inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer">
-              <input type="checkbox" ${b.notesDone ? 'checked' : ''} onchange="toggleTimetableBlockField('${key}', '${b.id}', 'notesDone')" class="h-3.5 w-3.5 rounded accent-amber-500 cursor-pointer" />
-              <span>Notes</span>
-            </label>
-            <button type="button" onclick="deleteTimetableBlock('${key}', '${b.id}')" class="text-xs text-rose-500 hover:text-rose-600 px-1">✕</button>
+            <label class="inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer"><input type="checkbox" ${b.done ? 'checked' : ''} onchange="toggleTimetableBlockField('${key}','${b.id}','done')" class="h-3.5 w-3.5 rounded accent-pw-indigo cursor-pointer"><span>Done</span></label>
+            <label class="inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer"><input type="checkbox" ${b.dppDone ? 'checked' : ''} onchange="toggleTimetableBlockField('${key}','${b.id}','dppDone')" class="h-3.5 w-3.5 rounded accent-cyan-500 cursor-pointer"><span>DPP</span></label>
+            <label class="inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer"><input type="checkbox" ${b.notesDone ? 'checked' : ''} onchange="toggleTimetableBlockField('${key}','${b.id}','notesDone')" class="h-3.5 w-3.5 rounded accent-amber-500 cursor-pointer"><span>Notes</span></label>
+            <button type="button" onclick="deleteTimetableBlock('${key}','${b.id}')" class="text-xs text-rose-500 hover:text-rose-600 px-1">✕</button>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
-    // Syncs linked lecture/DPP/notes across every section when toggled from a timeslot block
+    function timetableDateForKey(key) {
+      if (key.startsWith('day-')) return state.referenceDate;
+      if (key.startsWith('tom-')) return addDaysISO(state.referenceDate, 1);
+      const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function parseTimetableTime(value) {
+      const [h, m] = (value || '00:00').split(':').map(Number);
+      return { h, m };
+    }
+
+    function exportTimetableToICS() {
+      const { key, blocks } = getTimetableKeyAndBlocks();
+      if (!blocks.length) { showToast('Add timetable tasks first.'); return; }
+      const date = timetableDateForKey(key);
+      const pad = n => String(n).padStart(2, '0');
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IQRA Study Tracker//EN', 'CALSCALE:GREGORIAN'];
+      blocks.forEach(b => {
+        const sh = parseTimetableTime(b.startTime || '08:00'), eh = parseTimetableTime(b.endTime || b.startTime || '09:00');
+        let endH = eh.h, endM = eh.m;
+        if (eh.h * 60 + eh.m <= sh.h * 60 + sh.m) endH += 24;
+        const start = `${date.replace(/-/g, '')}T${pad(sh.h)}${pad(sh.m)}00`;
+        const end = `${date.replace(/-/g, '')}T${pad(endH)}${pad(endM)}00`;
+        lines.push('BEGIN:VEVENT', `UID:${b.id}@iqra-study-tracker`, `DTSTAMP:${start}`, `DTSTART:${start}`, `DTEND:${end}`,
+          `SUMMARY:${(b.subject || '') + ' - ' + b.title}`.replace(/\n/g, ' '),
+          `DESCRIPTION:${(b.notes || '') + ' | Priority: ' + (b.priority || 'Medium')}`.replace(/\n/g, ' '),
+          'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', 'DESCRIPTION:Study task starting in 10 minutes', 'END:VALARM', 'END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `iqra-timetable-${date}.ics`; a.click();
+      showToast('Exported .ics calendar file');
+    }
+
+    function exportRecurringTimetableToICS() {
+      const { key, blocks } = getTimetableKeyAndBlocks();
+      if (!blocks.length) { showToast('Add timetable tasks first.'); return; }
+      const weeks = 14;
+      const startDate = timetableDateForKey(key);
+      const pad = n => String(n).padStart(2, '0');
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IQRA Study Tracker//EN', 'CALSCALE:GREGORIAN'];
+      blocks.forEach(b => {
+        const sh = parseTimetableTime(b.startTime || '08:00'), eh = parseTimetableTime(b.endTime || b.startTime || '09:00');
+        let endH = eh.h, endM = eh.m;
+        if (eh.h * 60 + eh.m <= sh.h * 60 + sh.m) endH += 24;
+        const startBase = `${startDate.replace(/-/g, '')}T${pad(sh.h)}${pad(sh.m)}00`;
+        const endBase = `${startDate.replace(/-/g, '')}T${pad(endH)}${pad(endM)}00`;
+        lines.push('BEGIN:VEVENT', `UID:${b.id}-recurring@iqra-study-tracker`, `DTSTAMP:${startBase}`, `DTSTART:${startBase}`, `DTEND:${endBase}`,
+          `SUMMARY:${(b.subject || '') + ' - ' + b.title}`.replace(/\n/g, ' '),
+          `DESCRIPTION:${(b.notes || '') + ' | Priority: ' + (b.priority || 'Medium')}`.replace(/\n/g, ' '),
+          `RRULE:FREQ=DAILY;COUNT=${weeks}`,
+          'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', 'DESCRIPTION:Study task starting in 10 minutes', 'END:VALARM', 'END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `iqra-14day-timetable-${startDate}.ics`; a.click();
+      showToast('Downloaded 14-day repeating .ics file');
+    }
+
+    function exportTimetableToGoogleCalendar() {
+      const { key, blocks } = getTimetableKeyAndBlocks();
+      if (!blocks.length) { showToast('Add timetable tasks first.'); return; }
+      const date = timetableDateForKey(key);
+      const first = blocks[0], last = blocks[blocks.length - 1];
+      const pad = n => String(n).padStart(2, '0');
+      const sh = parseTimetableTime(first.startTime || '08:00'), eh = parseTimetableTime(last.endTime || last.startTime || '22:00');
+      const start = `${date.replace(/-/g, '')}T${pad(sh.h)}${pad(sh.m)}00`;
+      const end = `${date.replace(/-/g, '')}T${pad(eh.h)}${pad(eh.m)}00`;
+      const details = blocks.map(b => `${b.time}: ${b.title}`).join('\n');
+      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('IQRA Daily Timetable')}&dates=${start}/${end}&details=${encodeURIComponent(details)}`;
+      window.open(url, '_blank');
+    }
+
     function toggleTimetableBlockField(key, id, field) {
       const blocks = (state.timetablesByDate && state.timetablesByDate[key]) || [];
       const item = blocks.find(b => b.id === id);
@@ -2261,16 +2911,24 @@
 
     function addTimetableSlot(e) {
       e.preventDefault();
-      const time = document.getElementById('tt-time-input').value.trim();
+      const startTime = document.getElementById('tt-start-input').value;
+      const endTime = document.getElementById('tt-end-input').value;
       const title = document.getElementById('tt-title-input').value.trim();
+      const subject = document.getElementById('tt-subject-input').value;
       const tag = document.getElementById('tt-tag-input').value;
-      if (!time || !title) return;
+      const priority = document.getElementById('tt-priority-input').value;
+      const notes = document.getElementById('tt-notes-input').value.trim();
+      if (!startTime || !endTime || !title) return;
+      const sh = parseTimetableTime(startTime), eh = parseTimetableTime(endTime);
+      let duration = (eh.h * 60 + eh.m) - (sh.h * 60 + sh.m);
+      if (duration <= 0) duration += 1440;
       const { key, blocks } = getTimetableKeyAndBlocks();
-      blocks.push({ id: 'tt-custom-' + Date.now(), time, title, tag, done: false, dppDone: false, notesDone: false });
-      document.getElementById('tt-time-input').value = '';
+      blocks.push({ id: 'tt-custom-' + Date.now(), time: `${startTime} - ${endTime}`, startTime, endTime, durationMins: duration, title, subject, tag, priority, notes, done: false, dppDone: false, notesDone: false });
       document.getElementById('tt-title-input').value = '';
+      document.getElementById('tt-notes-input').value = '';
       saveState();
       renderTimetable();
+      renderTopTimeslotRadar();
     }
 
     function deleteTimetableBlock(key, id) {
@@ -2278,6 +2936,7 @@
       state.timetablesByDate[key] = state.timetablesByDate[key].filter(b => b.id !== id);
       saveState();
       renderTimetable();
+      renderTopTimeslotRadar();
     }
 
     function renderUpcomingTests() {
@@ -2382,6 +3041,152 @@
       renderMistakeLog();
     }
 
+    /* =========================================================================
+       DAY-TO-DAY DAILY REPORT SECTION
+       ========================================================================= */
+    function openDailyEntryModal() {
+      const dateInput = document.getElementById('daily-report-date');
+      const activeDate = (dateInput && dateInput.value) || state.referenceDate || getLocalTodayISO();
+      const existing = (state.dailyReportsByDate && state.dailyReportsByDate[activeDate]) || {};
+
+      document.getElementById('daily-lectures').value = existing.lectures ?? '';
+      document.getElementById('daily-hours').value = existing.hours ?? '';
+      document.getElementById('daily-dpp').value = existing.dpp ?? '';
+      document.getElementById('daily-revision').value = existing.revision ?? '';
+      document.getElementById('daily-tests').value = existing.tests ?? '';
+      document.getElementById('daily-backlog').value = existing.backlog ?? '';
+      document.getElementById('daily-notes').value = existing.notes ?? '';
+
+      document.getElementById('daily-entry-modal').classList.remove('hidden');
+    }
+
+    function closeDailyEntryModal() {
+      document.getElementById('daily-entry-modal').classList.add('hidden');
+    }
+
+    function saveDailyReport() {
+      const dateInput = document.getElementById('daily-report-date');
+      const activeDate = (dateInput && dateInput.value) || state.referenceDate || getLocalTodayISO();
+      if (!state.dailyReportsByDate) state.dailyReportsByDate = {};
+
+      state.dailyReportsByDate[activeDate] = {
+        lectures: Math.max(0, parseFloat(document.getElementById('daily-lectures').value) || 0),
+        hours: Math.max(0, parseFloat(document.getElementById('daily-hours').value) || 0),
+        dpp: Math.max(0, parseFloat(document.getElementById('daily-dpp').value) || 0),
+        revision: Math.max(0, parseFloat(document.getElementById('daily-revision').value) || 0),
+        tests: Math.max(0, parseFloat(document.getElementById('daily-tests').value) || 0),
+        backlog: Math.max(0, parseFloat(document.getElementById('daily-backlog').value) || 0),
+        notes: (document.getElementById('daily-notes').value || '').trim()
+      };
+
+      saveState();
+      closeDailyEntryModal();
+      renderDailyReportSection();
+      showToast(`Daily report saved for ${formatReadableDate(activeDate)}`);
+    }
+
+    function renderDailyReportSection() {
+      const dateInput = document.getElementById('daily-report-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = state.referenceDate || getLocalTodayISO();
+      }
+      const anchor = (dateInput && dateInput.value) || state.referenceDate || getLocalTodayISO();
+      if (!state.dailyReportsByDate) state.dailyReportsByDate = {};
+
+      // Auto-derive baseline daily activity from checked lectures/DPPs if no manual report was logged
+      const autoMap = {};
+      state.chapters.forEach(chap => {
+        (chap.lectures || []).forEach(lec => {
+          const dKey = lec.completedOn || lec.date;
+          if (!dKey) return;
+          if (!autoMap[dKey]) autoMap[dKey] = { lectures: 0, hours: 0, dpp: 0, backlog: 0 };
+          if (lec.done) {
+            autoMap[dKey].lectures += 1;
+            autoMap[dKey].hours += 1.75;
+            if ((lec.date || chap.startDate) < dKey) autoMap[dKey].backlog += 1;
+          }
+          if (lec.dppDone) autoMap[dKey].dpp += 1;
+        });
+      });
+
+      const last7 = [];
+      for (let offset = -6; offset <= 0; offset++) {
+        const dISO = addDaysISO(anchor, offset);
+        const manual = state.dailyReportsByDate[dISO];
+        const auto = autoMap[dISO] || { lectures: 0, hours: 0, dpp: 0, backlog: 0 };
+        const label = dISO.slice(5);
+        last7.push({
+          date: dISO,
+          label,
+          lectures: manual ? manual.lectures : auto.lectures,
+          hours: manual ? manual.hours : +auto.hours.toFixed(1),
+          dpp: manual ? manual.dpp : auto.dpp,
+          backlog: manual ? manual.backlog : auto.backlog,
+          notes: manual ? manual.notes : ''
+        });
+      }
+
+      const activeDay = last7[last7.length - 1];
+      document.getElementById('daily-total-lectures').textContent = activeDay.lectures;
+      document.getElementById('daily-total-hours').textContent = activeDay.hours;
+      document.getElementById('daily-total-dpp').textContent = activeDay.dpp;
+      document.getElementById('daily-total-backlog').textContent = activeDay.backlog;
+
+      const renderBars = (containerId, key, extraClass) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const maxVal = Math.max(...last7.map(x => Number(x[key]) || 0), 1);
+        el.innerHTML = last7.map(item => {
+          const val = Number(item[key]) || 0;
+          const pct = Math.max(6, Math.round((val / maxVal) * 100));
+          return `
+            <div class="daily-bar-column">
+              <span class="daily-bar-value">${val}</span>
+              <div class="daily-bar ${extraClass}" style="height:${val === 0 ? 6 : pct}%"></div>
+              <span class="daily-bar-label">${item.label}</span>
+            </div>
+          `;
+        }).join('');
+      };
+
+      renderBars('daily-lectures-chart', 'lectures', '');
+      renderBars('daily-hours-chart', 'hours', 'hours');
+      renderBars('daily-dpp-chart', 'dpp', 'dpp');
+      renderBars('daily-backlog-chart', 'backlog', 'backlog');
+
+      const sumLecs = last7.reduce((s, x) => s + x.lectures, 0);
+      const sumHrs = +last7.reduce((s, x) => s + x.hours, 0).toFixed(1);
+      const sumDpp = last7.reduce((s, x) => s + x.dpp, 0);
+      const sumBacklog = last7.reduce((s, x) => s + x.backlog, 0);
+      const maxMix = Math.max(sumLecs, sumHrs, sumDpp, sumBacklog, 1);
+
+      const mixEl = document.getElementById('daily-mix-chart');
+      if (mixEl) {
+        const rows = [
+          { label: 'Lectures', val: sumLecs, color: '#6366f1' },
+          { label: 'Study Hours', val: sumHrs, color: '#10b981' },
+          { label: 'DPP / PYQs', val: sumDpp, color: '#f59e0b' },
+          { label: 'Backlog', val: sumBacklog, color: '#f43f5e' }
+        ];
+        mixEl.innerHTML = rows.map(r => `
+          <div class="daily-mix-row">
+            <span class="daily-mix-label">${r.label}</span>
+            <div class="daily-mix-track">
+              <div class="daily-mix-fill" style="width:${Math.round((r.val / maxMix) * 100)}%;background:${r.color}"></div>
+            </div>
+            <span class="daily-mix-value">${r.val}</span>
+          </div>
+        `).join('');
+      }
+
+      const statusEl = document.getElementById('daily-report-status');
+      if (statusEl) {
+        statusEl.textContent = activeDay.notes
+          ? `📝 ${formatReadableDate(anchor)} Note: ${activeDay.notes}`
+          : `Showing 7-day analytics anchored on ${formatReadableDate(anchor)} • Synced across devices`;
+      }
+    }
+
     function setSubjectFilter(sub) {
       state.subjectFilter = sub;
       document.querySelectorAll('.sub-filter-btn').forEach(btn => {
@@ -2421,9 +3226,9 @@
         const total = chap.lecs;
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         const nextLec = getNextSerialLectureForChapter(chap);
-        const totalDpps = Number(chap.dpps) || 0;
-        const dppsSolved = Math.min(totalDpps, Number(chap.dppsSolved) || 0);
-        const notesCompleted = Math.min(total, Number(chap.notesCompleted) || 0);
+        const totalDpps = total;
+        const dppsSolved = chap.dppsSolved;
+        const notesCompleted = chap.notesCompleted;
         const allDppsDone = totalDpps > 0 && dppsSolved >= totalDpps;
         const allNotesDone = total > 0 && notesCompleted >= total;
         const hasWatchedPending = (chap.lectures || []).some(l => l.done && (!l.dppDone || !l.notesDone));
@@ -2433,49 +3238,41 @@
             <div class="space-y-1 min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${cfg.badgeBg}">${cfg.icon} ${chap.subject}</span>
-                <span class="text-[11px] text-slate-500 dark:text-slate-400">${formatReadableDate(chap.startDate)} → ${formatReadableDate(chap.endDate)}</span>
-                ${hasWatchedPending ? `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-300">🔔 Watched Lec DPP/Notes Pending</span>` : ''}
+                <span class="text-[11px] text-slate-400 font-semibold">${formatReadableDate(chap.startDate)} → ${formatReadableDate(chap.endDate)}</span>
+                ${hasWatchedPending ? `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-300">Pending DPP / Notes</span>` : ''}
               </div>
-              <h3 class="text-sm font-extrabold">${chap.name}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
-                ${nextLec ? `Next Serial: Lec ${nextLec.lecture.number} — ${nextLec.lecture.title}` : 'All lectures completed'}
-              </p>
-              <div class="w-full max-w-md h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden pt-0">
-                <div class="h-full ${cfg.barClass} rounded-full transition-all" style="width: ${pct}%"></div>
+              <h3 onclick="openChapterDetailModal('${chap.id}')" class="cursor-pointer text-sm sm:text-base font-extrabold hover:text-pw-indigo transition truncate">${chap.name}</h3>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                ${nextLec ? `Next Serial: <span class="font-bold text-slate-700 dark:text-slate-200">Lec ${nextLec.lecture.number} — ${nextLec.lecture.title}</span>` : '<span class="text-emerald-500 font-bold">✓ All Lectures Completed</span>'}
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-              <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5">
-                <span class="text-[10px] font-extrabold uppercase text-slate-500 dark:text-slate-400">Lecs</span>
-                <button type="button" onclick="adjustChapterLectures('${chap.id}', -1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 text-xs font-black hover:bg-slate-200 dark:hover:bg-slate-700">−</button>
-                <span class="text-xs font-black min-w-[44px] text-center">${done}/${total}</span>
-                <button type="button" onclick="adjustChapterLectures('${chap.id}', 1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 text-xs font-black hover:bg-slate-200 dark:hover:bg-slate-700">+</button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="text-right mr-2">
+                <div class="text-xs font-black">${done} / ${total} Lecs (${pct}%)</div>
+                <div class="text-[10px] text-slate-400">DPPs: ${dppsSolved}/${totalDpps} • Notes: ${notesCompleted}/${total}</div>
               </div>
 
-              <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5">
-                <input type="checkbox" ${allDppsDone ? 'checked' : ''} onchange="toggleAllChapterDpps('${chap.id}', this.checked)" title="Mark all DPPs solved" class="h-3.5 w-3.5 rounded accent-pw-indigo cursor-pointer" />
-                <span class="text-[10px] font-extrabold uppercase text-slate-500 dark:text-slate-400">DPP</span>
-                <button type="button" onclick="adjustChapterDpps('${chap.id}', -1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 text-xs font-black hover:bg-slate-200 dark:hover:bg-slate-700">−</button>
-                <span class="text-xs font-black min-w-[38px] text-center">${dppsSolved}/${totalDpps}</span>
-                <button type="button" onclick="adjustChapterDpps('${chap.id}', 1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 text-xs font-black hover:bg-slate-200 dark:hover:bg-slate-700">+</button>
-              </div>
+              ${nextLec ? `
+                <button type="button" onclick="toggleSerialLecture('${chap.id}', ${nextLec.lecture.number})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white transition">
+                  ✓ Lec ${nextLec.lecture.number}
+                </button>
+              ` : ''}
 
-              <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5">
-                <input type="checkbox" ${allNotesDone ? 'checked' : ''} onchange="toggleAllChapterNotes('${chap.id}', this.checked)" title="Mark all Notes done" class="h-3.5 w-3.5 rounded accent-amber-500 cursor-pointer" />
-                <span class="text-[10px] font-extrabold uppercase text-slate-500 dark:text-slate-400">Notes</span>
-                <button type="button" onclick="adjustChapterNotes('${chap.id}', -1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 text-xs font-black hover:bg-slate-200 dark:hover:bg-slate-700">−</button>
-                <span class="text-xs font-black min-w-[38px] text-center">${notesCompleted}/${total}</span>
-                <button type="button" onclick="adjustChapterNotes('${chap.id}', 1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 text-xs font-black hover:bg-slate-200 dark:hover:bg-slate-700">+</button>
-              </div>
+              <button type="button" onclick="incrementChapterDpp('${chap.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold ${allDppsDone ? 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'} transition">
+                ${allDppsDone ? '✓ All DPPs' : `DPP ${dppsSolved}/${totalDpps}`}
+              </button>
 
-              <label class="cursor-pointer flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-extrabold select-none">
-                <input type="checkbox" ${chap.ncertDone ? 'checked' : ''} onchange="toggleChapterFlag('${chap.id}', 'ncertDone')" class="h-3.5 w-3.5 rounded accent-emerald-500 cursor-pointer" />
-                <span>NCERT</span>
-              </label>
+              <button type="button" onclick="toggleChapterNotes('${chap.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold ${allNotesDone ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'} transition">
+                ${allNotesDone ? '✓ All Notes' : `Notes ${notesCompleted}/${total}`}
+              </button>
 
-              <button type="button" onclick="openChapterDetailModal('${chap.id}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo/15 text-pw-indigo dark:text-indigo-300 hover:bg-pw-indigo hover:text-white transition">
-                Topics
+              <button type="button" onclick="toggleChapterNcert('${chap.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold ${chap.ncertDone ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'} transition">
+                ${chap.ncertDone ? '✓ NCERT' : 'NCERT'}
+              </button>
+
+              <button type="button" onclick="openChapterDetailModal('${chap.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                Lectures
               </button>
             </div>
           </div>
@@ -2483,67 +3280,40 @@
       }).join('');
     }
 
-    function adjustChapterLectures(chapId, delta) {
-      const chap = state.chapters.find(c => c.id === chapId);
-      if (!chap || !Array.isArray(chap.lectures)) return;
-      const doneCount = chap.lectures.filter(l => l.done).length;
-      const target = Math.max(0, Math.min(chap.lectures.length, doneCount + delta));
-      chap.lectures.forEach((l, idx) => {
-        l.done = idx < target;
-      });
-      syncChapterCountersFromLectures(chap);
-      saveState();
-      renderAll();
-    }
-
-    function adjustChapterDpps(chapId, delta) {
-      const chap = state.chapters.find(c => c.id === chapId);
-      if (!chap || !Array.isArray(chap.lectures)) return;
-      const cur = chap.lectures.filter(l => l.dppDone).length;
-      const target = Math.max(0, Math.min(chap.lectures.length, cur + delta));
-      chap.lectures.forEach((l, idx) => {
-        l.dppDone = idx < target;
-      });
-      syncChapterCountersFromLectures(chap);
-      saveState();
-      renderAll();
-    }
-
-    function toggleAllChapterDpps(chapId, checked) {
-      const chap = state.chapters.find(c => c.id === chapId);
-      if (!chap || !Array.isArray(chap.lectures)) return;
-      chap.lectures.forEach(l => { l.dppDone = checked; });
-      syncChapterCountersFromLectures(chap);
-      saveState();
-      renderAll();
-    }
-
-    function adjustChapterNotes(chapId, delta) {
-      const chap = state.chapters.find(c => c.id === chapId);
-      if (!chap || !Array.isArray(chap.lectures)) return;
-      const cur = chap.lectures.filter(l => l.notesDone).length;
-      const target = Math.max(0, Math.min(chap.lectures.length, cur + delta));
-      chap.lectures.forEach((l, idx) => {
-        l.notesDone = idx < target;
-      });
-      syncChapterCountersFromLectures(chap);
-      saveState();
-      renderAll();
-    }
-
-    function toggleAllChapterNotes(chapId, checked) {
-      const chap = state.chapters.find(c => c.id === chapId);
-      if (!chap || !Array.isArray(chap.lectures)) return;
-      chap.lectures.forEach(l => { l.notesDone = checked; });
-      syncChapterCountersFromLectures(chap);
-      saveState();
-      renderAll();
-    }
-
-    function toggleChapterFlag(chapId, key) {
+    function incrementChapterDpp(chapId) {
       const chap = state.chapters.find(c => c.id === chapId);
       if (!chap) return;
-      chap[key] = !chap[key];
+      syncChapterCountersFromLectures(chap);
+      const nextUndone = (chap.lectures || []).find(l => !l.dppDone);
+      if (nextUndone) {
+        nextUndone.dppDone = true;
+      } else {
+        (chap.lectures || []).forEach(l => { l.dppDone = false; });
+      }
+      syncChapterCountersFromLectures(chap);
+      saveState();
+      renderAll();
+    }
+
+    function toggleChapterNotes(chapId) {
+      const chap = state.chapters.find(c => c.id === chapId);
+      if (!chap) return;
+      syncChapterCountersFromLectures(chap);
+      const nextUndone = (chap.lectures || []).find(l => !l.notesDone);
+      if (nextUndone) {
+        nextUndone.notesDone = true;
+      } else {
+        (chap.lectures || []).forEach(l => { l.notesDone = false; });
+      }
+      syncChapterCountersFromLectures(chap);
+      saveState();
+      renderAll();
+    }
+
+    function toggleChapterNcert(chapId) {
+      const chap = state.chapters.find(c => c.id === chapId);
+      if (!chap) return;
+      chap.ncertDone = !chap.ncertDone;
       saveState();
       renderAll();
     }
@@ -2557,59 +3327,58 @@
 
       document.getElementById('detail-modal-badges').innerHTML = `
         <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${cfg.badgeBg}">${cfg.icon} ${chap.subject}</span>
-        <span class="text-xs font-bold text-slate-500">${formatReadableDate(chap.startDate)} → ${formatReadableDate(chap.endDate)}</span>
+        <span class="text-[11px] text-slate-400 font-bold">${chap.completedLectures}/${chap.lecs} Lecs • ${chap.dppsSolved}/${chap.lecs} DPPs • ${chap.notesCompleted}/${chap.lecs} Notes</span>
       `;
       document.getElementById('detail-modal-title').textContent = chap.name;
-      document.getElementById('detail-modal-subtitle').textContent =
-        `${chap.completedLectures}/${chap.lecs} Lectures • ${chap.dppsSolved}/${chap.dpps} DPPs • ${chap.notesCompleted}/${chap.lecs} Notes • NCERT: ${chap.ncertDone ? 'Done' : 'Pending'}`;
+      document.getElementById('detail-modal-subtitle').textContent = `Faculty: ${state.faculties[chap.subject] || cfg.defaultFaculty} • ${formatReadableDate(chap.startDate)} to ${formatReadableDate(chap.endDate)}`;
 
       const body = document.getElementById('detail-modal-body');
-      body.innerHTML = (chap.lectures || []).map(lec => `
-        <div onclick="toggleModalLecture('${chap.id}', ${lec.number})" class="cursor-pointer p-3 rounded-xl border flex flex-wrap items-center justify-between gap-3 transition ${
-          lec.done
-            ? 'bg-emerald-500/[0.08] border-emerald-500/30'
-            : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-pw-indigo/50'
-        }">
-          <div class="flex items-center gap-3 min-w-0 flex-1">
-            <input type="checkbox" ${lec.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleModalLecture('${chap.id}', ${lec.number})" class="h-4 w-4 rounded accent-pw-indigo cursor-pointer" />
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold ${lec.done ? 'line-through text-slate-400' : ''}">
-                Lecture ${lec.number}: ${lec.title}
+      body.innerHTML = (chap.lectures || []).map(lec => {
+        const needsWork = lec.done && (!lec.dppDone || !lec.notesDone);
+        return `
+          <div class="p-3 rounded-xl border ${lec.done ? (needsWork ? 'bg-amber-500/[0.06] border-amber-500/35' : 'bg-emerald-500/[0.07] border-emerald-500/30') : 'bg-slate-50 dark:bg-slate-900/75 border-slate-200/80 dark:border-slate-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <label class="flex items-center gap-3 cursor-pointer min-w-0 flex-1">
+              <input type="checkbox" ${lec.done ? 'checked' : ''} onchange="toggleLectureInModal('${chap.id}', ${lec.number})" class="h-4 w-4 rounded accent-pw-indigo" />
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold ${lec.done ? 'line-through text-slate-400' : ''}">Lecture ${lec.number}: ${lec.title}</div>
+                <div class="text-[10px] text-slate-400">Scheduled: ${formatReadableDate(lec.date)}</div>
               </div>
+            </label>
+            <div class="flex items-center gap-3 shrink-0 pl-7 sm:pl-0">
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+                <input type="checkbox" ${lec.dppDone ? 'checked' : ''} onchange="toggleLectureSubItemInModal('${chap.id}', ${lec.number}, 'dppDone')" class="h-3.5 w-3.5 rounded accent-cyan-500 cursor-pointer" />
+                <span>DPP ${lec.number}</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+                <input type="checkbox" ${lec.notesDone ? 'checked' : ''} onchange="toggleLectureSubItemInModal('${chap.id}', ${lec.number}, 'notesDone')" class="h-3.5 w-3.5 rounded accent-amber-500 cursor-pointer" />
+                <span>Notes ${lec.number}</span>
+              </label>
             </div>
           </div>
-          <div class="flex items-center gap-3 shrink-0" onclick="event.stopPropagation()">
-            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold cursor-pointer">
-              <input type="checkbox" ${lec.dppDone ? 'checked' : ''} onchange="toggleLectureSubItem('${chap.id}', ${lec.number}, 'dppDone')" class="h-3.5 w-3.5 rounded accent-cyan-500 cursor-pointer" />
-              <span>DPP ${lec.number}</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold cursor-pointer">
-              <input type="checkbox" ${lec.notesDone ? 'checked' : ''} onchange="toggleLectureSubItem('${chap.id}', ${lec.number}, 'notesDone')" class="h-3.5 w-3.5 rounded accent-amber-500 cursor-pointer" />
-              <span>Notes ${lec.number}</span>
-            </label>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       const ncertBtn = document.getElementById('detail-modal-ncert-btn');
-      ncertBtn.textContent = chap.ncertDone ? '✓ NCERT Done' : 'Mark NCERT Done';
+      ncertBtn.textContent = chap.ncertDone ? '✓ NCERT Completed' : 'Mark NCERT Done';
       ncertBtn.onclick = () => {
-        chap.ncertDone = !chap.ncertDone;
-        saveState();
+        toggleChapterNcert(chap.id);
         openChapterDetailModal(chap.id);
-        renderSyllabus();
       };
 
       const markAllBtn = document.getElementById('detail-modal-mark-all-btn');
-      const allDone = (chap.lectures || []).every(l => l.done);
-      markAllBtn.textContent = allDone ? 'Reset Lectures' : 'Mark All Lectures Done';
+      const allDone = chap.completedLectures === chap.lecs;
+      markAllBtn.textContent = allDone ? 'Unmark All Lectures' : 'Mark All Lectures Done';
       markAllBtn.onclick = () => {
         const targetState = !allDone;
-        (chap.lectures || []).forEach(l => { l.done = targetState; });
+        chap.lectures.forEach(l => {
+          l.done = targetState;
+          if (targetState) l.completedOn = state.referenceDate;
+          else delete l.completedOn;
+        });
         syncChapterCountersFromLectures(chap);
         saveState();
-        openChapterDetailModal(chap.id);
         renderAll();
+        openChapterDetailModal(chap.id);
       };
 
       const modal = document.getElementById('chapter-detail-modal');
@@ -2617,11 +3386,14 @@
       modal.classList.add('flex');
     }
 
-    function toggleModalLecture(chapId, lecNum) {
+    function toggleLectureInModal(chapId, lecNum) {
       toggleSerialLecture(chapId, lecNum);
-      if (activeModalChapterId === chapId) {
-        openChapterDetailModal(chapId);
-      }
+      openChapterDetailModal(chapId);
+    }
+
+    function toggleLectureSubItemInModal(chapId, lecNum, field) {
+      toggleLectureSubItem(chapId, lecNum, field);
+      openChapterDetailModal(chapId);
     }
 
     function closeChapterDetailModal() {
@@ -2648,28 +3420,25 @@
       const subject = document.getElementById('new-chap-subject').value;
       const name = document.getElementById('new-chap-name').value.trim();
       const lecs = Math.max(1, Math.min(40, parseInt(document.getElementById('new-chap-lecs').value, 10) || 4));
-      const dpps = lecs;
       if (!name) return;
 
-      const topics = Array.from({ length: lecs }, (_, i) => `${name} — Lecture ${i + 1}`);
-      const newChap = {
+      const seed = {
         id: 'custom-' + Date.now(),
         subject,
         name,
         startDate: state.referenceDate,
         endDate: addDaysISO(state.referenceDate, lecs),
         lecs,
-        dpps,
-        topics,
+        dpps: lecs,
         completedLectures: 0,
         dppsSolved: 0,
         notesCompleted: 0,
         notesDone: false,
         ncertDone: false,
-        lectures: buildLecturesForChapter({ name, startDate: state.referenceDate, lecs, topics })
+        topics: Array.from({ length: lecs }, (_, i) => `${name} — Part ${i + 1}`)
       };
-
-      state.chapters.push(newChap);
+      seed.lectures = buildLecturesForChapter(seed);
+      state.chapters.push(seed);
       document.getElementById('new-chap-name').value = '';
       saveState();
       closeImportModal();
@@ -2678,13 +3447,16 @@
     }
 
     function populateSettingsForm() {
-      document.getElementById('cfg-max-lecs').value = String(state.config.maxLecturesPerDay || 4.5);
-      document.getElementById('cfg-playback-speed').value = String(state.config.playbackSpeed || 1.25);
-      document.getElementById('cfg-note-buffer').value = String(state.config.noteBufferMins ?? 25);
+      const maxLecsEl = document.getElementById('cfg-max-lecs');
+      const speedEl = document.getElementById('cfg-playback-speed');
+      const bufferEl = document.getElementById('cfg-note-buffer');
+      if (maxLecsEl) maxLecsEl.value = String(state.config.maxLecturesPerDay || 4.5);
+      if (speedEl) speedEl.value = String(state.config.playbackSpeed || 1.25);
+      if (bufferEl) bufferEl.value = String(state.config.noteBufferMins ?? 25);
 
       document.querySelectorAll('[data-faculty-sub]').forEach(inp => {
         const sub = inp.dataset.facultySub;
-        inp.value = state.faculties[sub] || (SUBJECT_CONFIG[sub] ? SUBJECT_CONFIG[sub].defaultFaculty : '');
+        inp.value = state.faculties[sub] || SUBJECT_CONFIG[sub]?.defaultFaculty || '';
       });
     }
 
@@ -2692,26 +3464,19 @@
       e.preventDefault();
       state.config.maxLecturesPerDay = parseFloat(document.getElementById('cfg-max-lecs').value) || 4.5;
       state.config.playbackSpeed = parseFloat(document.getElementById('cfg-playback-speed').value) || 1.25;
-      state.config.noteBufferMins = parseInt(document.getElementById('cfg-note-buffer').value, 10) || 25;
+      state.config.noteBufferMins = Math.max(0, parseInt(document.getElementById('cfg-note-buffer').value, 10) || 0);
 
       document.querySelectorAll('[data-faculty-sub]').forEach(inp => {
         const sub = inp.dataset.facultySub;
-        const val = inp.value.trim();
-        if (val) state.faculties[sub] = val;
+        if (inp.value.trim()) state.faculties[sub] = inp.value.trim();
       });
 
-      Object.keys(state.timetablesByDate || {}).forEach(k => {
-        if (k.startsWith('day-') || k.startsWith('tom-')) {
-          delete state.timetablesByDate[k];
-        }
-      });
-      if (state.dailyLockedQueues) {
-        delete state.dailyLockedQueues[state.referenceDate];
-      }
+      if (state.dailyLockedQueues) delete state.dailyLockedQueues[state.referenceDate];
+      if (state.timetablesByDate) delete state.timetablesByDate[`day-${state.referenceDate}`];
 
       saveState();
       renderAll();
-      showToast(`Updated cap to ${state.config.maxLecturesPerDay} lectures/day & recalculated schedule`);
+      showToast('Settings saved & schedule recalculated');
     }
 
     function openConfirmModal(title, message, onConfirm) {
@@ -2738,41 +3503,36 @@
 
     function confirmResetAll() {
       openConfirmModal(
-        'Reset All Progress?',
-        'This will reset all watched lectures, DPPs, Notes, NCERT checkboxes, custom targets, and mistake entries back to 0%.',
+        'Reset All IQRA Progress?',
+        'This clears all completed lectures, DPPs, NCERT marks, custom tasks, and mistakes back to a fresh start.',
         () => {
           state = createFreshState();
           saveState();
           renderAll();
-          showToast('All progress reset to fresh start');
+          showToast('All progress reset');
         }
       );
     }
 
     function applySampleProgress() {
-      openConfirmModal(
-        'Load Sample Progress?',
-        'This will mark early chapters across all subjects as completed so you can preview serial backlog and completion projections.',
-        () => {
-          state.chapters.forEach((chap, idx) => {
-            const shouldComplete = chap.endDate < '2026-10-15';
-            (chap.lectures || []).forEach(l => {
-              l.done = shouldComplete;
-              l.dppDone = shouldComplete;
-              l.notesDone = shouldComplete;
-            });
-            syncChapterCountersFromLectures(chap);
-            chap.ncertDone = shouldComplete && idx % 2 === 0;
+      state.chapters.forEach((chap, idx) => {
+        if (idx % 5 === 0) {
+          chap.lectures.forEach((l, li) => {
+            l.done = li < Math.min(3, chap.lecs);
+            l.dppDone = li < Math.min(2, chap.lecs);
+            l.notesDone = li < Math.min(2, chap.lecs);
+            if (l.done) l.completedOn = state.referenceDate;
           });
-          saveState();
-          renderAll();
-          showToast('Loaded sample progress snapshot');
+          chap.ncertDone = true;
+          syncChapterCountersFromLectures(chap);
         }
-      );
+      });
+      saveState();
+      renderAll();
+      showToast('Loaded sample progress snapshot');
     }
 
     function openBackupModal() {
-      document.getElementById('backup-json-textarea').value = JSON.stringify(state, null, 2);
       const modal = document.getElementById('backup-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -2786,62 +3546,60 @@
 
     function exportProgressJSON() {
       const ta = document.getElementById('backup-json-textarea');
-      ta.value = JSON.stringify(state, null, 2);
+      const jsonStr = JSON.stringify(state, null, 2);
+      ta.value = jsonStr;
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('JSON backup copied to clipboard');
-      } catch (e) {
-        showToast('Select and copy the JSON text manually');
+        showToast('JSON snapshot copied to clipboard');
+      } catch (err) {
+        showToast('Snapshot generated in box below');
       }
     }
 
     function downloadProgressFile() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const jsonStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `iqra_neet_2027_backup_${state.referenceDate}.json`;
+      a.download = `iqra-neet-2027-backup-${state.referenceDate}.json`;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
+      a.remove();
       URL.revokeObjectURL(url);
       showToast('Downloaded JSON backup file');
     }
 
     function restoreProgressJSON() {
-      const raw = document.getElementById('backup-json-textarea').value.trim();
-      if (!raw) return;
       try {
+        const raw = document.getElementById('backup-json-textarea').value.trim();
+        if (!raw) return;
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed.chapters) || parsed.chapters.length === 0) {
-          showToast('Invalid backup format: missing chapters');
+          showToast('Invalid backup format');
           return;
         }
-        state = {
-          ...createFreshState(),
-          ...parsed,
-          referenceDate: getLocalTodayISO(),
-          config: { ...createFreshState().config, ...(parsed.config || {}) },
-          faculties: { ...createFreshState().faculties, ...(parsed.faculties || {}) }
-        };
+        parsed.chapters.forEach(syncChapterCountersFromLectures);
+        state = { ...createFreshState(), ...parsed };
         saveState();
-        closeBackupModal();
+        applyThemeClass();
         renderAll();
-        showToast('Progress restored from JSON backup!');
+        closeBackupModal();
+        showToast('Backup restored successfully');
       } catch (err) {
         showToast('Could not parse JSON backup');
       }
     }
 
     function renderAll() {
-      const dateInput = document.getElementById('reference-date-input');
-      if (dateInput) dateInput.value = state.referenceDate;
+      const refInput = document.getElementById('reference-date-input');
+      if (refInput) refInput.value = state.referenceDate;
 
       const stats = computeStats();
       const diagData = getFourteenDayDiagnosis();
-      renderPendingAlert(stats);
       renderKPIs(stats);
+      renderPendingAlert(stats);
       renderSubjectCards(stats);
       renderTodayTarget();
       renderTomorrowPlan();
@@ -2851,35 +3609,36 @@
       renderTopTimeslotRadar();
       renderUpcomingTests();
       renderMistakeLog();
-      if (state.activeTab === 'planner') {
-        renderSyllabus();
-      }
-      if (state.activeTab === 'calendar') {
-        renderBatchCalendar();
-      }
-      if (state.activeTab === 'settings') {
-        populateSettingsForm();
-      }
+      renderDailyReportSection();
+
+      if (state.activeTab === 'planner') renderSyllabus();
+      if (state.activeTab === 'calendar') renderBatchCalendar();
     }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      updateTopDateAndClock();
+      setInterval(updateTopDateAndClock, 1000);
+      setInterval(renderTopTimeslotRadar, 15000);
+
+      switchTab(state.activeTab || 'dashboard');
+      switchPlannerSubtab(state.plannerSubtab || 'today');
+      setTimetableMode(state.timetableMode || 'today');
+      renderAll();
+
+      const cloudState = await loadProgressEverywhere();
+      if (cloudState && Array.isArray(cloudState.chapters) && cloudState.chapters.length > 0) {
+        applyCloudStateSnapshot(cloudState);
+      }
+      startLiveSync();
+    });
 
     document.addEventListener('click', e => {
       const dropdown = document.getElementById('data-menu-dropdown');
-      if (dropdown && !dropdown.classList.contains('hidden') && !e.target.closest('#data-menu-dropdown') && !e.target.closest('button[onclick*="toggleDataMenu"]')) {
-        dropdown.classList.add('hidden');
-      }
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAll();
-      renderTopTimeslotRadar();
-      setInterval(renderTopTimeslotRadar, 1000);
-      (async () => {
-        const cloudState = await loadProgressEverywhere();
-        if (cloudState && Array.isArray(cloudState.chapters) && cloudState.chapters.length > 0) {
-          applyCloudStateSnapshot(cloudState);
+      if (dropdown && !dropdown.classList.contains('hidden')) {
+        if (!e.target.closest('#data-menu-dropdown') && !e.target.closest('[onclick*="toggleDataMenu"]')) {
+          dropdown.classList.add('hidden');
         }
-        startLiveSync();
-      })();
+      }
     });
   </script>
 </body>
