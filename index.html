@@ -1865,58 +1865,117 @@
     const FIREBASE_DB_URL = 'https://iqra-tracker-sync-default-rtdb.asia-southeast1.firebasedatabase.app';
     const FIREBASE_SYNC_PATH = '/iqra_neet_2027_state.json';
 
-    async function saveProgressEverywhere(nextState) {
+    // 1. Firebase Web Config (Firebase Console -> Project settings -> General -> Your apps -> Web app -> SDK setup and configuration)
+    const firebaseConfig = {
+      apiKey: "PASTE_YOUR_API_KEY",
+      authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: FIREBASE_DB_URL,
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
+    };
+
+    // 2. Firebase Services Enabled
+    // - Authentication -> Sign-in method -> Google
+    // - Firestore Database (production mode or test mode)
+    // - Cloud Messaging (for real phone push notifications)
+    // - Hosting
+    const FIREBASE_SERVICES_ENABLED = {
+      googleAuth: false,
+      firestore: false,
+      cloudMessaging: false,
+      hosting: false
+    };
+
+    // 3. Google Calendar API Credentials (Google Cloud Console -> APIs & Services -> Credentials)
+    const GOOGLE_CALENDAR_CONFIG = {
+      clientId: "PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com",
+      apiEnabled: false,
+      consentScreenConfigured: false,
+      authorizedOrigins: [
+        "https://your-project-id.web.app"
+      ]
+    };
+
+    // 4. Push-Notification Key (Firebase Console -> Project settings -> Cloud Messaging -> Web Push certificates)
+    const FCM_VAPID_PUBLIC_KEY = "PASTE_YOUR_VAPID_PUBLIC_KEY";
+
+    // 5. GitHub & Firebase URLs
+    const DEPLOYMENT_URLS = {
+      githubRepoUrl: "https://github.com/username/repo",
+      firebaseLiveUrl: "https://your-project-id.web.app"
+    };
+
+    function setSyncStatusPill(statusText, tone = 'live') {
       const pill = document.getElementById('cloud-sync-pill');
+      if (!pill) return;
+      pill.textContent = statusText;
+      pill.className = 'px-2 py-0.5 text-[10px] font-extrabold rounded-full border ' + (
+        tone === 'live'
+          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
+          : tone === 'syncing'
+            ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30'
+            : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30'
+      );
+    }
+
+    async function saveProgressEverywhere(nextState) {
+      lastLocalSaveAt = Date.now();
+      setSyncStatusPill('↑ SYNCING', 'syncing');
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 7000) : null;
       try {
-        lastLocalSaveAt = Date.now();
-        if (pill) {
-          pill.textContent = '↻ SYNCING...';
-        }
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
         const res = await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(nextState),
-          signal: controller.signal
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
         });
-        clearTimeout(timeoutId);
-        if (pill) {
-          pill.textContent = res.ok ? '● LIVE SYNC' : '⚠ LOCAL ONLY';
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatusPill('● LIVE SYNC', 'live');
       } catch (err) {
-        if (pill) {
-          pill.textContent = '⚠ OFFLINE CACHE';
-        }
+        setSyncStatusPill('● LOCAL + QUEUED', 'offline');
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
       }
     }
 
     async function loadProgressEverywhere() {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 7000) : null;
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
-        const res = await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`, {
-          signal: controller.signal
+        const sep = FIREBASE_SYNC_PATH.includes('?') ? '&' : '?';
+        const res = await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}${sep}_t=${Date.now()}`, {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
         });
-        clearTimeout(timeoutId);
-        if (!res.ok) return null;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        setSyncStatusPill('● LIVE SYNC', 'live');
         return data && typeof data === 'object' ? data : null;
       } catch (err) {
+        setSyncStatusPill('● OFFLINE CACHE', 'offline');
         return null;
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
       }
     }
 
-    function applyCloudStateSnapshot(cloudState) {
-      if (!cloudState || !Array.isArray(cloudState.chapters) || cloudState.chapters.length === 0) return;
+    function applyCloudStateSnapshot(remoteState) {
+      if (!remoteState || typeof remoteState !== 'object') return;
+      if (!Array.isArray(remoteState.chapters) || remoteState.chapters.length === 0) return;
+      const fresh = createFreshState();
       state = {
-        ...createFreshState(),
-        ...cloudState,
-        salahTimes: { ...createFreshState().salahTimes, ...(cloudState.salahTimes || {}) },
-        dailyDiagnosisLogs: cloudState.dailyDiagnosisLogs || {},
-        dailyReportsByDate: cloudState.dailyReportsByDate || {},
-        config: { ...createFreshState().config, ...(cloudState.config || {}) },
-        faculties: { ...createFreshState().faculties, ...(cloudState.faculties || {}) }
+        ...fresh,
+        ...remoteState,
+        referenceDate: remoteState.referenceDate || state.referenceDate || getLocalTodayISO(),
+        salahTimes: { ...fresh.salahTimes, ...(remoteState.salahTimes || {}) },
+        dailyDiagnosisLogs: remoteState.dailyDiagnosisLogs || {},
+        dailyReportsByDate: remoteState.dailyReportsByDate || {},
+        config: { ...fresh.config, ...(remoteState.config || {}) },
+        faculties: { ...fresh.faculties, ...(remoteState.faculties || {}) }
       };
       state.chapters.forEach(syncChapterCountersFromLectures);
       try {
@@ -2722,17 +2781,35 @@
           const elapsed = win ? Math.min(totalSpan, Math.max(0, nowMins - win.start)) : 0;
           const minsLeft = Math.max(1, totalSpan - elapsed);
           const pctElapsed = Math.min(100, Math.round((elapsed / totalSpan) * 100));
+          const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+          const endSecs = win ? win.end * 60 : nowSecs + minsLeft * 60;
+          const remSecs = Math.max(0, endSecs - nowSecs);
+          const remH = Math.floor(remSecs / 3600);
+          const remM = Math.floor((remSecs % 3600) / 60);
+          const remS = remSecs % 60;
+          const liveCountdownText = remH > 0
+            ? `${remH}h ${String(remM).padStart(2, '0')}m ${String(remS).padStart(2, '0')}s left`
+            : `${String(remM).padStart(2, '0')}m ${String(remS).padStart(2, '0')}s left`;
 
           headlineEl.textContent = `🚨 LIVE NOW: ${ongoingItem.title}`;
           subtextEl.textContent = `Active Window: ${ongoingItem.time} • Don't miss this slot — finish Lecture, DPP & Notes.`;
-          countdownEl.textContent = `${minsLeft}m left`;
+          countdownEl.textContent = liveCountdownText;
           progressBarEl.style.width = `${pctElapsed}%`;
         } else if (upcomingItem) {
           const win = parseSlotTimeWindow(upcomingItem.time);
-          const minsUntil = win && nowMins < win.start ? Math.max(1, win.start - nowMins) : null;
+          const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+          const startSecs = win ? win.start * 60 : nowSecs;
+          const remSecs = win && nowSecs < startSecs ? Math.max(1, startSecs - nowSecs) : null;
+          const remH = remSecs !== null ? Math.floor(remSecs / 3600) : 0;
+          const remM = remSecs !== null ? Math.floor((remSecs % 3600) / 60) : 0;
+          const remS = remSecs !== null ? remSecs % 60 : 0;
           headlineEl.textContent = `⏳ UPCOMING PRIORITY: ${upcomingItem.title}`;
           subtextEl.textContent = `Scheduled for ${upcomingItem.time} • Get notes, NCERT & DPP ready ahead of time.`;
-          countdownEl.textContent = minsUntil ? `Starts in ${minsUntil}m` : upcomingItem.time;
+          countdownEl.textContent = remSecs !== null
+            ? (remH > 0
+                ? `Starts in ${remH}h ${String(remM).padStart(2, '0')}m ${String(remS).padStart(2, '0')}s`
+                : `Starts in ${String(remM).padStart(2, '0')}m ${String(remS).padStart(2, '0')}s`)
+            : upcomingItem.time;
           progressBarEl.style.width = '15%';
         } else {
           headlineEl.textContent = `✅ ALL SCHEDULED SLOTS COMPLETED FOR ${formatReadableDate(state.referenceDate)}`;
@@ -3617,8 +3694,11 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       updateTopDateAndClock();
-      setInterval(updateTopDateAndClock, 1000);
-      setInterval(renderTopTimeslotRadar, 15000);
+      renderTopTimeslotRadar();
+      setInterval(() => {
+        updateTopDateAndClock();
+        renderTopTimeslotRadar();
+      }, 1000);
 
       switchTab(state.activeTab || 'dashboard');
       switchPlannerSubtab(state.plannerSubtab || 'today');
