@@ -218,7 +218,7 @@
               </span>
             </div>
             <p id="header-date-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-              Anchor: Syncing... • 0% Done • 0 Live Backlog
+              Live Today: Syncing... • 0% Done • 0 Live Backlog
             </p>
           </div>
           <div id="header-streak-pill" class="px-3 py-1.5 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 flex items-center gap-2 text-xs font-black shadow-sm">
@@ -299,6 +299,35 @@
       <span id="toast-message"></span>
     </div>
 
+    <!-- In-App Alert Pop-Up Modal for Every Task & Salah -->
+    <div id="inapp-task-alert-popup" class="fixed top-20 right-4 sm:right-6 z-[99998] hidden max-w-sm w-[calc(100%-2rem)] rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-2 border-rose-500 shadow-2xl shadow-rose-500/30 p-4 space-y-3 transition-all">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="slot-flash-icon inline-flex h-3 w-3 rounded-full bg-rose-500 shrink-0"></span>
+          <span id="inapp-alert-tag" class="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
+            TASK ALERT • LIVE NOW
+          </span>
+        </div>
+        <button type="button" onclick="dismissInAppAlertPopup()" class="text-xs font-black text-slate-400 hover:text-slate-700 dark:hover:text-white px-1">✕</button>
+      </div>
+      <div>
+        <h4 id="inapp-alert-title" class="text-sm font-black text-slate-900 dark:text-white leading-snug">
+          Scheduled Task Starting
+        </h4>
+        <p id="inapp-alert-body" class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1">
+          Time to begin your scheduled study block.
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="openDailyTimetableSection(); dismissInAppAlertPopup();" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-pw-indigo text-white hover:bg-pw-indigoDark transition">
+          Open Task
+        </button>
+        <button type="button" onclick="dismissInAppAlertPopup()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+          Got It
+        </button>
+      </div>
+    </div>
+
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
       <!-- Top Bar: Previous / Ongoing / Upcoming -->
@@ -314,6 +343,12 @@
             </span>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
+            <button id="pc-notif-permission-btn" type="button" onclick="requestPCNotificationPermission()" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 transition" title="Enable PC Desktop Pop-Up Notifications for every task">
+              🖥️ PC Pop-Up: Check
+            </button>
+            <button type="button" onclick="sendTestTaskAlert()" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/35 transition" title="Test In-App & PC Desktop Alert">
+              ⚡ Test Alert
+            </button>
             <button id="radar-sound-toggle-btn" type="button" onclick="toggleRadarSoundAlert()" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/35 transition" title="Toggle gentle slot reminder chime">
               🔔 Chime: ON
             </button>
@@ -378,18 +413,11 @@
                   IQRA CHRONICLE 360° • PHY / CHEM / BIO • Apr 15, 2026 – Mar 10, 2027
                 </span>
               </div>
-              <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Live Batch vs. Backlog 360°</h2>
-
-              <!-- Date Control Bar -->
-              <div class="inline-flex flex-wrap items-center gap-2 bg-slate-100 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-1.5">
-                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 pl-2">Today:</span>
-                <input id="reference-date-input" type="date" onchange="onReferenceDateChange(this.value)" class="bg-transparent text-slate-900 dark:text-slate-100 text-xs font-extrabold px-1.5 py-1 focus:outline-none" />
-                <button type="button" onclick="resetToLiveToday()" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
-                  Today
-                </button>
-                <button type="button" onclick="syncToLiveBatchDate()" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white shadow-sm transition">
-                  Sync to Batch Date
-                </button>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Live Batch vs. Backlog 360°</h2>
+                <span id="live-auto-date-pill" class="px-3 py-1.5 rounded-2xl text-xs font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                  📅 Auto-Synced Today
+                </span>
               </div>
             </div>
 
@@ -432,7 +460,7 @@
               </div>
               <div class="flex items-center gap-5 text-[11px] text-slate-500 dark:text-slate-400">
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-pw-indigo"></span> Your Completed Lectures</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400/60"></span> Batch Aired Till Anchor Date</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400/60"></span> Batch Aired Till Today</span>
               </div>
             </div>
           </div>
@@ -771,12 +799,13 @@
                 <div id="timetable-time-allocation" class="space-y-1.5"></div>
               </div>
               <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
-                <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Calendar Sync</h4>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Export this timetable as an .ics file, then import it into Google Calendar. Each task includes a 10-minute notification.</p>
+                <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Task Alerts &amp; Calendar Sync</h4>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Every task triggers an in-app pop-up, sound chime, and PC desktop notification 10 mins prior &amp; at start time.</p>
                 <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="requestPCNotificationPermission()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-rose-600 hover:bg-rose-700 text-white">🖥️ Enable PC Alerts</button>
                   <button type="button" onclick="exportTimetableToICS()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white">📅 Export .ics</button>
-                  <button type="button" onclick="exportRecurringTimetableToICS()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-500 hover:bg-amber-600 text-white">🔁 Export 14-Day Repeating Timetable</button>
-                  <button type="button" onclick="exportTimetableToGoogleCalendar()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white">Open Google Calendar</button>
+                  <button type="button" onclick="exportRecurringTimetableToICS()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-500 hover:bg-amber-600 text-white">🔁 14-Day .ics</button>
+                  <button type="button" onclick="exportTimetableToGoogleCalendar()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white">Google Calendar</button>
                 </div>
               </div>
             </div>
@@ -1530,6 +1559,8 @@
     }
 
     let state = loadState();
+    // Always align referenceDate with live device date so "Today" never gets stuck on a past date
+    state.referenceDate = getLocalTodayISO();
     let activeModalChapterId = null;
     let confirmCallback = null;
     let toastTimer = null;
@@ -1538,6 +1569,195 @@
     let radarSoundEnabled = true;
     let lastAlertedSlotSignature = '';
     let acknowledgedSlotSignature = '';
+    const triggeredAlertKeys = new Set();
+
+    function ensureLiveTodaySync() {
+      const realToday = getLocalTodayISO();
+      if (state.referenceDate !== realToday) {
+        state.referenceDate = realToday;
+        if (typeof IQRA_PLANNER !== 'undefined') {
+          IQRA_PLANNER.syncWithLiveDate(realToday);
+        }
+        saveState();
+        renderAll();
+      }
+    }
+
+    function updatePCNotificationButtonUI() {
+      const btn = document.getElementById('pc-notif-permission-btn');
+      if (!btn) return;
+      if (!('Notification' in window)) {
+        btn.textContent = '🖥️ PC Pop-Up: Unsupported';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        btn.textContent = '🖥️ PC Pop-Up: ON';
+        btn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 transition';
+      } else if (Notification.permission === 'denied') {
+        btn.textContent = '🖥️ PC Pop-Up: Blocked';
+        btn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/35 transition';
+      } else {
+        btn.textContent = '🖥️ Enable PC Pop-Up';
+        btn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition';
+      }
+    }
+
+    async function requestPCNotificationPermission(silent = false) {
+      if (!('Notification' in window)) {
+        if (!silent) showToast('PC browser notifications are not supported here');
+        updatePCNotificationButtonUI();
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        updatePCNotificationButtonUI();
+        if (!silent) showToast('PC desktop notifications are already active');
+        return;
+      }
+      if (Notification.permission !== 'denied') {
+        try {
+          const perm = await Notification.requestPermission();
+          updatePCNotificationButtonUI();
+          if (perm === 'granted' && !silent) {
+            showToast('PC desktop notifications enabled for all tasks!');
+            fireTaskAlert({
+              key: 'perm-granted-' + Date.now(),
+              tag: 'PC ALERTS ENABLED',
+              title: 'IQRA Task & Salah Alerts Ready',
+              body: 'You will now receive in-app & PC pop-up reminders for every task.'
+            });
+          }
+        } catch (err) {}
+      } else {
+        updatePCNotificationButtonUI();
+        if (!silent) showToast('Enable notifications in browser site settings');
+      }
+    }
+
+    function showInAppAlertPopup(tag, title, body) {
+      const box = document.getElementById('inapp-task-alert-popup');
+      const tagEl = document.getElementById('inapp-alert-tag');
+      const titleEl = document.getElementById('inapp-alert-title');
+      const bodyEl = document.getElementById('inapp-alert-body');
+      if (!box || !tagEl || !titleEl || !bodyEl) return;
+      tagEl.textContent = tag || 'TASK ALERT';
+      titleEl.textContent = title || 'Scheduled Task';
+      bodyEl.textContent = body || '';
+      box.classList.remove('hidden');
+    }
+
+    function dismissInAppAlertPopup() {
+      const box = document.getElementById('inapp-task-alert-popup');
+      if (box) box.classList.add('hidden');
+    }
+
+    function fireTaskAlert({ key, tag, title, body }) {
+      if (key && triggeredAlertKeys.has(key)) return;
+      if (key) triggeredAlertKeys.add(key);
+
+      playRadarReminderChime();
+      showInAppAlertPopup(tag, title, body);
+      showToast(`${tag}: ${title}`);
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          const notif = new Notification(`IQRA • ${title}`, {
+            body,
+            tag: key || 'iqra-task-alert',
+            requireInteraction: true
+          });
+          notif.onclick = () => {
+            window.focus();
+            openDailyTimetableSection();
+            notif.close();
+          };
+        } catch (err) {}
+      }
+    }
+
+    function sendTestTaskAlert() {
+      requestPCNotificationPermission(true);
+      fireTaskAlert({
+        key: 'test-' + Date.now(),
+        tag: 'TEST ALERT • IN-APP & PC',
+        title: 'Task Reminder System Active',
+        body: `Synced with ${formatReadableDate(getLocalTodayISO())} • Every task will alert you 10 min before & at start time.`
+      });
+    }
+
+    function checkScheduledTaskAndSalahAlerts() {
+      const realToday = getLocalTodayISO();
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      // 1. Check all daily timetable blocks (10-min pre-alert + exact start alert)
+      const activeDateKey = `day-${realToday}`;
+      const blocks = (state.timetablesByDate && state.timetablesByDate[activeDateKey]) || [];
+      blocks.forEach(b => {
+        if (b.done) return;
+        const win = parseSlotTimeWindow(b.time);
+        if (!win) return;
+        const minsUntilStart = win.start - nowMins;
+        if (minsUntilStart === 10) {
+          fireTaskAlert({
+            key: `tt-pre10-${realToday}-${b.id}`,
+            tag: 'STARTING IN 10 MINS',
+            title: b.title,
+            body: `Window: ${b.time} • Get your notebook, NCERT & DPP ready.`
+          });
+        } else if (minsUntilStart === 0) {
+          fireTaskAlert({
+            key: `tt-start-${realToday}-${b.id}`,
+            tag: 'TASK STARTING NOW',
+            title: b.title,
+            body: `Active Window: ${b.time} • Lock in and complete Lecture + DPP + Notes.`
+          });
+        }
+      });
+
+      // 2. Check custom daily extra tasks (remind at top of hour if pending)
+      const extraTasks = (state.dailyExtraTasks && state.dailyExtraTasks[realToday]) || [];
+      const pendingExtras = extraTasks.filter(t => !t.done);
+      if (pendingExtras.length > 0 && now.getMinutes() === 0) {
+        fireTaskAlert({
+          key: `extra-hourly-${realToday}-${now.getHours()}`,
+          tag: 'CUSTOM TASK REMINDER',
+          title: `${pendingExtras.length} Pending Custom Task(s) Today`,
+          body: `Next: [${pendingExtras[0].tag}] ${pendingExtras[0].text}`
+        });
+      }
+
+      // 3. Check Salah times (10-min pre-alert + exact prayer time)
+      const times = state.salahTimes || {};
+      const prayers = [
+        { key: 'fajr', label: 'Fajr' },
+        { key: 'dhuhr', label: 'Dhuhr' },
+        { key: 'asr', label: 'Asr' },
+        { key: 'maghrib', label: 'Maghrib' },
+        { key: 'isha', label: 'Isha' }
+      ];
+      prayers.forEach(p => {
+        const val = times[p.key];
+        if (!val) return;
+        const [hh, mm] = val.split(':').map(Number);
+        const pMins = hh * 60 + mm;
+        const diff = pMins - nowMins;
+        if (diff === 10) {
+          fireTaskAlert({
+            key: `salah-pre10-${realToday}-${p.key}`,
+            tag: 'SALAH IN 10 MINS',
+            title: `${p.label} Prayer (${val})`,
+            body: 'Wrap up your current problem and prepare for Wudu & Salah.'
+          });
+        } else if (diff === 0) {
+          fireTaskAlert({
+            key: `salah-now-${realToday}-${p.key}`,
+            tag: 'SALAH TIME NOW',
+            title: `${p.label} Prayer Time (${val})`,
+            body: 'Pause study timer for Salah.'
+          });
+        }
+      });
+    }
 
     function playRadarReminderChime() {
       if (!radarSoundEnabled) return;
@@ -2116,10 +2336,11 @@
       if (!remoteState || typeof remoteState !== 'object') return;
       if (!Array.isArray(remoteState.chapters) || remoteState.chapters.length === 0) return;
       const fresh = createFreshState();
+      const liveToday = getLocalTodayISO();
       state = {
         ...fresh,
         ...remoteState,
-        referenceDate: remoteState.referenceDate || state.referenceDate || getLocalTodayISO(),
+        referenceDate: liveToday,
         salahTimes: { ...fresh.salahTimes, ...(remoteState.salahTimes || {}) },
         dailyDiagnosisLogs: remoteState.dailyDiagnosisLogs || {},
         dailyReportsByDate: remoteState.dailyReportsByDate || {},
@@ -2132,6 +2353,9 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {}
       applyThemeClass();
+      if (typeof IQRA_PLANNER !== 'undefined') {
+        IQRA_PLANNER.syncWithLiveDate(liveToday);
+      }
       renderAll();
     }
 
@@ -2384,6 +2608,8 @@
     }
 
     function renderKPIs(stats) {
+      const liveToday = getLocalTodayISO();
+      state.referenceDate = liveToday;
       const pct = stats.totalLectures > 0
         ? Math.round((stats.completedLectures / stats.totalLectures) * 100)
         : 0;
@@ -2393,7 +2619,12 @@
       const upcomingLecs = Math.max(0, stats.totalLectures - stats.airedLectures);
 
       document.getElementById('header-date-subtitle').textContent =
-        `Anchor: ${formatReadableDate(state.referenceDate)} • ${pct}% Done • ${stats.trueBacklog} Live Backlog`;
+        `Live Today: ${formatReadableDate(liveToday)} • ${pct}% Done • ${stats.trueBacklog} Live Backlog`;
+
+      const autoDatePill = document.getElementById('live-auto-date-pill');
+      if (autoDatePill) {
+        autoDatePill.textContent = `📅 Live: ${formatReadableDate(liveToday)}`;
+      }
 
       const airedEl = document.getElementById('hero-aired-count');
       if (airedEl) {
@@ -3838,11 +4069,34 @@
 
       function ensureStore() {
         if (!state.smartPlannerPlans) state.smartPlannerPlans = {};
-        if (!selectedDate) selectedDate = state.referenceDate || getLocalTodayISO();
+        const liveToday = getLocalTodayISO();
+        state.referenceDate = liveToday;
+        if (!selectedDate) {
+          selectedDate = liveToday;
+        } else if (mode === 'today' && selectedDate !== liveToday) {
+          selectedDate = liveToday;
+        } else if (mode === 'tomorrow') {
+          selectedDate = addDaysISO(liveToday, 1);
+        } else if (mode === 'next') {
+          selectedDate = computeTargetDate('next');
+        }
+      }
+
+      function syncWithLiveDate(liveToday) {
+        const todayStr = liveToday || getLocalTodayISO();
+        state.referenceDate = todayStr;
+        if (mode === 'today') {
+          selectedDate = todayStr;
+        } else if (mode === 'tomorrow') {
+          selectedDate = addDaysISO(todayStr, 1);
+        } else if (mode === 'next') {
+          selectedDate = computeTargetDate('next');
+        }
       }
 
       function computeTargetDate(m) {
-        const base = state.referenceDate || getLocalTodayISO();
+        const base = getLocalTodayISO();
+        state.referenceDate = base;
         if (m === 'today') return base;
         if (m === 'tomorrow') return addDaysISO(base, 1);
         if (m === 'next') {
@@ -4064,7 +4318,7 @@
 
         const daysStrip = document.getElementById('planner-days');
         if (daysStrip) {
-          const base = state.referenceDate || getLocalTodayISO();
+          const base = getLocalTodayISO();
           const pills = [];
           for (let i = 0; i < 14; i++) {
             const dISO = addDaysISO(base, i);
@@ -4216,7 +4470,7 @@
 
       function autoPlan() {
         ensureStore();
-        const base = state.referenceDate || getLocalTodayISO();
+        const base = getLocalTodayISO();
         let addedDays = 0;
         for (let i = 0; i < 14; i++) {
           const dISO = addDaysISO(base, i);
@@ -4278,6 +4532,7 @@
       return {
         init,
         refresh,
+        syncWithLiveDate,
         setDay,
         selectDate,
         onCustomDateChange,
@@ -4295,8 +4550,7 @@
     })();
 
     function renderAll() {
-      const refInput = document.getElementById('reference-date-input');
-      if (refInput) refInput.value = state.referenceDate;
+      state.referenceDate = getLocalTodayISO();
 
       const stats = computeStats();
       const diagData = getFourteenDayDiagnosis();
@@ -4319,12 +4573,18 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      state.referenceDate = getLocalTodayISO();
       applyThemeClass();
+      updatePCNotificationButtonUI();
+      requestPCNotificationPermission(true);
       updateTopDateAndClock();
       renderTopTimeslotRadar();
+      checkScheduledTaskAndSalahAlerts();
       setInterval(() => {
+        ensureLiveTodaySync();
         updateTopDateAndClock();
         renderTopTimeslotRadar();
+        checkScheduledTaskAndSalahAlerts();
       }, 1000);
 
       switchTab(state.activeTab || 'dashboard');
