@@ -33,6 +33,17 @@
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+
+    /* Ensure native select options remain legible in both Light & Dark themes */
+    select option {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    .dark select option {
+      background-color: #0f172a;
+      color: #f1f5f9;
+    }
+
     @keyframes slotFlashBeacon {
       0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
       50% { opacity: 0.45; transform: scale(1.22); box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
@@ -71,7 +82,7 @@
     }
     .dark .salah-header-item { background: rgba(15,23,42,0.85); border-color: rgba(16,185,129,0.32); color: #6ee7b7; }
     .salah-header-item input {
-      width: 4rem; border: none; background: transparent; color: inherit;
+      width: 4.1rem; border: none; background: transparent; color: inherit;
       font-size: 8.5px; font-weight: 800; text-align: center; padding: 0;
     }
     .salah-header-item input:focus { outline: 2px solid rgba(16,185,129,0.55); border-radius: 0.25rem; }
@@ -79,6 +90,7 @@
       padding: 0.12rem 0.4rem; border-radius: 9999px;
       background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.35);
       color: #047857; font-size: 8.5px; font-weight: 900; white-space: nowrap;
+      animation: salahNextBadgeFlash 1.15s ease-in-out infinite;
     }
     .dark .salah-next-badge { color: #6ee7b7; }
 
@@ -116,7 +128,6 @@
         transform: scale(1.06);
       }
     }
-    .salah-next-badge { animation: salahNextBadgeFlash 1.15s ease-in-out infinite; }
 
     .daily-stat-card {
       border-radius: 1rem; padding: 0.8rem; text-align: center;
@@ -163,7 +174,7 @@
     .dark .daily-report-field span { color: #94a3b8; }
     .daily-report-field input, .daily-report-field textarea {
       width: 100%; border-radius: 0.75rem; border: 1px solid #e2e8f0;
-      background: #f8fafc; padding: 0.5rem 0.65rem; font-size: 12px; font-weight: 600;
+      background: #f8fafc; color: #0f172a; padding: 0.5rem 0.65rem; font-size: 12px; font-weight: 600;
     }
     .dark .daily-report-field input, .dark .daily-report-field textarea {
       background: rgba(15,23,42,0.85); border-color: #1f2937; color: #e2e8f0;
@@ -256,25 +267,25 @@
               <span id="salah-next-badge" class="salah-next-badge">Next: --</span>
             </div>
           </div>
-          <button type="button" onclick="openImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo/10 hover:bg-pw-indigo/20 text-pw-indigo dark:text-indigo-300 border border-pw-indigo/25 transition">
+          <button type="button" onclick="openImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo/10 hover:bg-pw-indigo/20 text-pw-indigo dark:text-indigo-300 border border-pw-indigo/25 transition whitespace-nowrap">
             + Add Custom Chapter
           </button>
-          <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition" title="Toggle Light/Dark Theme">
-            🌓
+          <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition" title="Toggle Light/Dark Theme">
+            ☀️
           </button>
           <div class="relative">
-            <button type="button" onclick="toggleDataMenu()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition" title="More Actions">
+            <button id="data-menu-btn" type="button" onclick="toggleDataMenu(event)" class="p-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition" title="More Actions" aria-haspopup="true" aria-expanded="false">
               ⋮
             </button>
             <div id="data-menu-dropdown" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-pw-darkCard border border-slate-200 dark:border-pw-darkBorder shadow-2xl py-1.5 z-40">
-              <button type="button" onclick="openBackupModal(); toggleDataMenu();" class="w-full text-left px-4 py-2 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2">
+              <button type="button" onclick="openBackupModal(); closeDataMenu();" class="w-full text-left px-4 py-2 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2">
                 <span>💾</span> Backup / Restore JSON
               </button>
-              <button type="button" onclick="applySampleProgress(); toggleDataMenu();" class="w-full text-left px-4 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2">
+              <button type="button" onclick="applySampleProgress(); closeDataMenu();" class="w-full text-left px-4 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2">
                 <span>⚡</span> Load Sample Progress
               </button>
               <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
-              <button type="button" onclick="confirmResetAll(); toggleDataMenu();" class="w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 flex items-center gap-2">
+              <button type="button" onclick="confirmResetAll(); closeDataMenu();" class="w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 flex items-center gap-2">
                 <span>🗑️</span> Reset All Progress
               </button>
             </div>
@@ -284,7 +295,7 @@
     </header>
 
     <!-- Toast Notification -->
-    <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-2xl border border-slate-700/40">
+    <div id="toast-banner" class="fixed bottom-5 right-5 z-[99999] hidden max-w-sm px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-2xl border border-slate-700/40">
       <span id="toast-message"></span>
     </div>
 
@@ -372,7 +383,7 @@
               <!-- Date Control Bar -->
               <div class="inline-flex flex-wrap items-center gap-2 bg-slate-100 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-1.5">
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400 pl-2">Today:</span>
-                <input id="reference-date-input" type="date" onchange="onReferenceDateChange(this.value)" class="bg-transparent text-xs font-extrabold px-1.5 py-1 focus:outline-none" />
+                <input id="reference-date-input" type="date" onchange="onReferenceDateChange(this.value)" class="bg-transparent text-slate-900 dark:text-slate-100 text-xs font-extrabold px-1.5 py-1 focus:outline-none" />
                 <button type="button" onclick="resetToLiveToday()" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
                   Today
                 </button>
@@ -522,19 +533,124 @@
 
             <div id="today-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
+            <!-- IQRA SMART PLANNER MODULE -->
+            <div id="iqra-planner" class="rounded-3xl border border-indigo-500/30 bg-slate-50/90 dark:bg-slate-900 p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-lg">🧠</span>
+                    <h3 class="text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-slate-100">Smart Timetable Planner</h3>
+                    <span class="px-2 py-0.5 text-[9px] font-black rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">SELECT &amp; BUILD</span>
+                  </div>
+                  <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                    Choose the day and time slot. IQRA suggests the next pending lecture. Review the full day before implementing.
+                  </p>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-indigo-500/10 dark:bg-indigo-950/40 border border-indigo-500/25 dark:border-indigo-800 p-3 mb-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-black text-pw-indigo dark:text-indigo-300">Planning for:</span>
+                  <button type="button" onclick="IQRA_PLANNER.setDay('today')" id="planner-btn-today" class="px-3 py-2 rounded-xl bg-pw-indigo text-white text-[11px] font-black transition">Today</button>
+                  <button type="button" onclick="IQRA_PLANNER.setDay('tomorrow')" id="planner-btn-tomorrow" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-black transition">Tomorrow</button>
+                  <button type="button" onclick="IQRA_PLANNER.setDay('next')" id="planner-btn-next" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-black transition">Next Upcoming Date</button>
+                  <input id="planner-date-input" type="date" onchange="IQRA_PLANNER.onCustomDateChange()" class="hidden rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 px-3 py-1.5 text-xs font-bold" />
+                  <span id="planner-date-label" class="text-[11px] font-black text-slate-700 dark:text-slate-300"></span>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3 mb-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    1. Time slot
+                    <select id="planner-slot" onchange="IQRA_PLANNER.refresh()" class="mt-1 w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-pw-indigo"></select>
+                  </label>
+                  <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    2. Subject
+                    <select id="planner-subject" onchange="IQRA_PLANNER.onSubjectChange()" class="mt-1 w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-pw-indigo">
+                      <option value="Physics">⚛️ Physics</option>
+                      <option value="Physical Chemistry">🧪 Physical Chemistry</option>
+                      <option value="Organic Chemistry">🧬 Organic Chemistry</option>
+                      <option value="Inorganic Chemistry">🧲 Inorganic Chemistry</option>
+                      <option value="Botany">🌿 Botany</option>
+                      <option value="Zoology">🦁 Zoology</option>
+                    </select>
+                  </label>
+                  <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    3. Task Type
+                    <select id="planner-task-type" onchange="IQRA_PLANNER.onTaskTypeChange()" class="mt-1 w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-pw-indigo">
+                      <option value="lecture">🎥 Watch Lecture</option>
+                      <option value="dpp">📝 Solve DPP</option>
+                      <option value="notes">📒 Short Notes &amp; Class Notes</option>
+                      <option value="ncert">📖 NCERT Line-by-Line</option>
+                      <option value="practice">🎯 PYQs / Question Practice</option>
+                      <option value="revision">🔁 Formula &amp; Concept Revision</option>
+                      <option value="test">📊 Mini Test &amp; Error Analysis</option>
+                    </select>
+                  </label>
+                  <label id="planner-chapter-wrap" class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    4. Chapter
+                    <select id="planner-chapter" onchange="IQRA_PLANNER.onChapterChange()" class="mt-1 w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-pw-indigo"></select>
+                  </label>
+                  <label id="planner-item-wrap" class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <span id="planner-item-label">5. Lecture / Focus</span>
+                    <select id="planner-item" onchange="IQRA_PLANNER.refresh()" class="mt-1 w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-pw-indigo"></select>
+                  </label>
+                  <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    6. Duration
+                    <select id="planner-duration" onchange="IQRA_PLANNER.refresh()" class="mt-1 w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-pw-indigo">
+                      <option value="30">30 minutes</option>
+                      <option value="45">45 minutes</option>
+                      <option value="60" selected>1 hour</option>
+                      <option value="90">1.5 hours</option>
+                      <option value="120">2 hours</option>
+                      <option value="180">3 hours</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="planner-preview" class="mt-3 rounded-xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 text-[11px] font-bold text-slate-700 dark:text-slate-300"></div>
+                <div class="flex flex-wrap gap-2 mt-3">
+                  <button type="button" onclick="IQRA_PLANNER.add()" class="px-4 py-2 rounded-xl bg-pw-indigo hover:bg-pw-indigoDark text-white text-[11px] font-black shadow-sm transition">+ Add to Day Plan</button>
+                  <button type="button" onclick="IQRA_PLANNER.nextSuggestion()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-black transition">↻ Next Pending Suggestion</button>
+                  <button type="button" onclick="IQRA_PLANNER.addBreak()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-black transition">☕ Add Break</button>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-white dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 p-3 mb-3">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">Whole day plan — preview before implementing</span>
+                  <span id="planner-count" class="text-[10px] font-black text-pw-indigo dark:text-indigo-300">0 blocks</span>
+                </div>
+                <div id="planner-blocks" class="space-y-2"></div>
+                <div class="flex flex-wrap gap-2 mt-3">
+                  <button type="button" onclick="IQRA_PLANNER.implement()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shadow-sm transition">✓ Implement Day Plan</button>
+                  <button type="button" onclick="IQRA_PLANNER.clear()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-black transition">Clear Preview</button>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">Next 14 days</span>
+                  <button type="button" onclick="IQRA_PLANNER.autoPlan()" class="text-[11px] font-black text-pw-indigo dark:text-indigo-400 hover:underline">Auto-plan remaining days →</button>
+                </div>
+                <div id="planner-days" class="mt-2 flex gap-1.5 overflow-x-auto custom-scroll pb-1"></div>
+                <p class="mt-2 text-[10px] font-bold text-slate-500 dark:text-slate-400">After implementing, unfinished work can be carried to the next day. Customized days remain protected.</p>
+              </div>
+            </div>
+
             <!-- Custom Daily Targets -->
             <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5">
               <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Custom DPP / NCERT / Revision Tasks for Today
               </div>
               <form onsubmit="addDailyExtraTask(event)" class="flex flex-col sm:flex-row gap-2">
-                <select id="extra-task-tag" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-bold">
+                <select id="extra-task-tag" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold">
                   <option value="DPP / PYQs">DPP / PYQs</option>
                   <option value="NCERT Line-by-Line">NCERT Line-by-Line</option>
                   <option value="Short Notes">Short Notes</option>
                   <option value="Revision">Revision</option>
                 </select>
-                <input id="extra-task-input" type="text" required placeholder="e.g., Solve 45 IUPAC & Isomerism PYQs..." class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs" />
+                <input id="extra-task-input" type="text" required placeholder="e.g., Solve 45 IUPAC & Isomerism PYQs..." class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs" />
                 <button type="submit" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white transition">
                   + Add Task
                 </button>
@@ -596,28 +712,28 @@
                   <label for="diag-date-input" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
                     Day to Diagnose
                   </label>
-                  <input id="diag-date-input" type="date" onchange="syncDiagnosisFormForDate(this.value)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-bold" />
+                  <input id="diag-date-input" type="date" onchange="syncDiagnosisFormForDate(this.value)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold" />
                 </div>
                 <div class="sm:col-span-2">
                   <label for="diag-lec-hrs-override" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
                     Lec Hrs (Auto/Edit)
                   </label>
-                  <input id="diag-lec-hrs-override" type="number" step="0.1" min="0" max="24" placeholder="Auto" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs font-bold" />
+                  <input id="diag-lec-hrs-override" type="number" step="0.1" min="0" max="24" placeholder="Auto" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-2 text-xs font-bold" />
                 </div>
                 <div class="sm:col-span-2">
                   <label for="diag-dpp-hrs" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
                     DPP / PYQ Hrs
                   </label>
-                  <input id="diag-dpp-hrs" type="number" step="0.25" min="0" max="16" value="1.5" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs font-bold" />
+                  <input id="diag-dpp-hrs" type="number" step="0.25" min="0" max="16" value="1.5" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-2 text-xs font-bold" />
                 </div>
                 <div class="sm:col-span-2">
                   <label for="diag-ncert-hrs" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
                     NCERT / Rev Hrs
                   </label>
-                  <input id="diag-ncert-hrs" type="number" step="0.25" min="0" max="16" value="1.0" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs font-bold" />
+                  <input id="diag-ncert-hrs" type="number" step="0.25" min="0" max="16" value="1.0" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-2 text-xs font-bold" />
                 </div>
                 <div class="sm:col-span-3 flex gap-2">
-                  <input id="diag-note-input" type="text" placeholder="Day note / bottleneck..." class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs" />
+                  <input id="diag-note-input" type="text" placeholder="Day note / bottleneck..." class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs" />
                   <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white shrink-0 transition">
                     Save Day
                   </button>
@@ -666,19 +782,19 @@
             </div>
 
             <form onsubmit="addTimetableSlot(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <input id="tt-start-input" type="time" required value="08:00" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
-              <input id="tt-end-input" type="time" required value="09:00" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
-              <input id="tt-title-input" type="text" required placeholder="Task / lecture title..." class="sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs" />
-              <select id="tt-subject-input" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-2 text-xs font-bold">
+              <input id="tt-start-input" type="time" required value="08:00" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-semibold" />
+              <input id="tt-end-input" type="time" required value="09:00" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-semibold" />
+              <input id="tt-title-input" type="text" required placeholder="Task / lecture title..." class="sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs" />
+              <select id="tt-subject-input" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2.5 py-2 text-xs font-bold">
                 <option>Physics</option><option>Physical Chemistry</option><option>Organic Chemistry</option><option>Inorganic Chemistry</option><option>Botany</option><option>Zoology</option><option>Revision</option><option>Test</option><option>Break</option>
               </select>
-              <select id="tt-tag-input" class="sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-2 text-xs font-bold">
+              <select id="tt-tag-input" class="sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-2 text-xs font-bold">
                 <option value="Study">Study</option><option value="Practice">Practice</option><option value="Revision">Revision</option><option value="Break">Break</option>
               </select>
-              <select id="tt-priority-input" class="sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-2 text-xs font-bold">
+              <select id="tt-priority-input" class="sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-2 text-xs font-bold">
                 <option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option>
               </select>
-              <input id="tt-notes-input" type="text" placeholder="Target / notes..." class="sm:col-span-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs" />
+              <input id="tt-notes-input" type="text" placeholder="Target / notes..." class="sm:col-span-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs" />
               <button type="submit" class="sm:col-span-3 px-3 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white">+ Add Task</button>
             </form>
 
@@ -691,9 +807,9 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-base font-extrabold">Upcoming Tests &amp; Mock Milestones</h3>
                 <form onsubmit="addCustomTest(event)" class="flex flex-wrap items-center gap-2">
-                  <input id="test-name-input" type="text" required placeholder="Test name (e.g., Minor Test 4)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 text-xs" />
-                  <input id="test-date-input" type="date" required class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs" />
-                  <input id="test-syllabus-input" type="text" required placeholder="Syllabus scope..." class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 text-xs" />
+                  <input id="test-name-input" type="text" required placeholder="Test name (e.g., Minor Test 4)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-1.5 text-xs" />
+                  <input id="test-date-input" type="date" required class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs" />
+                  <input id="test-syllabus-input" type="text" required placeholder="Syllabus scope..." class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-1.5 text-xs" />
                   <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-pw-indigo text-white">+ Add Test</button>
                 </form>
               </div>
@@ -717,7 +833,7 @@
               </div>
 
               <form onsubmit="addMistakeEntry(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <select id="mistake-subject-input" class="sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-bold">
+                <select id="mistake-subject-input" class="sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold">
                   <option value="Physics">Physics</option>
                   <option value="Physical Chemistry">Physical Chem</option>
                   <option value="Organic Chemistry">Organic Chem</option>
@@ -725,13 +841,13 @@
                   <option value="Botany">Botany</option>
                   <option value="Zoology">Zoology</option>
                 </select>
-                <select id="mistake-type-input" class="sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-bold">
+                <select id="mistake-type-input" class="sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold">
                   <option value="Concept Gap">Concept Gap</option>
                   <option value="Silly / Calculation">Silly / Calc</option>
                   <option value="NCERT Exception">NCERT Exception</option>
                   <option value="Formula Forget">Formula Forget</option>
                 </select>
-                <input id="mistake-note-input" type="text" required placeholder="Log mistake or NCERT trap..." class="sm:col-span-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs" />
+                <input id="mistake-note-input" type="text" required placeholder="Log mistake or NCERT trap..." class="sm:col-span-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs" />
                 <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white transition">
                   + Log Error
                 </button>
@@ -750,7 +866,7 @@
               <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">Visual daily performance: lectures, study hours, DPP/PYQs, revision, and backlog clearance.</p>
             </div>
             <div class="flex items-center gap-2">
-              <input id="daily-report-date" type="date" onchange="renderDailyReportSection()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs font-bold" />
+              <input id="daily-report-date" type="date" onchange="renderDailyReportSection()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs font-bold" />
               <button type="button" onclick="openDailyEntryModal()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">+ Add Today’s Report</button>
             </div>
           </div>
@@ -845,7 +961,7 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <input id="chapter-search-input" type="text" oninput="renderSyllabus()" placeholder="Search chapter or topic..." class="w-full sm:w-60 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 text-xs" />
+            <input id="chapter-search-input" type="text" oninput="renderSyllabus()" placeholder="Search chapter or topic..." class="w-full sm:w-60 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-1.5 text-xs" />
             <button type="button" onclick="openImportModal()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-pw-indigo text-white whitespace-nowrap">
               + Chapter
             </button>
@@ -888,7 +1004,7 @@
               <label for="cfg-max-lecs" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                 Max Lectures / Day Cap
               </label>
-              <select id="cfg-max-lecs" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2.5 text-sm font-bold">
+              <select id="cfg-max-lecs" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3.5 py-2.5 text-sm font-bold">
                 <option value="3">3.0 Lectures / Day (Light)</option>
                 <option value="3.5">3.5 Lectures / Day (Steady)</option>
                 <option value="4">4.0 Lectures / Day (Balanced)</option>
@@ -901,7 +1017,7 @@
               <label for="cfg-playback-speed" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                 Playback Speed
               </label>
-              <select id="cfg-playback-speed" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2.5 text-sm font-bold">
+              <select id="cfg-playback-speed" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3.5 py-2.5 text-sm font-bold">
                 <option value="1">1.0x Normal</option>
                 <option value="1.25">1.25x Focus</option>
                 <option value="1.5">1.5x Fast</option>
@@ -913,7 +1029,7 @@
               <label for="cfg-note-buffer" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                 Note-Taking Buffer / Lec (mins)
               </label>
-              <input id="cfg-note-buffer" type="number" min="0" max="90" step="5" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2.5 text-sm font-bold" />
+              <input id="cfg-note-buffer" type="number" min="0" max="90" step="5" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3.5 py-2.5 text-sm font-bold" />
             </div>
           </div>
 
@@ -924,27 +1040,27 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-bold mb-1">Physics</label>
-                <input data-faculty-sub="Physics" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
+                <input data-faculty-sub="Physics" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-semibold" />
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1">Physical Chemistry</label>
-                <input data-faculty-sub="Physical Chemistry" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
+                <input data-faculty-sub="Physical Chemistry" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-semibold" />
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1">Organic Chemistry</label>
-                <input data-faculty-sub="Organic Chemistry" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
+                <input data-faculty-sub="Organic Chemistry" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-semibold" />
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1">Inorganic Chemistry</label>
-                <input data-faculty-sub="Inorganic Chemistry" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
+                <input data-faculty-sub="Inorganic Chemistry" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-semibold" />
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1">Botany</label>
-                <input data-faculty-sub="Botany" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
+                <input data-faculty-sub="Botany" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-semibold" />
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1">Zoology</label>
-                <input data-faculty-sub="Zoology" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-semibold" />
+                <input data-faculty-sub="Zoology" type="text" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-semibold" />
               </div>
             </div>
           </div>
@@ -997,7 +1113,7 @@
       <form onsubmit="addCustomChapter(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-bold mb-1">Subject</label>
-          <select id="new-chap-subject" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-bold">
+          <select id="new-chap-subject" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold">
             <option value="Physics">Physics</option>
             <option value="Physical Chemistry">Physical Chemistry</option>
             <option value="Organic Chemistry">Organic Chemistry</option>
@@ -1008,16 +1124,16 @@
         </div>
         <div>
           <label class="block text-xs font-bold mb-1">Chapter Name</label>
-          <input id="new-chap-name" type="text" required placeholder="e.g., Rotational Motion Revision" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs" />
+          <input id="new-chap-name" type="text" required placeholder="e.g., Rotational Motion Revision" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold mb-1">Lectures Count</label>
-            <input id="new-chap-lecs" type="number" min="1" max="40" value="4" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-bold" />
+            <input id="new-chap-lecs" type="number" min="1" max="40" value="4" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold" />
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">DPPs Count</label>
-            <input id="new-chap-dpps" type="number" min="0" max="40" value="4" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs font-bold" />
+            <input id="new-chap-dpps" type="number" min="0" max="40" value="4" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-bold" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -1056,7 +1172,7 @@
       </div>
       <div>
         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Restore from JSON Snapshot</label>
-        <textarea id="backup-json-textarea" rows="5" placeholder="Paste previously exported JSON backup here..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-pw-indigo"></textarea>
+        <textarea id="backup-json-textarea" rows="5" placeholder="Paste previously exported JSON backup here..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-pw-indigo"></textarea>
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeBackupModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Close</button>
@@ -1344,6 +1460,7 @@
         timetablesByDate: {},
         dailyDiagnosisLogs: {},
         dailyReportsByDate: {},
+        smartPlannerPlans: {},
         customTests: [
           { id: 'test-1', name: 'Minor Test 1 (Cumulative)', date: addDaysISO(getLocalTodayISO(), 6), syllabus: 'Basic Maths, Vectors, Mole Concept, Cell & Animal Kingdom' },
           { id: 'test-2', name: 'AITS Part Syllabus Test 1', date: addDaysISO(getLocalTodayISO(), 14), syllabus: 'Kinematics, NLM, Solutions, Thermodynamics, Cell Cycle' }
@@ -1402,6 +1519,7 @@
           salahTimes: { ...createFreshState().salahTimes, ...(parsed.salahTimes || {}) },
           dailyDiagnosisLogs: parsed.dailyDiagnosisLogs || {},
           dailyReportsByDate: parsed.dailyReportsByDate || {},
+          smartPlannerPlans: parsed.smartPlannerPlans || {},
           config: { ...createFreshState().config, ...(parsed.config || {}) },
           faculties: { ...createFreshState().faculties, ...(parsed.faculties || {}) },
           chapters: normalizedChapters
@@ -1498,7 +1616,7 @@
         const val = (inp && inp.value) || times[item.key];
         if (!val) return;
         const [hh, mm] = val.split(':').map(Number);
-        let mins = hh * 60 + mm;
+        const mins = hh * 60 + mm;
         let diff = mins - nowMins;
         if (diff < 0) diff += 1440;
         if (diff < minDiff) {
@@ -1545,8 +1663,17 @@
       saveProgressEverywhere(state);
     }
 
+    function syncThemeToggleIcon() {
+      const btn = document.getElementById('theme-toggle-btn');
+      if (!btn) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      btn.textContent = isDark ? '☀️' : '🌙';
+      btn.setAttribute('aria-label', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+    }
+
     function applyThemeClass() {
       document.documentElement.classList.toggle('dark', state.theme !== 'light');
+      syncThemeToggleIcon();
     }
     applyThemeClass();
 
@@ -1554,11 +1681,29 @@
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyThemeClass();
       saveState();
+      showToast(state.theme === 'dark' ? 'Dark mode enabled' : 'Light mode enabled');
     }
 
-    function toggleDataMenu() {
+    function openDataMenu() {
       const dropdown = document.getElementById('data-menu-dropdown');
-      if (dropdown) dropdown.classList.toggle('hidden');
+      const btn = document.getElementById('data-menu-btn');
+      if (dropdown) dropdown.classList.remove('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeDataMenu() {
+      const dropdown = document.getElementById('data-menu-dropdown');
+      const btn = document.getElementById('data-menu-btn');
+      if (dropdown) dropdown.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleDataMenu(event) {
+      if (event) event.stopPropagation();
+      const dropdown = document.getElementById('data-menu-dropdown');
+      if (!dropdown) return;
+      if (dropdown.classList.contains('hidden')) openDataMenu();
+      else closeDataMenu();
     }
 
     function showToast(msg) {
@@ -1607,6 +1752,10 @@
       document.querySelectorAll('.planner-panel').forEach(panel => {
         panel.classList.toggle('hidden', panel.id !== 'planner-panel-' + subtab);
       });
+
+      if (subtab === 'today' && typeof IQRA_PLANNER !== 'undefined') {
+        IQRA_PLANNER.refresh();
+      }
     }
 
     function openDailyTimetableSection() {
@@ -1619,12 +1768,18 @@
     function onReferenceDateChange(val) {
       if (!val) return;
       state.referenceDate = val;
+      if (typeof IQRA_PLANNER !== 'undefined' && IQRA_PLANNER.mode === 'today') {
+        IQRA_PLANNER.selectedDate = val;
+      }
       saveState();
       renderAll();
     }
 
     function resetToLiveToday() {
       state.referenceDate = getLocalTodayISO();
+      if (typeof IQRA_PLANNER !== 'undefined' && IQRA_PLANNER.mode === 'today') {
+        IQRA_PLANNER.selectedDate = state.referenceDate;
+      }
       saveState();
       renderAll();
       showToast('Set anchor date to device today');
@@ -1632,6 +1787,9 @@
 
     function syncToLiveBatchDate() {
       state.referenceDate = getLocalTodayISO();
+      if (typeof IQRA_PLANNER !== 'undefined' && IQRA_PLANNER.mode === 'today') {
+        IQRA_PLANNER.selectedDate = state.referenceDate;
+      }
       saveState();
       renderAll();
       showToast('Synced anchor date to live batch date');
@@ -1865,7 +2023,6 @@
     const FIREBASE_DB_URL = 'https://iqra-tracker-sync-default-rtdb.asia-southeast1.firebasedatabase.app';
     const FIREBASE_SYNC_PATH = '/iqra_neet_2027_state.json';
 
-    // 1. Firebase Web Config (Firebase Console -> Project settings -> General -> Your apps -> Web app -> SDK setup and configuration)
     const firebaseConfig = {
       apiKey: "PASTE_YOUR_API_KEY",
       authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
@@ -1876,11 +2033,6 @@
       appId: "PASTE_YOUR_APP_ID"
     };
 
-    // 2. Firebase Services Enabled
-    // - Authentication -> Sign-in method -> Google
-    // - Firestore Database (production mode or test mode)
-    // - Cloud Messaging (for real phone push notifications)
-    // - Hosting
     const FIREBASE_SERVICES_ENABLED = {
       googleAuth: false,
       firestore: false,
@@ -1888,7 +2040,6 @@
       hosting: false
     };
 
-    // 3. Google Calendar API Credentials (Google Cloud Console -> APIs & Services -> Credentials)
     const GOOGLE_CALENDAR_CONFIG = {
       clientId: "PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com",
       apiEnabled: false,
@@ -1898,10 +2049,8 @@
       ]
     };
 
-    // 4. Push-Notification Key (Firebase Console -> Project settings -> Cloud Messaging -> Web Push certificates)
     const FCM_VAPID_PUBLIC_KEY = "PASTE_YOUR_VAPID_PUBLIC_KEY";
 
-    // 5. GitHub & Firebase URLs
     const DEPLOYMENT_URLS = {
       githubRepoUrl: "https://github.com/username/repo",
       firebaseLiveUrl: "https://your-project-id.web.app"
@@ -1974,6 +2123,7 @@
         salahTimes: { ...fresh.salahTimes, ...(remoteState.salahTimes || {}) },
         dailyDiagnosisLogs: remoteState.dailyDiagnosisLogs || {},
         dailyReportsByDate: remoteState.dailyReportsByDate || {},
+        smartPlannerPlans: remoteState.smartPlannerPlans || {},
         config: { ...fresh.config, ...(remoteState.config || {}) },
         faculties: { ...fresh.faculties, ...(remoteState.faculties || {}) }
       };
@@ -2583,7 +2733,7 @@
           });
           lecBlocks.push(
             { id: `tt-${mode}-dpp`, time: '07:00 PM - 08:30 PM', startTime: '19:00', endTime: '20:30', durationMins: 90, subject: 'Practice', priority: 'High', title: 'Daily DPPs + NCERT Line-by-Line Highlighting', tag: 'Practice', done: false, dppDone: false, notesDone: false },
-            { id: `tt-${mode}-rev`, time: '09:30 PM - 10:30 PM', startTime: '21:30', endTime: '22:30', durationMins: 60, subject: 'Revision', priority: 'Medium', title: 'Today’s Class Notes Active Recall & Formula Recap', tag: 'Revision', done: false, dppDone: false, notesDone: false }
+            { id: `tt-${mode}-rev`, time: '09:30 PM - 10:30 PM', startTime: '21:30', end: '22:30', durationMins: 60, subject: 'Revision', priority: 'Medium', title: 'Today’s Class Notes Active Recall & Formula Recap', tag: 'Revision', done: false, dppDone: false, notesDone: false }
           );
           state.timetablesByDate[key] = lecBlocks;
         }
@@ -3170,7 +3320,6 @@
       const anchor = (dateInput && dateInput.value) || state.referenceDate || getLocalTodayISO();
       if (!state.dailyReportsByDate) state.dailyReportsByDate = {};
 
-      // Auto-derive baseline daily activity from checked lectures/DPPs if no manual report was logged
       const autoMap = {};
       state.chapters.forEach(chap => {
         (chap.lectures || []).forEach(lec => {
@@ -3626,10 +3775,11 @@
       const jsonStr = JSON.stringify(state, null, 2);
       ta.value = jsonStr;
       ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('JSON snapshot copied to clipboard');
-      } catch (err) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsonStr)
+          .then(() => showToast('JSON snapshot copied to clipboard'))
+          .catch(() => showToast('Snapshot generated in box below'));
+      } else {
         showToast('Snapshot generated in box below');
       }
     }
@@ -3669,6 +3819,481 @@
       }
     }
 
+    /* =========================================================================
+       IQRA SMART TIMETABLE PLANNER MODULE
+       ========================================================================= */
+    const IQRA_PLANNER = (() => {
+      const SLOTS = [
+        { label: '06:30 – 08:30', start: '06:30', end: '08:30' },
+        { label: '09:00 – 11:00', start: '09:00', end: '11:00' },
+        { label: '11:30 – 01:30', start: '11:30', end: '13:30' },
+        { label: '03:00 – 05:00', start: '15:00', end: '17:00' },
+        { label: '05:30 – 07:00', start: '17:30', end: '19:00' },
+        { label: '07:30 – 09:00', start: '19:30', end: '21:00' },
+        { label: '09:30 – 11:00', start: '21:30', end: '23:00' }
+      ];
+
+      let mode = 'today';
+      let selectedDate = null;
+
+      function ensureStore() {
+        if (!state.smartPlannerPlans) state.smartPlannerPlans = {};
+        if (!selectedDate) selectedDate = state.referenceDate || getLocalTodayISO();
+      }
+
+      function computeTargetDate(m) {
+        const base = state.referenceDate || getLocalTodayISO();
+        if (m === 'today') return base;
+        if (m === 'tomorrow') return addDaysISO(base, 1);
+        if (m === 'next') {
+          for (let i = 1; i <= 14; i++) {
+            const candidate = addDaysISO(base, i);
+            const hasPlan = Array.isArray(state.smartPlannerPlans?.[candidate]?.blocks) && state.smartPlannerPlans[candidate].blocks.length > 0;
+            if (!hasPlan) return candidate;
+          }
+          return addDaysISO(base, 1);
+        }
+        return selectedDate || base;
+      }
+
+      function getChaptersForSubject(sub) {
+        return state.chapters.filter(c => c.subject === sub);
+      }
+
+      function getNextPendingLecture(sub, preferredChapId = null) {
+        const chaps = getChaptersForSubject(sub);
+        if (preferredChapId) {
+          const targetChap = chaps.find(c => c.id === preferredChapId);
+          if (targetChap) {
+            syncChapterCountersFromLectures(targetChap);
+            const lec = (targetChap.lectures || []).find(l => !l.done);
+            if (lec) return { chapter: targetChap, lecture: lec };
+          }
+        }
+        for (const chap of chaps) {
+          syncChapterCountersFromLectures(chap);
+          const lec = (chap.lectures || []).find(l => !l.done);
+          if (lec) return { chapter: chap, lecture: lec };
+        }
+        return chaps[0] ? { chapter: chaps[0], lecture: (chaps[0].lectures || [])[0] || null } : null;
+      }
+
+      function populateSlots() {
+        const sel = document.getElementById('planner-slot');
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = SLOTS.map(s => `<option value="${s.label}">${s.label}</option>`).join('');
+        if (prev && SLOTS.some(s => s.label === prev)) sel.value = prev;
+      }
+
+      function populateChapters(preferredChapId = null) {
+        const subEl = document.getElementById('planner-subject');
+        const chapEl = document.getElementById('planner-chapter');
+        if (!subEl || !chapEl) return;
+        const chaps = getChaptersForSubject(subEl.value);
+        chapEl.innerHTML = chaps.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        if (preferredChapId && chaps.some(c => c.id === preferredChapId)) {
+          chapEl.value = preferredChapId;
+        } else {
+          const next = getNextPendingLecture(subEl.value);
+          if (next?.chapter) chapEl.value = next.chapter.id;
+        }
+      }
+
+      function populateItems(preferredLecNum = null) {
+        const typeEl = document.getElementById('planner-task-type');
+        const chapEl = document.getElementById('planner-chapter');
+        const itemEl = document.getElementById('planner-item');
+        const labelEl = document.getElementById('planner-item-label');
+        const chapWrap = document.getElementById('planner-chapter-wrap');
+        const itemWrap = document.getElementById('planner-item-wrap');
+        if (!typeEl || !chapEl || !itemEl) return;
+
+        const tType = typeEl.value;
+        if (tType === 'test') {
+          if (chapWrap) chapWrap.classList.add('hidden');
+          if (itemWrap) itemWrap.classList.add('hidden');
+          return;
+        }
+        if (chapWrap) chapWrap.classList.remove('hidden');
+        if (itemWrap) itemWrap.classList.remove('hidden');
+
+        const chap = state.chapters.find(c => c.id === chapEl.value);
+        if (!chap) {
+          itemEl.innerHTML = '';
+          return;
+        }
+        syncChapterCountersFromLectures(chap);
+
+        if (labelEl) {
+          labelEl.textContent = tType === 'lecture'
+            ? '5. Pending Lecture'
+            : tType === 'dpp'
+              ? '5. DPP Set'
+              : tType === 'notes'
+                ? '5. Notes Set'
+                : '5. Focus Topic';
+        }
+
+        const lecs = chap.lectures || [];
+        itemEl.innerHTML = lecs.map(l => {
+          const status = tType === 'lecture'
+            ? (l.done ? ' [Done]' : ' [Pending]')
+            : tType === 'dpp'
+              ? (l.dppDone ? ' [Solved]' : ' [Pending]')
+              : tType === 'notes'
+                ? (l.notesDone ? ' [Ready]' : ' [Pending]')
+                : '';
+          return `<option value="${l.number}">L${l.number}: ${l.title}${status}</option>`;
+        }).join('');
+
+        if (preferredLecNum && lecs.some(l => l.number === Number(preferredLecNum))) {
+          itemEl.value = String(preferredLecNum);
+        } else if (tType === 'lecture') {
+          const nextUndone = lecs.find(l => !l.done);
+          if (nextUndone) itemEl.value = String(nextUndone.number);
+        } else if (tType === 'dpp') {
+          const nextDpp = lecs.find(l => !l.dppDone);
+          if (nextDpp) itemEl.value = String(nextDpp.number);
+        } else if (tType === 'notes') {
+          const nextNotes = lecs.find(l => !l.notesDone);
+          if (nextNotes) itemEl.value = String(nextNotes.number);
+        }
+      }
+
+      function buildCurrentBlockSpec() {
+        const slotVal = document.getElementById('planner-slot')?.value || SLOTS[0].label;
+        const slotObj = SLOTS.find(s => s.label === slotVal) || SLOTS[0];
+        const sub = document.getElementById('planner-subject')?.value || 'Physics';
+        const tType = document.getElementById('planner-task-type')?.value || 'lecture';
+        const chap = state.chapters.find(c => c.id === document.getElementById('planner-chapter')?.value);
+        const lecNum = parseInt(document.getElementById('planner-item')?.value || '1', 10) || 1;
+        const lec = chap?.lectures?.find(l => l.number === lecNum);
+        const dur = parseInt(document.getElementById('planner-duration')?.value || '60', 10) || 60;
+
+        const typeLabels = {
+          lecture: '🎥 Watch Lecture',
+          dpp: '📝 Solve DPP',
+          notes: '📒 Notes',
+          ncert: '📖 NCERT',
+          practice: '🎯 PYQs',
+          revision: '🔁 Revision',
+          test: '📊 Mini Test'
+        };
+
+        let title = `${typeLabels[tType] || 'Study'} • ${sub}`;
+        if (tType === 'test') {
+          title = `📊 ${sub} Mini Test & Error Analysis`;
+        } else if (chap) {
+          title = `${typeLabels[tType]} • ${chap.name} (L${lecNum}${lec?.title ? ': ' + lec.title : ''})`;
+        }
+
+        return {
+          id: 'sp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          time: slotObj.label,
+          startTime: slotObj.start,
+          endTime: slotObj.end,
+          durationMins: dur,
+          subject: sub,
+          taskType: tType,
+          chapterId: chap?.id || null,
+          lecNumber: tType === 'test' ? null : lecNum,
+          title,
+          tag: tType === 'dpp' || tType === 'practice' || tType === 'test' ? 'Practice' : tType === 'revision' ? 'Revision' : 'Study',
+          priority: tType === 'lecture' || tType === 'test' ? 'High' : 'Medium',
+          done: false,
+          dppDone: false,
+          notesDone: false
+        };
+      }
+
+      function refresh() {
+        ensureStore();
+        ['today', 'tomorrow', 'next'].forEach(m => {
+          const btn = document.getElementById('planner-btn-' + m);
+          if (!btn) return;
+          const active = mode === m;
+          btn.className = active
+            ? 'px-3 py-2 rounded-xl bg-pw-indigo text-white text-[11px] font-black transition'
+            : 'px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-black transition';
+        });
+
+        const dateInp = document.getElementById('planner-date-input');
+        if (dateInp) {
+          if (mode === 'custom') dateInp.classList.remove('hidden');
+          dateInp.value = selectedDate;
+        }
+
+        const dateLabel = document.getElementById('planner-date-label');
+        if (dateLabel) {
+          const implemented = Boolean(state.smartPlannerPlans[selectedDate]?.implemented);
+          dateLabel.textContent = `${formatReadableDate(selectedDate)}${implemented ? ' • Implemented' : ' • Draft'}`;
+        }
+
+        const spec = buildCurrentBlockSpec();
+        const previewEl = document.getElementById('planner-preview');
+        if (previewEl) {
+          previewEl.innerHTML = `<span class="text-pw-indigo dark:text-indigo-400">Preview:</span> ${spec.time} (${spec.durationMins}m) → <strong>${spec.title}</strong>`;
+        }
+
+        const dayPlan = state.smartPlannerPlans[selectedDate] || { blocks: [], implemented: false };
+        const blocks = dayPlan.blocks || [];
+        const countEl = document.getElementById('planner-count');
+        if (countEl) countEl.textContent = `${blocks.length} ${blocks.length === 1 ? 'block' : 'blocks'}`;
+
+        const blocksEl = document.getElementById('planner-blocks');
+        if (blocksEl) {
+          if (blocks.length === 0) {
+            blocksEl.innerHTML = `<div class="text-[11px] text-slate-400 italic py-1">No blocks added for ${formatReadableDate(selectedDate)} yet. Click "+ Add to Day Plan" or "Add Break".</div>`;
+          } else {
+            blocksEl.innerHTML = blocks.map((b, idx) => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-black text-pw-indigo dark:text-indigo-400">${b.time}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-slate-200/80 dark:bg-slate-800">${b.durationMins}m</span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${b.subject}</span>
+                  </div>
+                  <div class="text-xs font-bold truncate mt-0.5">${idx + 1}. ${b.title}</div>
+                </div>
+                <button type="button" onclick="IQRA_PLANNER.removeBlock('${b.id}')" class="text-xs text-rose-500 hover:text-rose-600 px-1.5">✕</button>
+              </div>
+            `).join('');
+          }
+        }
+
+        const daysStrip = document.getElementById('planner-days');
+        if (daysStrip) {
+          const base = state.referenceDate || getLocalTodayISO();
+          const pills = [];
+          for (let i = 0; i < 14; i++) {
+            const dISO = addDaysISO(base, i);
+            const p = state.smartPlannerPlans[dISO];
+            const bLen = p?.blocks?.length || 0;
+            const isSel = dISO === selectedDate;
+            const [y, m, d] = dISO.split('-').map(Number);
+            const shortLabel = new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+            pills.push(`
+              <button type="button" onclick="IQRA_PLANNER.selectDate('${dISO}')" class="px-2.5 py-1.5 rounded-xl text-left shrink-0 border transition ${
+                isSel
+                  ? 'bg-pw-indigo text-white border-pw-indigo'
+                  : bLen > 0
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-slate-800 dark:text-slate-100'
+                    : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+              }">
+                <div class="text-[10px] font-black">${shortLabel}</div>
+                <div class="text-[9px] font-bold opacity-80">${bLen > 0 ? `${bLen} blocks` : 'Empty'}</div>
+              </button>
+            `);
+          }
+          daysStrip.innerHTML = pills.join('');
+        }
+      }
+
+      function setDay(m) {
+        mode = m;
+        selectedDate = computeTargetDate(m);
+        refresh();
+      }
+
+      function selectDate(dISO) {
+        mode = 'custom';
+        selectedDate = dISO;
+        refresh();
+      }
+
+      function onCustomDateChange() {
+        const val = document.getElementById('planner-date-input')?.value;
+        if (val) {
+          mode = 'custom';
+          selectedDate = val;
+          refresh();
+        }
+      }
+
+      function onSubjectChange() {
+        populateChapters(null);
+        populateItems(null);
+        refresh();
+      }
+
+      function onTaskTypeChange() {
+        populateItems(null);
+        refresh();
+      }
+
+      function onChapterChange() {
+        populateItems(null);
+        refresh();
+      }
+
+      function nextSuggestion() {
+        const subEl = document.getElementById('planner-subject');
+        const typeEl = document.getElementById('planner-task-type');
+        if (!subEl) return;
+        const sub = subEl.value;
+        const next = getNextPendingLecture(sub);
+        if (next?.chapter) {
+          populateChapters(next.chapter.id);
+          if (typeEl && typeEl.value === 'test') typeEl.value = 'lecture';
+          populateItems(next.lecture?.number || 1);
+        }
+        refresh();
+        showToast(`Loaded next pending ${sub} suggestion`);
+      }
+
+      function add() {
+        ensureStore();
+        const spec = buildCurrentBlockSpec();
+        if (!state.smartPlannerPlans[selectedDate]) {
+          state.smartPlannerPlans[selectedDate] = { blocks: [], implemented: false };
+        }
+        state.smartPlannerPlans[selectedDate].blocks.push(spec);
+        saveState();
+        refresh();
+        showToast(`Added block to ${formatReadableDate(selectedDate)}`);
+      }
+
+      function addBreak() {
+        ensureStore();
+        const slotVal = document.getElementById('planner-slot')?.value || SLOTS[0].label;
+        const slotObj = SLOTS.find(s => s.label === slotVal) || SLOTS[0];
+        if (!state.smartPlannerPlans[selectedDate]) {
+          state.smartPlannerPlans[selectedDate] = { blocks: [], implemented: false };
+        }
+        state.smartPlannerPlans[selectedDate].blocks.push({
+          id: 'sp-brk-' + Date.now(),
+          time: slotObj.label,
+          startTime: slotObj.start,
+          endTime: slotObj.end,
+          durationMins: 20,
+          subject: 'Break',
+          taskType: 'break',
+          title: '☕ Power Nap / Salah / Hydration Break',
+          tag: 'Break',
+          priority: 'Low',
+          done: false,
+          dppDone: false,
+          notesDone: false
+        });
+        saveState();
+        refresh();
+      }
+
+      function removeBlock(blockId) {
+        ensureStore();
+        if (!state.smartPlannerPlans[selectedDate]) return;
+        state.smartPlannerPlans[selectedDate].blocks = (state.smartPlannerPlans[selectedDate].blocks || []).filter(b => b.id !== blockId);
+        saveState();
+        refresh();
+      }
+
+      function clear() {
+        ensureStore();
+        state.smartPlannerPlans[selectedDate] = { blocks: [], implemented: false };
+        saveState();
+        refresh();
+        showToast('Cleared day plan preview');
+      }
+
+      function implement() {
+        ensureStore();
+        const plan = state.smartPlannerPlans[selectedDate];
+        if (!plan || !Array.isArray(plan.blocks) || plan.blocks.length === 0) {
+          showToast('Add at least one block before implementing');
+          return;
+        }
+        plan.implemented = true;
+        if (!state.timetablesByDate) state.timetablesByDate = {};
+        const ttKey = selectedDate === state.referenceDate ? `day-${state.referenceDate}` : `plan-${selectedDate}`;
+        state.timetablesByDate[ttKey] = plan.blocks.map(b => ({ ...b }));
+        saveState();
+        refresh();
+        renderTimetable();
+        renderTopTimeslotRadar();
+        showToast(`Implemented ${plan.blocks.length} blocks for ${formatReadableDate(selectedDate)}`);
+      }
+
+      function autoPlan() {
+        ensureStore();
+        const base = state.referenceDate || getLocalTodayISO();
+        let addedDays = 0;
+        for (let i = 0; i < 14; i++) {
+          const dISO = addDaysISO(base, i);
+          const existing = state.smartPlannerPlans[dISO]?.blocks || [];
+          if (existing.length > 0) continue;
+          if (isSundayISO(dISO)) {
+            state.smartPlannerPlans[dISO] = {
+              implemented: false,
+              blocks: [
+                { id: `auto-${dISO}-1`, time: '09:30 – 12:50', startTime: '09:30', endTime: '12:50', durationMins: 200, subject: 'Test', taskType: 'test', title: '📊 Sunday Cumulative Mock Test & OMR', tag: 'Practice', priority: 'High', done: false, dppDone: false, notesDone: false },
+                { id: `auto-${dISO}-2`, time: '14:30 – 17:00', startTime: '14:30', endTime: '17:00', durationMins: 150, subject: 'Revision', taskType: 'revision', title: '🔁 Weekly Mistake Notebook & Formula Recap', tag: 'Revision', priority: 'High', done: false, dppDone: false, notesDone: false }
+              ]
+            };
+            addedDays++;
+            continue;
+          }
+          const blocks = [];
+          SUBJECT_ORDER.slice(0, 4).forEach((sub, idx) => {
+            const next = getNextPendingLecture(sub);
+            const slotObj = SLOTS[idx] || SLOTS[0];
+            if (next?.chapter && next?.lecture) {
+              blocks.push({
+                id: `auto-${dISO}-${idx}`,
+                time: slotObj.label,
+                startTime: slotObj.start,
+                endTime: slotObj.end,
+                durationMins: 105,
+                subject: sub,
+                taskType: 'lecture',
+                chapterId: next.chapter.id,
+                lecNumber: next.lecture.number,
+                title: `🎥 Watch Lecture • ${next.chapter.name} (L${next.lecture.number}: ${next.lecture.title})`,
+                tag: 'Study',
+                priority: 'High',
+                done: false,
+                dppDone: false,
+                notesDone: false
+              });
+            }
+          });
+          if (blocks.length > 0) {
+            state.smartPlannerPlans[dISO] = { blocks, implemented: false };
+            addedDays++;
+          }
+        }
+        saveState();
+        refresh();
+        showToast(addedDays > 0 ? `Auto-planned ${addedDays} open days` : 'All 14 days already have planned blocks');
+      }
+
+      function init() {
+        ensureStore();
+        populateSlots();
+        populateChapters();
+        populateItems();
+        refresh();
+      }
+
+      return {
+        init,
+        refresh,
+        setDay,
+        selectDate,
+        onCustomDateChange,
+        onSubjectChange,
+        onTaskTypeChange,
+        onChapterChange,
+        nextSuggestion,
+        add,
+        addBreak,
+        removeBlock,
+        clear,
+        implement,
+        autoPlan
+      };
+    })();
+
     function renderAll() {
       const refInput = document.getElementById('reference-date-input');
       if (refInput) refInput.value = state.referenceDate;
@@ -3687,12 +4312,14 @@
       renderUpcomingTests();
       renderMistakeLog();
       renderDailyReportSection();
+      if (typeof IQRA_PLANNER !== 'undefined') IQRA_PLANNER.refresh();
 
       if (state.activeTab === 'planner') renderSyllabus();
       if (state.activeTab === 'calendar') renderBatchCalendar();
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      applyThemeClass();
       updateTopDateAndClock();
       renderTopTimeslotRadar();
       setInterval(() => {
@@ -3703,6 +4330,7 @@
       switchTab(state.activeTab || 'dashboard');
       switchPlannerSubtab(state.plannerSubtab || 'today');
       setTimetableMode(state.timetableMode || 'today');
+      if (typeof IQRA_PLANNER !== 'undefined') IQRA_PLANNER.init();
       renderAll();
 
       const cloudState = await loadProgressEverywhere();
@@ -3715,9 +4343,20 @@
     document.addEventListener('click', e => {
       const dropdown = document.getElementById('data-menu-dropdown');
       if (dropdown && !dropdown.classList.contains('hidden')) {
-        if (!e.target.closest('#data-menu-dropdown') && !e.target.closest('[onclick*="toggleDataMenu"]')) {
-          dropdown.classList.add('hidden');
+        if (!e.target.closest('#data-menu-dropdown') && !e.target.closest('#data-menu-btn')) {
+          closeDataMenu();
         }
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeDataMenu();
+        closeChapterDetailModal();
+        closeImportModal();
+        closeConfirmModal();
+        closeBackupModal();
+        closeDailyEntryModal();
       }
     });
   </script>
