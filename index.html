@@ -300,7 +300,7 @@
     </div>
 
     <!-- In-App Alert Pop-Up Modal for Every Task & Salah -->
-    <div id="inapp-task-alert-popup" class="fixed top-20 right-4 sm:right-6 z-[99998] hidden max-w-sm w-[calc(100%-2rem)] rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-2 border-rose-500 shadow-2xl shadow-rose-500/30 p-4 space-y-3 transition-all">
+    <div id="inapp-task-alert-popup" class="fixed top-16 left-3 right-3 sm:left-auto sm:right-6 z-[99998] hidden sm:max-w-sm w-auto rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-2 border-rose-500 shadow-2xl shadow-rose-500/30 p-4 space-y-3 transition-all">
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="slot-flash-icon inline-flex h-3 w-3 rounded-full bg-rose-500 shrink-0"></span>
@@ -843,6 +843,36 @@
                 </form>
               </div>
               <div id="upcoming-tests-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            <!-- Imported Yakeen NEET 2027 test planner: live-linked to lecture completion -->
+            <section id="yakeen-test-planner" class="rounded-3xl border border-indigo-500/25 bg-gradient-to-br from-indigo-500/[0.06] via-white to-amber-500/[0.05] dark:from-indigo-950/30 dark:via-pw-darkCard dark:to-amber-950/10 p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div class="text-[10px] font-black tracking-widest uppercase text-indigo-600 dark:text-indigo-300">Imported PDF • Yakeen NEET 2027</div>
+                  <h3 class="text-base sm:text-lg font-black mt-1">Test Planner · Lecture-Synced Readiness</h3>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Readiness updates automatically whenever you mark a lecture complete or incomplete.</p>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                  <span id="yakeen-upcoming-count" class="px-2.5 py-1 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-[10px] font-black">0 Upcoming</span>
+                  <span id="yakeen-ready-count" class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 text-[10px] font-black">0 Ready</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-3"><div class="text-[9px] font-black uppercase text-slate-400">Next test</div><div id="yakeen-next-name" class="text-sm font-black mt-1">Loading…</div><div id="yakeen-next-date" class="text-[10px] text-slate-500 mt-0.5">—</div></div>
+                <div class="rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-3"><div class="text-[9px] font-black uppercase text-slate-400">Next test syllabus done</div><div id="yakeen-next-progress" class="text-xl font-black text-indigo-600 dark:text-indigo-300 mt-1">—</div><div id="yakeen-next-detail" class="text-[10px] text-slate-500 mt-0.5">Based on completed lectures</div></div>
+                <div class="rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-3"><div class="text-[9px] font-black uppercase text-slate-400">Schedule range</div><div class="text-sm font-black mt-1">03 May 2026 – 28 Apr 2027</div><div class="text-[10px] text-slate-500 mt-0.5">Original PDF dates retained</div></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-[11px] font-extrabold">All imported tests</div>
+                <div class="flex gap-1.5 flex-wrap">
+                  <button type="button" onclick="setYakeenTestFilter('upcoming')" id="yakeen-filter-upcoming" class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-indigo-600 text-white">Upcoming</button>
+                  <button type="button" onclick="setYakeenTestFilter('all')" id="yakeen-filter-all" class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-slate-200 dark:bg-slate-800">All tests</button>
+                  <button type="button" onclick="setYakeenTestFilter('past')" id="yakeen-filter-past" class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-slate-200 dark:bg-slate-800">Past tests</button>
+                </div>
+              </div>
+              <div id="yakeen-test-list" class="grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
+              <p class="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">Note: Original dates are not silently shifted. Tests dated before today are shown as past milestones. Chapter readiness is calculated from lecture completion in your existing syllabus tracker; DPPs and notes are not counted as lecture completion.</p>
+            </section>
+
             </div>
 
             <!-- Mistake Notebook -->
@@ -1658,6 +1688,11 @@
       showInAppAlertPopup(tag, title, body);
       showToast(`${tag}: ${title}`);
 
+      // Mobile attention: vibration works even when desktop-style Notification popups are unavailable
+      try {
+        if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 350]);
+      } catch (err) {}
+
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
           const notif = new Notification(`IQRA • ${title}`, {
@@ -1697,7 +1732,7 @@
         const win = parseSlotTimeWindow(b.time);
         if (!win) return;
         const minsUntilStart = win.start - nowMins;
-        if (minsUntilStart === 10) {
+        if (minsUntilStart > 0 && minsUntilStart <= 10) {
           fireTaskAlert({
             key: `tt-pre10-${realToday}-${b.id}`,
             tag: 'STARTING IN 10 MINS',
@@ -1741,14 +1776,25 @@
         const [hh, mm] = val.split(':').map(Number);
         const pMins = hh * 60 + mm;
         const diff = pMins - nowMins;
-        if (diff === 10) {
+        if (diff > 0 && diff <= 10) {
           fireTaskAlert({
             key: `salah-pre10-${realToday}-${p.key}`,
             tag: 'SALAH IN 10 MINS',
             title: `${p.label} Prayer (${val})`,
             body: 'Wrap up your current problem and prepare for Wudu & Salah.'
           });
-        } else if (diff === 0) {
+        }
+
+        if (diff > 0 && diff <= 2) {
+          fireTaskAlert({
+            key: `salah-pre2-${realToday}-${p.key}`,
+            tag: 'SALAH IN 2 MINS',
+            title: `${p.label} Prayer (${val})`,
+            body: 'Final reminder: prepare for Wudu & Salah now.'
+          });
+        }
+
+        if (diff === 0) {
           fireTaskAlert({
             key: `salah-now-${realToday}-${p.key}`,
             tag: 'SALAH TIME NOW',
@@ -3397,6 +3443,131 @@
       renderTopTimeslotRadar();
     }
 
+
+    /* =========================================================================
+       YAKEEN NEET 2027 PDF TEST PLANNER — LIVE LECTURE COMPLETION LINK
+       Imported dates are preserved; past tests remain archived and visible.
+       ========================================================================= */
+    const YAKEEN_TESTS = [{"no": 1, "name": "Short Test-1", "date": "2026-05-03", "testType": "Part Test", "pattern": "Short Test", "scope": {"Physics": ["Basic Maths & Calculus (Mathematical Tools)"], "Chemistry": ["Some Basic Concept of Chemistry"], "Botany": ["Cell - The Unit of Life"], "Zoology": ["Animal Kingdom"]}}, {"no": 2, "name": "NEET-1", "date": "2026-05-17", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Basic Maths & Calculus (Mathematical Tools)"], "Chemistry": ["Some Basic Concept of Chemistry"], "Botany": ["Cell - The Unit of Life"], "Zoology": ["Animal Kingdom"]}}, {"no": 3, "name": "Short Test-2", "date": "2026-05-31", "testType": "Part Test", "pattern": "Short Test", "scope": {"Physics": ["Vectors"], "Chemistry": ["Redox Reaction"], "Botany": ["Cell - The Unit of Life"], "Zoology": ["Animal Kingdom"]}}, {"no": 4, "name": "NEET-2", "date": "2026-06-14", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Units and Measurements"], "Chemistry": ["Solutions"], "Botany": ["Cell Cycle and Cell Division"], "Zoology": ["Structural Organization in Animals"]}}, {"no": 5, "name": "Rank Booster Test-1", "date": "2026-06-28", "testType": "Part Test", "pattern": "Rank Booster Test", "scope": {"Physics": ["Basic Maths & Calculus (Mathematical Tools)", "Vectors", "Units and Measurements"], "Chemistry": ["Some Basic Concept of Chemistry", "Redox Reaction", "Solutions"], "Botany": ["Cell - The Unit of Life", "Cell Cycle and Cell Division"], "Zoology": ["Animal Kingdom"]}}, {"no": 6, "name": "NEET-3", "date": "2026-07-12", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Motion in a Straight Line"], "Chemistry": ["Kinetic Theory & Thermodynamics", "Chemical Equilibrium"], "Botany": ["The Living World", "Biological Classification"], "Zoology": ["Structural Organization in Animals", "Breathing and Exchange of Gases"]}}, {"no": 7, "name": "NEET-4", "date": "2026-07-26", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Motion in a Plane"], "Chemistry": ["Electrochemistry"], "Botany": ["Plant Kingdom"], "Zoology": ["Body Fluids and Circulation"]}}, {"no": 8, "name": "Rank Booster Test-2", "date": "2026-08-09", "testType": "Part Test", "pattern": "Rank Booster Test", "scope": {"Physics": ["Basic Maths & Calculus (Mathematical Tools)", "Vectors", "Units and Measurements", "Motion in a Straight Line", "Motion in a Plane"], "Chemistry": ["Some Basic Concept of Chemistry", "Redox Reaction", "Solutions", "Kinetic Theory & Thermodynamics", "Chemical Equilibrium", "Electrochemistry"], "Botany": ["Cell - The Unit of Life", "Cell Cycle and Cell Division", "The Living World", "Biological Classification", "Plant Kingdom"], "Zoology": ["Animal Kingdom", "Structural Organization in Animals", "Breathing and Exchange of Gases", "Body Fluids and Circulation"]}}, {"no": 9, "name": "NEET-5", "date": "2026-08-23", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Laws of Motion", "Work, Energy and Power", "Centre of Mass and System of Particles"], "Chemistry": ["Chemical Kinetics", "Structure of Atom"], "Botany": ["Morphology of Flowering Plants", "Anatomy of Flowering Plants"], "Zoology": ["Excretory Products & their Elimination"]}}, {"no": 10, "name": "NEET-6", "date": "2026-09-06", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Rotational Motion"], "Chemistry": ["Classification of Elements & Periodicity"], "Botany": ["Anatomy of Flowering Plants"], "Zoology": ["Excretory Products & their Elimination"]}}, {"no": 11, "name": "Rank Booster Test-3", "date": "2026-09-20", "testType": "Part Test", "pattern": "Rank Booster Test", "scope": {"Physics": ["Basic Maths & Calculus (Mathematical Tools)", "Vectors", "Units and Measurements", "Motion in a Straight Line", "Motion in a Plane", "Laws of Motion", "Work, Energy and Power", "Centre of Mass and System of Particles", "Rotational Motion"], "Chemistry": ["Some Basic Concept of Chemistry", "Redox Reaction", "Solutions", "Kinetic Theory & Thermodynamics", "Chemical Equilibrium", "Electrochemistry", "Chemical Kinetics", "Structure of Atom", "Classification of Elements & Periodicity"], "Botany": ["Cell - The Unit of Life", "Cell Cycle and Cell Division", "The Living World", "Biological Classification", "Plant Kingdom", "Morphology of Flowering Plants", "Anatomy of Flowering Plants"], "Zoology": ["Animal Kingdom", "Structural Organization in Animals", "Breathing and Exchange of Gases", "Body Fluids and Circulation", "Excretory Products & their Elimination"]}}, {"no": 12, "name": "AITS-1", "date": "2026-10-04", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Units and Measurements", "Basic Maths & Calculus (Mathematical Tools)", "Motion in a Straight Line", "Motion in a Plane", "Gravitation"], "Chemistry": ["Some Basic Concept of Chemistry", "Redox Reaction"], "Botany": ["Cell - The Unit of Life"], "Zoology": ["Structural Organization in Animals"]}}, {"no": 13, "name": "NEET-7", "date": "2026-10-18", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Mechanical Properties of Solids", "Mechanical Properties of Fluids", "Thermal Properties of Matter"], "Chemistry": ["Chemical Bonding and Molecular Structure", "Basic Principles & Techniques (IUPAC Naming)"], "Botany": ["Plant Growth and Development", "Photosynthesis in Higher Plants", "Respiration in Plants"], "Zoology": ["Locomotion & Movement", "Neural Control & Coordination"]}}, {"no": 14, "name": "AITS-2", "date": "2026-11-01", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Laws of Motion", "Work, Energy and Power", "Centre of Mass and System of Particles", "Kinetic Theory & Thermodynamics"], "Chemistry": ["Structure of Atom", "Solutions"], "Botany": ["Cell Cycle and Cell Division"], "Zoology": ["Breathing and Exchange of Gases", "Body Fluids and Circulation"]}}, {"no": 15, "name": "NEET-8", "date": "2026-11-22", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Kinetic Theory & Thermodynamics", "Oscillations", "Waves"], "Chemistry": ["Basic Principles & Techniques (Isomerism)"], "Botany": ["Sexual Reproduction in Flowering Plants"], "Zoology": ["Chemical Coordination & Integration", "Biomolecules"]}}, {"no": 16, "name": "AITS-3", "date": "2026-12-13", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Rotational Motion", "Gravitation", "Mechanical Properties of Solids", "Mathematical Tools"], "Chemistry": ["Thermodynamics & Thermochemistry", "Basic Principles & Techniques (IUPAC Naming)"], "Botany": ["The Living World", "Biological Classification"], "Zoology": ["Excretory Products & their Elimination", "Locomotion & Movement"]}}, {"no": 17, "name": "Rank Booster Test-4", "date": "2026-12-27", "testType": "Part Test", "pattern": "Rank Booster Test", "scope": {"Physics": ["Vectors", "Units and Measurements", "Motion in a Straight Line", "Motion in a Plane", "Laws of Motion", "Work, Energy and Power", "Centre of Mass and System of Particles", "Rotational Motion", "Gravitation", "Mechanical Properties of Solids", "Mechanical Properties of Fluids", "Thermal Properties of Matter", "Kinetic Theory & Thermodynamics", "Oscillations", "Waves"], "Chemistry": ["Some Basic Concept of Chemistry", "Redox Reaction", "Solutions", "Thermodynamics & Thermochemistry", "Chemical Equilibrium", "Electrochemistry", "Chemical Kinetics", "Structure of Atom", "Classification of Elements & Periodicity", "Chemical Bonding and Molecular Structure", "Basic Principles & Techniques (IUPAC Naming)", "Basic Principles & Techniques (Isomerism)"], "Botany": ["Cell - The Unit of Life", "Cell Cycle and Cell Division", "The Living World", "Biological Classification", "Plant Kingdom", "Morphology of Flowering Plants", "Anatomy of Flowering Plants", "Plant Growth and Development", "Photosynthesis in Higher Plants", "Respiration in Plants", "Sexual Reproduction in Flowering Plants"], "Zoology": ["Animal Kingdom", "Structural Organization in Animals", "Breathing and Exchange of Gases", "Body Fluids and Circulation", "Excretory Products & their Elimination", "Locomotion & Movement", "Neural Control & Coordination", "Chemical Coordination & Integration", "Biomolecules"]}}, {"no": 18, "name": "AITS-4", "date": "2027-01-17", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Mechanical Properties of Fluids", "Thermal Properties of Matter", "Kinetic Theory & Thermodynamics"], "Chemistry": ["Chemical Equilibrium", "Electrochemistry"], "Botany": ["Plant Kingdom", "Morphology of Flowering Plants"], "Zoology": ["Neural Control & Coordination", "Chemical Coordination & Integration"]}}, {"no": 19, "name": "NEET-9", "date": "2027-01-31", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Electric Charges and Fields", "Electrostatic Potential and Capacitance", "Current Electricity", "Moving Charges and Magnetism", "Magnetism and Matter", "Electromagnetic Induction"], "Chemistry": ["Hydrocarbon", "Haloalkanes and Haloarenes", "Alcohols, Ethers and Phenols", "Aldehydes, Ketones and Carboxylic Acids", "Amines", "Biomolecules"], "Botany": ["Molecular Basis of Inheritance"], "Zoology": ["Human Reproduction", "Reproductive Health"]}}, {"no": 20, "name": "AITS-5", "date": "2027-02-21", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Oscillations", "Waves", "Electric Charges and Fields", "Electrostatic Potential and Capacitance"], "Chemistry": ["Basic Principles & Techniques (Isomerism)", "Basic Principles & Techniques (GOC)", "Hydrocarbon", "Chemical Kinetics", "Haloalkanes and Haloarenes"], "Botany": ["Anatomy of Flowering Plants", "Sexual Reproduction in Flowering Plants"], "Zoology": ["Animal Kingdom", "Human Reproduction", "Reproductive Health"]}}, {"no": 21, "name": "AITS-6", "date": "2027-03-14", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Current Electricity", "Moving Charges and Magnetism"], "Chemistry": ["Alcohols, Ethers and Phenols", "Aldehydes, Ketones and Carboxylic Acids"], "Botany": ["Molecular Basis of Inheritance", "Respiration in Plants"], "Zoology": ["Human Health and Diseases"]}}, {"no": 22, "name": "AITS-7", "date": "2027-03-21", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Magnetism and Matter", "Electromagnetic Induction", "Alternating Current", "Electromagnetic Waves"], "Chemistry": ["Amines", "Biomolecules"], "Botany": ["Evolution", "Photosynthesis in Higher Plants"]}}, {"no": 23, "name": "AITS-8", "date": "2027-03-28", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Ray Optics and Optical Instruments", "Wave Optics", "Dual Nature of Radiation and Matter", "Atoms", "Nuclei"], "Chemistry": ["Purification & Qualitative/Quantitative Analysis", "Coordination Compounds", "The p-Block Elements", "The d and f-Block Elements"], "Botany": ["Plant Growth and Development", "Organisms and Populations", "Ecosystem"], "Zoology": ["Biotechnology: Principles & Processes"]}}, {"no": 24, "name": "AITS-9", "date": "2027-04-04", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 25, "name": "AITS-10", "date": "2027-04-11", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 26, "name": "AITS-11", "date": "2027-04-14", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 27, "name": "AITS-12", "date": "2027-04-18", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 28, "name": "AITS-13", "date": "2027-04-21", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 29, "name": "AITS-14", "date": "2027-04-25", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 30, "name": "AITS-15", "date": "2027-04-28", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}];
+    let yakeenTestFilter = 'upcoming';
+
+    const YAKEEN_CHAPTER_ALIASES = {
+      'Mathematical Tools': 'Basic Maths & Calculus (Mathematical Tools)',
+      'Motion in a straight line': 'Motion in a Straight Line',
+      'Thermodynamics': 'Kinetic Theory & Thermodynamics',
+      'Thermodynamics & Thermochemistry': 'Thermodynamics & Thermochemistry',
+      'Equilibrium': 'Chemical Equilibrium',
+      'Classification of Elements and Periodicity in Properties': 'Classification of Elements & Periodicity',
+      'Organic Chemistry: IUPAC Nomenclature': 'Basic Principles & Techniques (IUPAC Naming)',
+      'Organic Chemistry: Some Basic principles and Techniques (IUPAC Naming)': 'Basic Principles & Techniques (IUPAC Naming)',
+      'Organic Chemistry: Isomerism': 'Basic Principles & Techniques (Isomerism)',
+      'Organic Chemistry: General Organic Chemistry': 'Basic Principles & Techniques (GOC)',
+      'The Living world': 'The Living World',
+      'Biotechnology - Principles and Processes': 'Biotechnology: Principles & Processes',
+      'Human Health and Disease': 'Human Health and Diseases',
+      'Amines': 'Amines',
+      'Bio-molecules': 'Biomolecules',
+      'Biomolecules': 'Biomolecules'
+    };
+
+    function yakeenNormalize(value) {
+      return String(value || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    function yakeenChapterFor(scopeName, subject) {
+      const alias = YAKEEN_CHAPTER_ALIASES[scopeName] || scopeName;
+      const norm = yakeenNormalize(alias);
+      const subjectChapters = (state.chapters || []).filter(c => {
+        if (subject === 'Physics') return c.subject === 'Physics';
+        if (subject === 'Botany' || subject === 'Zoology') return c.subject === subject;
+        return ['Physical Chemistry','Organic Chemistry','Inorganic Chemistry'].includes(c.subject);
+      });
+      return subjectChapters.find(c => yakeenNormalize(c.name) === norm)
+        || subjectChapters.find(c => {
+          const cn = yakeenNormalize(c.name);
+          return cn.includes(norm) || norm.includes(cn);
+        }) || null;
+    }
+
+    function getYakeenTestProgress(test) {
+      if (!test.scope || test.scope.__full__) {
+        const all = (state.chapters || []);
+        const relevant = test.scope && test.scope.__full__
+          ? all
+          : [];
+        const done = relevant.reduce((sum,c) => sum + (c.lectures || []).filter(l => l.done).length, 0);
+        const total = relevant.reduce((sum,c) => sum + (c.lectures || []).length, 0);
+        return { percent: total ? Math.round(done / total * 100) : 0, done, total, chapters: relevant.length, mapped: relevant.length, missing: [] };
+      }
+      let done = 0, total = 0, mapped = 0;
+      const missing = [];
+      Object.entries(test.scope).forEach(([subject, names]) => {
+        (names || []).forEach(name => {
+          const chapter = yakeenChapterFor(name, subject);
+          if (!chapter) { missing.push(name); return; }
+          mapped++;
+          const lectures = chapter.lectures || [];
+          total += lectures.length;
+          done += lectures.filter(l => l.done).length;
+        });
+      });
+      return { percent: total ? Math.round(done / total * 100) : 0, done, total, chapters: Object.values(test.scope).reduce((n,a) => n + a.length,0), mapped, missing };
+    }
+
+    function setYakeenTestFilter(filter) {
+      yakeenTestFilter = filter;
+      renderYakeenTestPlanner();
+    }
+
+    function renderYakeenTestPlanner() {
+      const list = document.getElementById('yakeen-test-list');
+      if (!list) return;
+      const today = getLocalTodayISO();
+      const upcoming = YAKEEN_TESTS.filter(t => t.date >= today);
+      const ready = upcoming.filter(t => getYakeenTestProgress(t).percent === 100 && getYakeenTestProgress(t).total > 0).length;
+      const next = upcoming[0];
+      document.getElementById('yakeen-upcoming-count').textContent = `${upcoming.length} Upcoming`;
+      document.getElementById('yakeen-ready-count').textContent = `${ready} Ready`;
+      document.getElementById('yakeen-next-name').textContent = next ? next.name : 'All tests completed';
+      document.getElementById('yakeen-next-date').textContent = next ? formatReadableDate(next.date) : 'No future tests in imported planner';
+      const nextProgress = next ? getYakeenTestProgress(next) : null;
+      document.getElementById('yakeen-next-progress').textContent = nextProgress ? `${nextProgress.percent}%` : '—';
+      document.getElementById('yakeen-next-detail').textContent = nextProgress
+        ? `${nextProgress.done}/${nextProgress.total} lectures • ${nextProgress.mapped}/${nextProgress.chapters} chapters matched`
+        : 'Based on completed lectures';
+
+      ['upcoming','all','past'].forEach(f => {
+        const b = document.getElementById(`yakeen-filter-${f}`);
+        if (b) b.className = `px-2.5 py-1 rounded-lg text-[10px] font-black ${yakeenTestFilter === f ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800'}`;
+      });
+      const tests = YAKEEN_TESTS.filter(t => yakeenTestFilter === 'all' || (yakeenTestFilter === 'past' ? t.date < today : t.date >= today));
+      if (!tests.length) {
+        list.innerHTML = `<div class="col-span-full text-xs text-slate-400 p-4 rounded-xl border border-slate-200 dark:border-slate-800">No tests in this view.</div>`;
+        return;
+      }
+      list.innerHTML = tests.map(test => {
+        const isPast = test.date < today;
+        const progress = getYakeenTestProgress(test);
+        const full = test.scope && test.scope.__full__;
+        const scopeText = full ? 'Full syllabus • As per NTA' : !test.scope ? 'Historical test • Original syllabus retained in the source PDF' :
+          Object.entries(test.scope).map(([sub,names]) => `<div class="mt-1"><b>${sub}:</b> ${names.join(', ')}</div>`).join('');
+        const status = isPast ? 'PAST MILESTONE' : (progress.percent === 100 && progress.total ? 'SYLLABUS COMPLETE' : 'IN PREPARATION');
+        const tone = isPast ? 'text-slate-500 bg-slate-200 dark:bg-slate-800' : progress.percent === 100 && progress.total ? 'text-emerald-700 bg-emerald-500/10 dark:text-emerald-300' : 'text-amber-700 bg-amber-500/10 dark:text-amber-300';
+        const missingText = progress.missing && progress.missing.length ? `<div class="mt-1 text-[9px] text-amber-600 dark:text-amber-300">Not matched to current tracker: ${progress.missing.join(', ')}</div>` : '';
+        return `<article class="rounded-2xl border ${isPast ? 'border-slate-200 dark:border-slate-800 opacity-80' : 'border-indigo-500/20 dark:border-indigo-500/25'} bg-white/85 dark:bg-slate-900/65 p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div><div class="text-[10px] font-black text-indigo-600 dark:text-indigo-300">TEST ${test.no} · ${test.testType} · ${test.pattern}</div><h4 class="text-sm font-black mt-0.5">${test.name}</h4><div class="text-[10px] text-slate-500 mt-0.5">${formatReadableDate(test.date)}</div></div>
+            <span class="shrink-0 px-2 py-1 rounded-lg text-[9px] font-black ${tone}">${status}</span>
+          </div>
+          ${!test.scope ? `<div class="text-[10px] text-slate-500">${scopeText}</div>` : `<div class="flex items-center justify-between text-[10px] font-black"><span>Lecture completion</span><span>${progress.percent}% · ${progress.done}/${progress.total}</span></div>
+          <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${progress.percent === 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${progress.percent}%"></div></div>
+          <div class="text-[9px] text-slate-500">${progress.mapped}/${progress.chapters} syllabus chapters matched with your lecture tracker${full ? ' · Full syllabus' : ''}</div>
+          ${missingText}
+          <details class="pt-1"><summary class="cursor-pointer text-[10px] font-extrabold text-indigo-600 dark:text-indigo-300">View test syllabus</summary><div class="mt-2 text-[10px] leading-relaxed text-slate-600 dark:text-slate-300">${scopeText}</div></details>`}
+        </article>`;
+      }).join('');
+    }
+
     function renderUpcomingTests() {
       const grid = document.getElementById('upcoming-tests-grid');
       if (!grid) return;
@@ -3429,6 +3600,7 @@
       document.getElementById('test-syllabus-input').value = '';
       saveState();
       renderUpcomingTests();
+      renderYakeenTestPlanner();
     }
 
     function deleteCustomTest(id) {
@@ -4564,6 +4736,7 @@
       renderTimetable();
       renderTopTimeslotRadar();
       renderUpcomingTests();
+      renderYakeenTestPlanner();
       renderMistakeLog();
       renderDailyReportSection();
       if (typeof IQRA_PLANNER !== 'undefined') IQRA_PLANNER.refresh();
