@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IQRA · NEET 2027 — Chronicle 360° Study &amp; Backlog Tracker</title>
+  <title>IQRA 2.0 · NEET 2027 — Chronicle 360° &amp; Test Command</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -180,6 +180,16 @@
       background: rgba(15,23,42,0.85); border-color: #1f2937; color: #e2e8f0;
     }
   </style>
+<style id="iqra-v2-style">
+  :root{--iqra-accent:#635bdf;--iqra-border:rgba(100,116,139,.23);--iqra-panel:#fff;--iqra-muted:#64748b;--iqra-fg:#172033}
+  .dark{--iqra-panel:#141b2b;--iqra-muted:#a9b7cc;--iqra-fg:#eef3ff;--iqra-border:rgba(148,163,184,.19)}
+  .iqra-mission-band{background:linear-gradient(115deg,#30266d,#423c9b 62%,#205f72);color:white;border-radius:24px;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:15px;box-shadow:0 12px 30px #25245a22}
+  .iqra-mission-band .iqra-muted{color:#dce4ff}.iqra-mission-band .iqra-kicker{color:#c7dcff}.iqra-mission-band .iqra-action{background:#fff;color:#34318c;white-space:nowrap}
+  .iqra-kicker{font-size:10px;letter-spacing:.10em;font-weight:800;text-transform:uppercase;color:var(--iqra-muted)}.iqra-mission-title{font-size:clamp(19px,2.3vw,27px);font-weight:850;letter-spacing:-.035em;line-height:1.2;margin:6px 0}.iqra-muted{font-size:12px;color:var(--iqra-muted);line-height:1.6}.iqra-action,.iqra-secondary{font-size:12px;font-weight:750;padding:10px 15px;border-radius:12px;cursor:pointer;line-height:1.35}.iqra-action{background:var(--iqra-accent);color:#fff;border:1px solid transparent}.iqra-action:hover{filter:brightness(1.12)}.iqra-action:disabled{opacity:.5;cursor:not-allowed}.iqra-secondary{border:1px solid var(--iqra-border);color:var(--iqra-fg);background:transparent}.iqra-mission-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.iqra-mission-card,.iqra-test-card,.iqra-controls,.iqra-calendar-panel{background:var(--iqra-panel);border:1px solid var(--iqra-border);border-radius:20px;padding:18px;min-width:0}.iqra-meter{height:8px;background:#94a3b82a;border-radius:99px;overflow:hidden;margin:12px 0}.iqra-meter i{display:block;height:100%;background:linear-gradient(90deg,#7769ef,#2cb9b2);border-radius:99px}.iqra-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.iqra-controls label,.iqra-test-card label{display:grid;gap:5px;font-size:11px;font-weight:750;color:var(--iqra-muted);text-transform:capitalize}.iqra-controls input:not([type=checkbox]),.iqra-controls select,.iqra-test-card input,.iqra-test-card textarea{width:100%;padding:10px;border:1px solid var(--iqra-border);border-radius:10px;background:transparent;color:var(--iqra-fg);font-size:13px;outline:none}.iqra-controls option{background:var(--iqra-panel);color:var(--iqra-fg)}.iqra-controls input:focus,.iqra-test-card input:focus,.iqra-test-card textarea:focus{border-color:#8c82fc}.iqra-test-card{padding:0;overflow:hidden;scroll-margin-top:110px}.iqra-test-card>summary{padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}.iqra-test-card>summary::-webkit-details-marker{display:none}.iqra-test-card>summary:after{content:'＋';color:var(--iqra-muted);font-weight:bold}.iqra-test-card[open]>summary:after{content:'−'}.iqra-test-card[open]>summary{border-bottom:1px solid var(--iqra-border)}.iqra-test-name{font-size:18px;font-weight:850;margin:4px 0}.iqra-status{font-size:10px;padding:4px 7px;border-radius:7px;background:#635bdf1f;color:#8b83f5;vertical-align:middle}.iqra-test-metrics{margin-left:auto;display:grid;text-align:right;white-space:nowrap;gap:2px}.iqra-test-metrics b{font-size:20px;line-height:1.1;color:#8b83f5}.iqra-test-metrics span{font-size:10px;color:var(--iqra-muted)}.iqra-test-body{padding:16px 20px}.iqra-syllabus-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.iqra-syllabus-grid>div{border:1px solid var(--iqra-border);border-radius:13px;padding:12px;min-width:0;background:#94a3b808}.iqra-syllabus-grid strong{font-size:12px;color:#8b83f5}.iqra-syllabus-grid pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:11px;line-height:1.6;margin-top:9px}.iqra-links{margin:12px 0 20px;font-size:12px}.iqra-links summary{cursor:pointer;font-weight:800}.iqra-chapter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.iqra-chapter-grid button{display:grid;text-align:left;padding:8px;border:1px solid var(--iqra-border);border-radius:9px;font-size:11px}.iqra-chapter-grid span{color:var(--iqra-muted)}.iqra-score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.iqra-test-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.iqra-calendar-chip{border:1px solid var(--iqra-border);padding:8px 12px;border-radius:10px;font-size:11px;font-weight:700;text-align:left}.iqra-calendar-chip:hover{border-color:var(--iqra-accent)}
+  @media(max-width:850px){.iqra-mission-grid{grid-template-columns:1fr 1fr}.iqra-syllabus-grid{grid-template-columns:1fr 1fr}.iqra-chapter-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.iqra-mission-grid,.iqra-syllabus-grid{grid-template-columns:1fr}.iqra-mission-band{flex-direction:column;align-items:stretch}.iqra-test-card>summary{padding:14px}.iqra-test-body{padding:14px}.iqra-test-name{font-size:15px}.iqra-chapter-grid{grid-template-columns:1fr}.iqra-controls>*{flex:1 1 140px}.iqra-controls input,.iqra-controls select{min-width:0}}
+</style>
+
 </head>
 <body class="bg-slate-50 dark:bg-pw-darkBg text-slate-900 dark:text-slate-100 min-h-screen antialiased selection:bg-pw-indigo/30">
   <div id="app" class="min-h-screen flex flex-col">
@@ -209,9 +219,9 @@
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">IQRA</h1>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">IQRA 2.0</h1>
               <span class="px-2.5 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
-                CHRONICLE 360° • اقرأ
+                CHRONICLE 360° • TEST COMMAND • اقرأ
               </span>
               <span id="cloud-sync-pill" class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
                 ● LIVE SYNC
@@ -239,6 +249,7 @@
           <button id="tab-calendar" type="button" onclick="switchTab('calendar')" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800 whitespace-nowrap transition">
             Batch Calendar
           </button>
+          <button id="tab-tests" type="button" onclick="switchTab('tests')" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800 whitespace-nowrap transition">Test Command</button>
           <button id="tab-settings" type="button" onclick="switchTab('settings')" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800 whitespace-nowrap transition">
             Pace &amp; Settings
           </button>
@@ -368,6 +379,7 @@
 
       <!-- TAB 1: 360° COMMAND -->
       <section id="view-dashboard" class="space-y-6">
+        <div id="iqra-dashboard-mission" class="iqra-mission-band"></div>
         <!-- Hero Row -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <!-- Left Hero Card (7 cols) -->
@@ -973,6 +985,7 @@
 
       <!-- TAB 3: BATCH CALENDAR -->
       <section id="view-calendar" class="hidden space-y-4">
+        <div class="iqra-calendar-panel"><div class="iqra-kicker mb-3">Upcoming official tests · select to open syllabus</div><div id="iqra-calendar-tests" class="flex flex-wrap gap-2"></div></div>
         <div class="bg-white dark:bg-pw-darkCard border border-slate-200/80 dark:border-pw-darkBorder rounded-3xl p-5 space-y-4 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1072,6 +1085,21 @@
           </div>
         </form>
       </section>
+      <section id="view-tests" class="hidden space-y-4">
+        <div class="iqra-mission-band"><div><div class="iqra-kicker">IQRA 2.0 / TEST COMMAND</div><h1 class="text-2xl sm:text-3xl font-black tracking-tight">The road to March.</h1><p class="iqra-muted mt-2">Two official batch planners. One synchronized preparation system. Original dates stay intact.</p></div><button type="button" onclick="iqraEnableNotifications()" class="iqra-action">🔔 Enable test reminders</button></div>
+        <div id="iqra-mission-summary" class="iqra-mission-grid"></div>
+        <details id="iqra-roadmap" class="iqra-mission-card" ontoggle="if(this.open)iqraRenderRoadmap()"><summary style="cursor:pointer;font-size:15px;font-weight:800">Adaptive roadmap to 6 March · weekly and daily targets</summary><p class="iqra-muted mt-2">Projection uses the same lecture queue as Today and 14-Day Plan, current progress, pace and batch release dates. Sundays are kept for tests and revision. Existing locked queues are retained.</p><div id="iqra-roadmap-content" class="space-y-2 mt-3"></div></details>
+        <div class="iqra-controls">
+          <label>Batch<select id="iqra-batch" onchange="iqraSetBatch(this.value)"><option value="20">Yakeen NEET 2.0</option><option value="10">Yakeen NEET</option><option value="both">Both batches</option></select></label>
+          <label>Show<select id="iqra-filter" onchange="iqraTestFilter=this.value;iqraRenderTests()"><option value="upcoming">Upcoming</option><option value="past">Past / catch-up</option><option value="attempted">Attempted</option><option value="all">All official tests</option></select></label>
+          <label style="flex:1 1 180px">Find test or topic<input id="iqra-search" type="search" placeholder="AITS, Physics, Genetics…" oninput="iqraTestSearch=this.value;iqraRenderTests()"></label>
+          <label style="display:flex;align-items:center;gap:6px;padding:8px 0"><input id="iqra-adaptive" type="checkbox" onchange="iqraSetAdaptive(this.checked)"> Prioritize upcoming tests</label>
+          <button class="iqra-secondary" onclick="iqraReplanToday()">Refresh today's queue</button>
+        </div>
+        <p class="iqra-muted" id="iqra-test-count"></p><p class="iqra-muted">Source: both uploaded PW test planner PDFs. Past tests are available as catch-up practice. The app estimates chapter-level readiness; exact partial topics are listed separately. Official test times are not supplied in the PDFs.</p>
+        <div id="iqra-tests-list" class="space-y-3"></div>
+      </section>
+
     </main>
   </div>
 
@@ -1338,11 +1366,7 @@
     ];
 
     function getLocalTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()); const get=t=>parts.find(p=>p.type===t).value; return `${get('year')}-${get('month')}-${get('day')}`;
     }
 
     function addDaysISO(isoStr, deltaDays) {
@@ -1491,7 +1515,8 @@
             lecs: lecCount,
             topics: chap.topics || []
           });
-          const lecs = seededLecs.map((baseLec, idx) => {
+          const lecs = Array.from({length:lecCount}, (_,idx) => {
+            const baseLec=seededLecs[idx]||{number:idx+1,title:`Lecture ${idx+1}`,date:chap.endDate||chap.startDate||getLocalTodayISO()};
             const existing = (chap.lectures && chap.lectures[idx]) || {};
             return {
               ...baseLec,
@@ -1728,7 +1753,7 @@
         btn.classList.toggle('dark:text-slate-400', !active);
       });
 
-      const views = ['dashboard', 'planner', 'calendar', 'settings'];
+      const views = ['dashboard', 'planner', 'calendar', 'tests', 'settings'];
       views.forEach(v => {
         const el = document.getElementById('view-' + v);
         if (el) el.classList.toggle('hidden', v !== tabName);
@@ -1737,6 +1762,7 @@
       if (tabName === 'planner') renderSyllabus();
       if (tabName === 'calendar') renderBatchCalendar();
       if (tabName === 'settings') populateSettingsForm();
+      if (tabName === 'tests') iqraRenderTests();
     }
 
     function switchPlannerSubtab(subtab) {
@@ -1836,6 +1862,7 @@
     }
 
     function buildSerialQueueForDate(dateKey, excludeRefs = []) {
+      if (iqraPriorityOn()) return iqraQueue(dateKey, excludeRefs);
       const cap = Math.max(1, Number(state.config.maxLecturesPerDay) || 4.5);
       const count = Math.ceil(cap);
       const hasHalf = cap % 1 !== 0;
@@ -1895,7 +1922,7 @@
       const dateKey = state.referenceDate;
       if (!state.dailyLockedQueues) state.dailyLockedQueues = {};
       let refs = state.dailyLockedQueues[dateKey];
-      if (!Array.isArray(refs) || refs.length === 0) {
+      if (!Array.isArray(refs)) {
         refs = buildSerialQueueForDate(dateKey, []);
         state.dailyLockedQueues[dateKey] = refs;
         saveState();
@@ -2069,112 +2096,73 @@
       );
     }
 
-    async function saveProgressEverywhere(nextState) {
-      lastLocalSaveAt = Date.now();
-      setSyncStatusPill('↑ SYNCING', 'syncing');
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(), 7000) : null;
-      try {
-        const res = await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(nextState),
-          cache: 'no-store',
-          signal: controller ? controller.signal : undefined
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setSyncStatusPill('● LIVE SYNC', 'live');
-      } catch (err) {
-        setSyncStatusPill('● LOCAL + QUEUED', 'offline');
-      } finally {
-        if (timeoutId) clearTimeout(timeoutId);
-      }
+    // Same Firebase URL/path and same storage key. Write only changed fields; retry durable pending edits.
+    const IQRA_OUTBOX_KEY = STORAGE_KEY + '_pending_v2';
+    let iqraBaseline = JSON.parse(JSON.stringify(state));
+    let iqraOutbox = {};
+    try { iqraOutbox = JSON.parse(localStorage.getItem(IQRA_OUTBOX_KEY)||'{}') || {}; } catch(e) {}
+    let iqraCloudReady=false, iqraWriting=false, iqraReading=false, iqraRefreshNeeded=false, iqraRemoteSignature='', iqraRefreshTimer=null;
+    const iqraClone = v=>JSON.parse(JSON.stringify(v));
+    function iqraPersistOutbox(){try{localStorage.setItem(IQRA_OUTBOX_KEY,JSON.stringify(iqraOutbox));}catch(e){}}
+    function iqraDiff(a,b,path,out){
+      if(JSON.stringify(a)===JSON.stringify(b))return;
+      if(a&&b&&typeof a==='object'&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b)&&(!Array.isArray(a)||a.length===b.length)){
+        for(const k of new Set([...Object.keys(a),...Object.keys(b)]))iqraDiff(a[k],b[k],path?path+'/'+k:k,out);
+      }else if(path)out[path]=b===undefined?null:iqraClone(b);
     }
-
-    async function loadProgressEverywhere() {
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(), 7000) : null;
-      try {
-        const sep = FIREBASE_SYNC_PATH.includes('?') ? '&' : '?';
-        const res = await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}${sep}_t=${Date.now()}`, {
-          cache: 'no-store',
-          signal: controller ? controller.signal : undefined
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        setSyncStatusPill('● LIVE SYNC', 'live');
-        return data && typeof data === 'object' ? data : null;
-      } catch (err) {
-        setSyncStatusPill('● OFFLINE CACHE', 'offline');
-        return null;
-      } finally {
-        if (timeoutId) clearTimeout(timeoutId);
-      }
+    function iqraQueueChange(path,value){
+      // Collapse overlapping queued updates so Firebase never sees ancestor/descendant paths together.
+      const ancestor=Object.keys(iqraOutbox).find(k=>path.startsWith(k+'/'));
+      if(ancestor){const parts=ancestor.split('/');let v=state;for(const k of parts)v=v?.[k];iqraOutbox[ancestor]=v===undefined?null:iqraClone(v);return;}
+      for(const k of Object.keys(iqraOutbox))if(k.startsWith(path+'/'))delete iqraOutbox[k];
+      iqraOutbox[path]=value;
     }
-
-    function applyCloudStateSnapshot(remoteState) {
-      if (!remoteState || typeof remoteState !== 'object') return;
-      if (!Array.isArray(remoteState.chapters) || remoteState.chapters.length === 0) return;
-      const fresh = createFreshState();
-      state = {
-        ...fresh,
-        ...remoteState,
-        referenceDate: remoteState.referenceDate || state.referenceDate || getLocalTodayISO(),
-        salahTimes: { ...fresh.salahTimes, ...(remoteState.salahTimes || {}) },
-        dailyDiagnosisLogs: remoteState.dailyDiagnosisLogs || {},
-        dailyReportsByDate: remoteState.dailyReportsByDate || {},
-        smartPlannerPlans: remoteState.smartPlannerPlans || {},
-        config: { ...fresh.config, ...(remoteState.config || {}) },
-        faculties: { ...fresh.faculties, ...(remoteState.faculties || {}) }
-      };
-      state.chapters.forEach(syncChapterCountersFromLectures);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {}
-      applyThemeClass();
-      renderAll();
+    function iqraOverlay(remote,changes){const result=iqraClone(remote);for(const [path,value] of Object.entries(changes)){const keys=path.split('/');let ptr=result;for(const k of keys.slice(0,-1)){if(!ptr[k]||typeof ptr[k]!=='object')ptr[k]={};ptr=ptr[k];}const last=keys.at(-1);if(value===null)delete ptr[last];else ptr[last]=iqraClone(value);}return result;}
+    async function saveProgressEverywhere(nextState){
+      const delta={}; iqraDiff(iqraBaseline,nextState,'',delta); iqraBaseline=iqraClone(nextState);
+      // UI-only navigation should not jump another device between screens.
+      for(const [k,v] of Object.entries(delta))if(!['activeTab','plannerSubtab','subjectFilter','timetableMode'].includes(k))iqraQueueChange(k,v);
+      iqraPersistOutbox(); if(iqraCloudReady)void iqraFlush();
     }
-
-    function startLiveSync() {
-      if (typeof EventSource === 'undefined') return;
-      if (liveSyncSource) {
-        try {
-          liveSyncSource.close();
-        } catch (err) {}
-        liveSyncSource = null;
-      }
-
-      try {
-        const streamUrl = `${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`;
-        const es = new EventSource(streamUrl);
-        liveSyncSource = es;
-
-        es.addEventListener('put', event => {
-          if (Date.now() - lastLocalSaveAt < 1200) return;
-          try {
-            const payload = JSON.parse(event.data || '{}');
-            if (!payload || payload.data === null || typeof payload.data !== 'object') return;
-            if (payload.path === '/' || !payload.path) {
-              applyCloudStateSnapshot(payload.data);
-              showToast('Live synced from another device');
-            } else {
-              loadProgressEverywhere().then(latest => {
-                if (latest) {
-                  applyCloudStateSnapshot(latest);
-                  showToast('Live synced from another device');
-                }
-              });
-            }
-          } catch (err) {}
-        });
-
-        es.onerror = () => {
-          const pill = document.getElementById('cloud-sync-pill');
-          if (pill && pill.textContent === '● LIVE SYNC') {
-            pill.textContent = '↻ RECONNECTING';
-          }
-        };
-      } catch (err) {}
+    async function iqraFlush(){
+      if(iqraWriting||iqraReading||!iqraCloudReady||!Object.keys(iqraOutbox).length)return;
+      iqraWriting=true;const sent=iqraClone(iqraOutbox);setSyncStatusPill('↑ SYNCING','syncing');
+      const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),9000);
+      try{const res=await fetch(FIREBASE_DB_URL+FIREBASE_SYNC_PATH,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(sent),cache:'no-store',signal:controller.signal});if(!res.ok)throw Error('HTTP '+res.status);
+        for(const [k,v] of Object.entries(sent))if(JSON.stringify(iqraOutbox[k])===JSON.stringify(v))delete iqraOutbox[k];iqraPersistOutbox();setSyncStatusPill('● LIVE SYNC','live');iqraRefreshNeeded=true;
+      }catch(e){setSyncStatusPill('● LOCAL + QUEUED','offline');}finally{clearTimeout(timer);iqraWriting=false;}
+      if(!Object.keys(iqraOutbox).length&&iqraRefreshNeeded)iqraScheduleRefresh();
+    }
+    async function loadProgressEverywhere(){
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+      try{const res=await fetch(FIREBASE_DB_URL+FIREBASE_SYNC_PATH+'?_t='+Date.now(),{cache:'no-store',signal:controller.signal});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();iqraCloudReady=true;setSyncStatusPill('● LIVE SYNC','live');return data;}
+      catch(e){setSyncStatusPill('● OFFLINE CACHE','offline');return undefined;}finally{clearTimeout(timer);}
+    }
+    function applyCloudStateSnapshot(remoteState){
+      if(!remoteState||!Array.isArray(remoteState.chapters)||!remoteState.chapters.length)return;
+      const fresh=createFreshState(), localView={activeTab:state.activeTab,plannerSubtab:state.plannerSubtab,timetableMode:state.timetableMode,subjectFilter:state.subjectFilter};
+      const merged=iqraOverlay(remoteState,iqraOutbox);
+      state={...fresh,...merged,...localView,salahTimes:{...fresh.salahTimes,...(merged.salahTimes||{})},config:{...fresh.config,...(merged.config||{})},faculties:{...fresh.faculties,...(merged.faculties||{})},dailyDiagnosisLogs:merged.dailyDiagnosisLogs||{},dailyReportsByDate:merged.dailyReportsByDate||{},smartPlannerPlans:merged.smartPlannerPlans||{}};
+      state.chapters.forEach(syncChapterCountersFromLectures);iqraBaseline=iqraClone(state);
+      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}
+      applyThemeClass();renderAll();
+      if(activeModalChapterId)try{openChapterDetailModal(activeModalChapterId);}catch(e){}
+    }
+    function iqraScheduleRefresh(){iqraRefreshNeeded=true;clearTimeout(iqraRefreshTimer);iqraRefreshTimer=setTimeout(iqraRefresh,300);}
+    async function iqraRefresh(){
+      if(iqraWriting||iqraReading){iqraRefreshNeeded=true;return;}
+      iqraReading=true;iqraRefreshNeeded=false;
+      try{const remote=await loadProgressEverywhere();if(remote&&Array.isArray(remote.chapters)&&remote.chapters.length){const sig=JSON.stringify(remote);if(sig!==iqraRemoteSignature){iqraRemoteSignature=sig;applyCloudStateSnapshot(remote);}}
+        else if(iqraCloudReady&&remote===null){const all={};for(const [k,v] of Object.entries(state))all[k]=iqraClone(v);for(const [k,v] of Object.entries(all))iqraQueueChange(k,v);iqraPersistOutbox();}
+      }finally{iqraReading=false;}
+      if(Object.keys(iqraOutbox).length)void iqraFlush();else if(iqraRefreshNeeded)iqraScheduleRefresh();
+    }
+    function startLiveSync(){
+      if(liveSyncSource)try{liveSyncSource.close();}catch(e){}
+      if(typeof EventSource!=='undefined')try{const es=new EventSource(FIREBASE_DB_URL+FIREBASE_SYNC_PATH);liveSyncSource=es;es.addEventListener('put',iqraScheduleRefresh);es.addEventListener('patch',iqraScheduleRefresh);es.onopen=iqraScheduleRefresh;es.onerror=()=>setSyncStatusPill('↻ RECONNECTING','offline');}catch(e){}
+      // Fallback for mobile browsers that suspend SSE; retry queued offline changes.
+      setInterval(()=>{if(!document.hidden){if(Object.keys(iqraOutbox).length&&iqraCloudReady)void iqraFlush();else iqraScheduleRefresh();}},8000);
+      window.addEventListener('online',iqraScheduleRefresh);window.addEventListener('focus',iqraScheduleRefresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)iqraScheduleRefresh();});
     }
 
     function renderPendingAlert(stats) {
@@ -3170,8 +3158,9 @@
       const grid = document.getElementById('upcoming-tests-grid');
       if (!grid) return;
       const tests = [...(state.customTests || [])].sort((a, b) => a.date.localeCompare(b.date));
+      const official = iqraActiveTests().filter(t=>t.date>=getLocalTodayISO()&&!iqraTestRecord(t.id).attempted).slice(0,4).map(t=>`<button type="button" class="iqra-calendar-chip" onclick="iqraJump('${t.id}')">${iqraEsc(t.name)} · ${formatReadableDate(t.date)} · ${iqraReadiness(t).pct}% ready</button>`).join('');
       if (tests.length === 0) {
-        grid.innerHTML = `<p class="text-xs text-slate-400">No upcoming tests scheduled. Add your next Minor Test or AITS above.</p>`;
+        grid.innerHTML = `<p class="text-xs text-slate-400">No upcoming tests scheduled. Add your next Minor Test or AITS above.</p>` + official;
         return;
       }
       grid.innerHTML = tests.map(t => `
@@ -3183,7 +3172,7 @@
           </div>
           <button type="button" onclick="deleteCustomTest('${t.id}')" class="text-xs text-rose-500 hover:text-rose-600 px-1.5">✕</button>
         </div>
-      `).join('');
+      `).join('') + official;
     }
 
     function addCustomTest(e) {
@@ -4218,6 +4207,7 @@
         ensureStore();
         const base = state.referenceDate || getLocalTodayISO();
         let addedDays = 0;
+        const reserved = Object.entries(state.smartPlannerPlans).filter(([d])=>d>=base).flatMap(([,p])=>(p?.blocks||[]).filter(b=>b.chapterId&&b.lecNumber).map(b=>({chapterId:b.chapterId,lecNumber:b.lecNumber})));
         for (let i = 0; i < 14; i++) {
           const dISO = addDaysISO(base, i);
           const existing = state.smartPlannerPlans[dISO]?.blocks || [];
@@ -4226,7 +4216,7 @@
             state.smartPlannerPlans[dISO] = {
               implemented: false,
               blocks: [
-                { id: `auto-${dISO}-1`, time: '09:30 – 12:50', startTime: '09:30', endTime: '12:50', durationMins: 200, subject: 'Test', taskType: 'test', title: '📊 Sunday Cumulative Mock Test & OMR', tag: 'Practice', priority: 'High', done: false, dppDone: false, notesDone: false },
+                { id: `auto-${dISO}-1`, time: '09:30 – 12:50', startTime: '09:30', endTime: '12:50', durationMins: 200, subject: 'Test', taskType: 'test', title: iqraActiveTests().filter(t=>t.date===dISO).map(t=>t.name+' ('+IQRA_BATCH_NAMES[t.batch]+')').join(' / ') || '📊 Sunday Cumulative Mock Test & OMR', tag: 'Practice', priority: 'High', done: false, dppDone: false, notesDone: false },
                 { id: `auto-${dISO}-2`, time: '14:30 – 17:00', startTime: '14:30', endTime: '17:00', durationMins: 150, subject: 'Revision', taskType: 'revision', title: '🔁 Weekly Mistake Notebook & Formula Recap', tag: 'Revision', priority: 'High', done: false, dppDone: false, notesDone: false }
               ]
             };
@@ -4234,28 +4224,11 @@
             continue;
           }
           const blocks = [];
-          SUBJECT_ORDER.slice(0, 4).forEach((sub, idx) => {
-            const next = getNextPendingLecture(sub);
-            const slotObj = SLOTS[idx] || SLOTS[0];
-            if (next?.chapter && next?.lecture) {
-              blocks.push({
-                id: `auto-${dISO}-${idx}`,
-                time: slotObj.label,
-                startTime: slotObj.start,
-                endTime: slotObj.end,
-                durationMins: 105,
-                subject: sub,
-                taskType: 'lecture',
-                chapterId: next.chapter.id,
-                lecNumber: next.lecture.number,
-                title: `🎥 Watch Lecture • ${next.chapter.name} (L${next.lecture.number}: ${next.lecture.title})`,
-                tag: 'Study',
-                priority: 'High',
-                done: false,
-                dppDone: false,
-                notesDone: false
-              });
-            }
+          const refs = i===0 ? (state.dailyLockedQueues?.[dISO]||buildSerialQueueForDate(dISO,reserved)).filter(r=>!reserved.some(x=>x.chapterId===r.chapterId&&x.lecNumber===r.lecNumber)) : buildSerialQueueForDate(dISO, reserved);
+          reserved.push(...refs);
+          resolveQueueRefs(refs).slice(0,SLOTS.length).forEach((next, idx) => {
+            const slotObj = SLOTS[idx];
+            blocks.push({id:`auto-${dISO}-${idx}`,time:slotObj.label,startTime:slotObj.start,endTime:slotObj.end,durationMins:105,subject:next.chapter.subject,taskType:'lecture',chapterId:next.chapter.id,lecNumber:next.lecture.number,title:`🎥 Watch Lecture • ${next.chapter.name} (L${next.lecture.number}: ${next.lecture.title})`,tag:'Study',priority:'High',done:Boolean(next.lecture.done),dppDone:Boolean(next.lecture.dppDone),notesDone:Boolean(next.lecture.notesDone)});
           });
           if (blocks.length > 0) {
             state.smartPlannerPlans[dISO] = { blocks, implemented: false };
@@ -4294,6 +4267,140 @@
       };
     })();
 
+    // IQRA 2.0 — immutable PDF schedule; progress stays in the original state document.
+    const IQRA_TESTS = [{"id":"20-1","batch":"20","number":1,"date":"2026-07-19","name":"NEET-1","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Basic Maths & Calculus\n(Mathematical Tools)\n(Complete Chapter)","Chemistry":"Some Basic Concept of Chemistry:\nDalton's Atomic Theory\nTypes of partical and its calculation\nMolar Mass, AMU, Mole\nMole concept, Average molar Mass\nVD, Mass % Age, Average Molar Mass\nStoichiometry, Limiting reagent\n% age yield, Impure sample, Laws of chemical combination\nEF & EF Concentration Terms\nConcentration Term Continuous\nEquivalents Mass, Normality","Botany":"Cell - The Unit of Life\nWhat is a Cell ? Discovery of the Cell\nMicroscopy\nCell Theory\nOverview of Cell\nTypes of cell\nStructure Prokaryotic cell\nProkaryotic cells","Zoology":"Structural Organization in Animals\nTissues\nAnimal Tissues\nEpithelium Tissue"},"chapterIds":["phy-1","pchem-1","bot-1","zoo-2"]},{"id":"20-2","batch":"20","number":2,"date":"2026-08-02","name":"NEET-2","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Vectors\n(Complete Chapter)\nUnits and Measurements\nPhysical Quantities and Units\nDimensions and Dimensions formula\nDimensional Analysis","Chemistry":"Some Basic Concept of Chemistry\n(Complete Chapter)","Botany":"Cell - The Unit of Life\n(Complete Chapter)","Zoology":"Structural Organization in Animals\nCell Junctions\nConnective Tissue\nMuscular Tissue\nNervous Tissue\nFROG"},"chapterIds":["phy-2","phy-32","pchem-1","bot-1","zoo-2"]},{"id":"20-3","batch":"20","number":3,"date":"2026-08-16","name":"Rank Booster Test-1","kind":"Part Test","pattern":"RBT","syllabus":{"Physics":"Basic Maths & Calculus\n(Mathematical Tools)\n(Complete Chapter)\nVectors\n(Complete Chapter)","Chemistry":"Some Basic Concept of Chemistry\n(Complete Chapter)","Botany":"Cell - The Unit of Life\n(Complete Chapter)","Zoology":"Structural Organization in Animals\n(Complete Chapter)"},"chapterIds":["phy-1","phy-2","pchem-1","bot-1","zoo-2"]},{"id":"20-4","batch":"20","number":4,"date":"2026-08-30","name":"NEET-3","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Units and Measurements\n(Complete Chapter)\nMotion in a straight line\n(Complete Chapter)\nMotion in a plane\nProjectile motion","Chemistry":"Redox Reaction\n(Complete Chapter)\nSolutions\n(Complete Chapter)\nThermodynamics\n&\nThermochemistry\n(Complete Chapter)","Botany":"Cell Cycle and Cell Division\n(Complete Chapter)\nThe Living World\n(Complete Chapter)","Zoology":"Breathing and Exchange of Gases\n(Complete Chapter)"},"chapterIds":["phy-3","phy-4","phy-32","pchem-2","pchem-3","pchem-4","bot-2","bot-3","zoo-3"]},{"id":"20-5","batch":"20","number":5,"date":"2026-09-13","name":"NEET-4","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Motion in a plane\n(Complete Chapter)\nLaws of motion\nForce\nNewton's first law of motion\nLinear momentum\nNewton's second law of motion\nNewton's third law of motion\nFree body diagram\nWorking with newton's first law\nWorking with newton's second law\nCalculation of acceleration\nSpring force\nFrame of reference\nRocket propulsion\nFriction\nTypes of friction","Chemistry":"Chemical Equilibrium\n(Complete Chapter)\nIonic Equilibrium\n(Complete Chapter)","Botany":"Biological Classification\n(Complete Chapter)","Zoology":"Body Fluids and Circulation\n(Complete Chapter)"},"chapterIds":["phy-4","phy-5","pchem-5","pchem-6","bot-4","zoo-4"]},{"id":"20-6","batch":"20","number":6,"date":"2026-09-27","name":"Rank Booster Test-2","kind":"Part Test","pattern":"Rank Booster Test","syllabus":{"Physics":"Basic Maths & Calculus\n(Mathematical Tools)\n(Complete Chapter)\nVectors\n(Complete Chapter)\nUnits and Measurements\n(Complete Chapter)\nMotion in a straight line\n(Complete Chapter)\nMotion in a plane\n(Complete Chapter)","Chemistry":"Redox Reaction\n(Complete Chapter)\nSolutions\n(Complete Chapter)\nThermodynamics\n&\nThermochemistry\n(Complete Chapter)\nChemical Equilibrium\n(Complete Chapter)\nIonic Equilibrium\n(Complete Chapter)","Botany":"Cell Cycle and Cell Division\n(Complete Chapter)\nThe Living World\n(Complete Chapter)\nBiological Classification\n(Complete Chapter)","Zoology":"Breathing and Exchange of Gases\n(Complete Chapter)\nBody Fluids and Circulation\n(Complete Chapter)"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-32","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","bot-2","bot-3","bot-4","zoo-3","zoo-4"]},{"id":"20-7","batch":"20","number":7,"date":"2026-10-04","name":"AITS-1","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Units and Measurements\nMathematical Tools\nMotion in a Straight Line\nMotion in a Plane","Chemistry":"Some Basic Concepts of Chemistry\nRedox Reaction","Botany":"Cell : the unit of life","Zoology":"Structural Organization in Animals (including Frog &\ncockroach)"},"chapterIds":["phy-1","phy-3","phy-4","phy-32","pchem-1","pchem-2","bot-1","zoo-2"]},{"id":"20-8","batch":"20","number":8,"date":"2026-10-18","name":"NEET-5","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Laws of motion\n(Complete Chapter)\nWork, energy and power\n(Complete Chapter)\nCentre of mass and System of Particles\n(Complete Chapter)\nRotational Motion\nIntroduction\nrigid body\nmoment of inertia\nmoment of inertia\ntheorems of moment of inertia\nradius of gyration\ntorque\nnewtons laws for rotation\nangular momentum","Chemistry":"Electrochemistry\n(Complete Chapter)\nChemical Kinetics\n(Complete Chapter)\nStructure of Atom\n(Complete Chapter)","Botany":"Plant Kingdom\n(Complete Chapter)\nMorphology of Flowering Plants\n(Complete Chapter)","Zoology":"Excretory Products & their Elimination\n(Complete Chapter)\nLocomotion & Movement\n(Complete Chapter)"},"chapterIds":["phy-5","phy-7","phy-8","phy-9","pchem-7","pchem-8","pchem-9","bot-5","bot-6","zoo-5","zoo-6"]},{"id":"20-9","batch":"20","number":9,"date":"2026-11-01","name":"AITS-2","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Newton's Laws of Motion\nWork, Energy & Power\nCentre of Mass & System of Particles","Chemistry":"Atomic Structure\nSolutions","Botany":"Cell Cycle & Cell Division","Zoology":"Breathing and Exchange of Gases\nBody Fluids and Circulation"},"chapterIds":["phy-5","phy-7","phy-8","pchem-3","pchem-9","bot-2","zoo-3","zoo-4"]},{"id":"20-10","batch":"20","number":10,"date":"2026-11-22","name":"NEET-6","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Rotational Motion\n(Complete Chapter)\nGravitation\n(Complete Chapter)\nMechanical Properties of Solids\n(Complete Chapter)\nMechanical Properties of Fluids\n(Complete Chapter)","Chemistry":"Classification of Elements and Periodicity in Properties\n(Complete Chapter)\nChemical Bonding and Molecular Structure\n(Complete Chapter)","Botany":"Anatomy of Flowering Plants\n(Complete Chapter)\nRespiration in Plants\n(Complete Chapter)","Zoology":"Neural Control & Coordination\n(Complete Chapter)\nChemical Coordination & Integration\n(Complete Chapter)"},"chapterIds":["phy-9","phy-11","phy-15","phy-18","ichem-1","ichem-2","bot-7","bot-10","zoo-7","zoo-8"]},{"id":"20-11","batch":"20","number":11,"date":"2026-12-06","name":"Rank Booster Test-3","kind":"Part Test","pattern":"Rank Booster Test","syllabus":{"Physics":"Basic Maths & Calculus\n(Mathematical Tools)\n(Complete Chapter)\nVectors\n(Complete Chapter)\nUnits and Measurements\n(Complete Chapter)\nMotion in a straight line\n(Complete Chapter)\nMotion in a plane\n(Complete Chapter)\nLaws of motion\n(Complete Chapter)\nWork, energy and power\n(Complete Chapter)\nCentre of mass and System of Particles\n(Complete Chapter)\nRotational Motion\n(Complete Chapter)\nGravitation\n(Complete Chapter)\nMechanical Properties of Solids\n(Complete Chapter)\nMechanical Properties of Fluids\n(Complete Chapter)","Chemistry":"Electrochemistry\n(Complete Chapter)\nChemical Kinetics\n(Complete Chapter)\nStructure of Atom\n(Complete Chapter)\nClassification of Elements and Periodicity in Properties\n(Complete Chapter)\nChemical Bonding and Molecular Structure\n(Complete Chapter)","Botany":"Plant Kingdom\n(Complete Chapter)\nMorphology of Flowering Plants\n(Complete Chapter)\nAnatomy of Flowering Plants\n(Complete Chapter)\nRespiration in Plants\n(Complete Chapter)","Zoology":"Excretory Products & their Elimination\n(Complete Chapter)\nLocomotion & Movement\n(Complete Chapter)\nNeural Control & Coordination\n(Complete Chapter)\nChemical Coordination & Integration\n(Complete Chapter)"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-7","phy-8","phy-9","phy-11","phy-15","phy-18","phy-32","pchem-7","pchem-8","pchem-9","ichem-1","ichem-2","bot-5","bot-6","bot-7","bot-10","zoo-5","zoo-6","zoo-7","zoo-8"]},{"id":"20-12","batch":"20","number":12,"date":"2026-12-13","name":"AITS-3","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Rotational motion\nGravitation\nMechanical Properties of Solids","Chemistry":"Thermodynamics & Thermochemistry\nOrganic Chemistry: IUPAC Nomenclature","Botany":"The Living world\nBiological Classification","Zoology":"Excretory Products & their Elimination\nLocomotion & Movement"},"chapterIds":["phy-9","phy-11","phy-18","pchem-4","ochem-1","bot-3","bot-4","zoo-5","zoo-6"]},{"id":"20-13","batch":"20","number":13,"date":"2026-12-27","name":"NEET-7","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Thermal Properties of matter\n(Complete Chapter)\nKinetic Theory\n(Complete Chapter)\nThermodynamics\n(Complete Chapter)\nOscillations\n(Complete Chapter)\nWaves\n(Complete Chapter)\nElectric Charges and Fields\nIntroduction\nCharge\nCoulomb's Law\nCoulomb's Law\nElectric Field\nConductors and Insulators\nElectric Field of a Continuous Charge Distribution\nElectric Field of a Continuous Charge Distribution\nMotion of a Charged Particle in Uniform Electric\nField","Chemistry":"Organic Chemistry: Some Basic principles and Techniques\n(IUPAC Naming)\n(Complete Chapter)\nOrganic Chemistry: Some Basic principles and Techniques\n(Isomerism)\n(Complete Chapter)","Botany":"Photosynthesis in Higher Plants\n(Complete Chapter)\nPlant Growth and Development\n(Complete Chapter)\nSexual Reproduction in Flowering Plant\n(Complete Chapter)","Zoology":"Animal Kingdom\n(Complete Chapter)\nBiomolecules\n(Complete Chapter)"},"chapterIds":["phy-10","phy-12","phy-13","phy-14","phy-16","ochem-1","ochem-2","bot-8","bot-9","bot-11","zoo-1","zoo-9"]},{"id":"20-14","batch":"20","number":14,"date":"2027-01-10","name":"NEET-8","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Electric Charges and Fields\n(Complete Chapter)\nElectrostatic Potential and Capacitance\nRelation between Electric field (E) & Electric\npotential (V)\nEquipotential Surface\nElectrostatic potential energy\nElectric potential due to dipole\nElectrostatics of Conductor\nCapacitor & its capacitance","Chemistry":"Organic Chemistry: Some Basic principles and Techniques\n(GOC)\n(Complete Chapter)\nHydrocarbon\n(Complete Chapter)","Botany":"Molecular Basis of Inheritance\nIntroduction\nThe DNA\nCentral Dogma\nPackaging of DNA Helix\nThe Search For Genetic Material\nRNA world\nDNA Replication\nDNA Repair\nTranscription\nPost Transcriptional Process","Zoology":"Human Reproduction\n(Complete Chapter)"},"chapterIds":["phy-16","phy-17","phy-20","ochem-3","ochem-4","bot-12","zoo-10"]},{"id":"20-15","batch":"20","number":15,"date":"2027-01-17","name":"AITS-4","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Mechanical Properties of Fluids\nThermal Properties of Matter\nKinetic Theory of Gases\nThermodynamics","Chemistry":"Equilibrium\nElectrochemistry","Botany":"Plant Kingdom\nMorphology of Flowering Plants","Zoology":"Neural Control & Coordination\nChemical Coordination & Integration"},"chapterIds":["phy-12","phy-13","phy-15","pchem-5","pchem-6","pchem-7","bot-5","bot-6","zoo-7","zoo-8"]},{"id":"20-16","batch":"20","number":16,"date":"2027-01-31","name":"Rank Booster Test-4","kind":"Part Test","pattern":"Rank Booster Test","syllabus":{"Physics":"Basic Maths & Calculus\n(Mathematical Tools)\n(Complete Chapter)\nVectors\n(Complete Chapter)\nUnits and Measurements\n(Complete Chapter)\nMotion in a straight line\n(Complete Chapter)\nMotion in a plane\n(Complete Chapter)\nLaws of motion\n(Complete Chapter)\nWork, energy and power\n(Complete Chapter)\nCentre of mass and System of Particles\n(Complete Chapter)\nRotational Motion\n(Complete Chapter)\nGravitation\n(Complete Chapter)\nMechanical Properties of Solids\n(Complete Chapter)\nMechanical Properties of Fluids\n(Complete Chapter)\nThermal Properties of matter\n(Complete Chapter)\nKinetic Theory\n(Complete Chapter)\nThermodynamics\n(Complete Chapter)\nOscillations\n(Complete Chapter)\nWaves\n(Complete Chapter)\nElectric Charges and Fields\n(Complete Chapter)","Chemistry":"Organic Chemistry: Some Basic principles and Techniques\n(IUPAC Naming)\n(Complete Chapter)\nOrganic Chemistry: Some Basic principles and Techniques\n(Isomerism)\n(Complete Chapter)\nOrganic Chemistry: Some Basic principles and Techniques\n(GOC)\n(Complete Chapter)\nHydrocarbon\n(Complete Chapter)","Botany":"Photosynthesis in Higher Plants\n(Complete Chapter)\nPlant Growth and Development\n(Complete Chapter)\nSexual Reproduction in Flowering Plant\n(Complete Chapter)","Zoology":"Animal Kingdom\n(Complete Chapter)\nBiomolecules\n(Complete Chapter)\nHuman Reproduction\n(Complete Chapter)"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-18","phy-32","ochem-1","ochem-2","ochem-3","ochem-4","bot-8","bot-9","bot-11","zoo-1","zoo-9","zoo-10"]},{"id":"20-17","batch":"20","number":17,"date":"2027-02-14","name":"NEET-9","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Electrostatic Potential and Capacitance\n(Complete Chapter)\nCurrent Electricity\n(Complete Chapter)\nMoving Charges and Magnetism\n(Complete Chapter)\nMagnetism and Matter\n(Complete Chapter)\nElectromagnetic Induction\n(Complete Chapter)\nAlternating Current\n(Complete Chapter)","Chemistry":"Haloalkanes and Haloarenes\n(Complete Chapter)\nAlcohols, Ethers and Phenols\n(Complete Chapter)\nAldehydes, Ketones and Carboxylic Acids\n(Complete Chapter)","Botany":"Molecular Basis of Inheritance\n(Complete Chapter)\nPrinciple of Inheritance and Variation\nIntroduction\nGenetic Terminology\nMendel's Experiments on Pea Plant\nInheritance of One Gene\nMendel's' Laws of Inheritance\nExceptions to Mendelian Principles\nInheritance of Two Gene\nPolygenic Inheritance and Pleiotropy\nPost-Mendelism","Zoology":"Reproductive Health\n(Complete Chapter)\nHuman Health and Diseases\n(Complete Chapter)"},"chapterIds":["phy-17","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","ochem-5","ochem-6","ochem-7","bot-12","bot-13","zoo-11","zoo-12"]},{"id":"20-18","batch":"20","number":18,"date":"2027-02-21","name":"AITS-5","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Oscillations\nWaves\nElectric Charges and Fields\nElectrostatic Potential and Capacitance","Chemistry":"Organic Chemistry: Isomerism\nOrganic Chemistry: General Organic Chemistry\nHydrocarbon\nChemical Kinetics","Botany":"Anatomy of Flowering Plants\nSexual Reproduction in Flowering Plant","Zoology":"Animal Kingdom\nHuman Reproduction\nReproductive Health"},"chapterIds":["phy-10","phy-14","phy-16","phy-17","phy-20","pchem-8","ochem-2","ochem-3","ochem-4","bot-7","bot-11","zoo-1","zoo-10","zoo-11"]},{"id":"20-19","batch":"20","number":19,"date":"2027-02-28","name":"NEET-10","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Electromagnetic Waves\n(Complete Chapter)\nRay Optics and Optical Instruments\n(Complete Chapter)","Chemistry":"Amines\n(Complete Chapter)\nBiomolecules\n(Complete Chapter)\nPurification and\nQualitative and quantitative analysis\n(Complete Chapter)\nCoordination Compound\n(Complete Chapter)","Botany":"Principle of Inheritance and Variation\n(Complete Chapter)","Zoology":"Biotechnology: Principles & Processes\n(Complete Chapter)\nBiotechnology and its Applications\n(Complete Chapter)"},"chapterIds":["phy-25","phy-30","ochem-8","ochem-9","ochem-10","ichem-3","bot-13","zoo-13","zoo-14"]},{"id":"20-20","batch":"20","number":20,"date":"2027-03-07","name":"Rank Booster Test-5","kind":"Part Test","pattern":"Rank Booster Test","syllabus":{"Physics":"Basic Maths & Calculus\n(Mathematical Tools)\n(Complete Chapter)\nVectors\n(Complete Chapter)\nUnits and Measurements\n(Complete Chapter)\nMotion in a straight line\n(Complete Chapter)\nMotion in a plane\n(Complete Chapter)\nLaws of motion\n(Complete Chapter)\nWork, energy and power\n(Complete Chapter)\nCentre of mass and System of Particles\n(Complete Chapter)\nRotational Motion\n(Complete Chapter)\nGravitation\n(Complete Chapter)\nMechanical Properties of Solids\n(Complete Chapter)\nMechanical Properties of Fluids\n(Complete Chapter)\nThermal Properties of matter\n(Complete Chapter)\nKinetic Theory\n(Complete Chapter)\nThermodynamics\n(Complete Chapter)\nOscillations\n(Complete Chapter)\nWaves\n(Complete Chapter)\nElectric Charges and Fields\n(Complete Chapter)\nElectrostatic Potential and Capacitance\n(Complete Chapter)\nCurrent Electricity\n(Complete Chapter)\nMoving Charges and Magnetism\n(Complete Chapter)\nMagnetism and Matter\n(Complete Chapter)\nElectromagnetic Induction\n(Complete Chapter)\nAlternating Current\n(Complete Chapter)\nElectromagnetic Waves\n(Complete Chapter)\nRay Optics and Optical Instruments\n(Complete Chapter)","Chemistry":"Haloalkanes and Haloarenes\n(Complete Chapter)\nAlcohols, Ethers and Phenols\n(Complete Chapter)\nAldehydes, Ketones and Carboxylic Acids\n(Complete Chapter)\nAmines\n(Complete Chapter)\nBiomolecules\n(Complete Chapter)\nPurification and\nQualitative and quantitative analysis\n(Complete Chapter)\nCoordination Compound\n(Complete Chapter)","Botany":"Molecular Basis of Inheritance\n(Complete Chapter)\nPrinciple of Inheritance and Variation\n(Complete Chapter)","Zoology":"Reproductive Health\n(Complete Chapter)\nHuman Health and Diseases\n(Complete Chapter)\nBiotechnology: Principles & Processes\n(Complete Chapter)\nBiotechnology and its Applications\n(Complete Chapter)"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-30","phy-32","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-3","bot-12","bot-13","zoo-11","zoo-12","zoo-13","zoo-14"]},{"id":"20-21","batch":"20","number":21,"date":"2027-03-14","name":"AITS-6","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Current Electricity","Chemistry":"Haloalkanes and Haloarenes\nAlcohols, Ethers and Phenols","Botany":"Molecular Basis of Inheritance","Zoology":"Biomolecules\nHuman Health and Disease"},"chapterIds":["phy-19","ochem-5","ochem-6","bot-12","zoo-9","zoo-12"]},{"id":"20-22","batch":"20","number":22,"date":"2027-03-21","name":"AITS-7","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Moving Charges and Magnetism\nMagnetism and Matter\nElectromagnetic Induction","Chemistry":"Aldehydes, Ketones and Carboxylic Acids\nAmines\nBio-molecules","Botany":"Respiration in Plants\nPhotosynthesis in Higher Plants","Zoology":"Evolution"},"chapterIds":["phy-21","phy-22","phy-23","ochem-7","ochem-8","ochem-9","bot-9","bot-10","zoo-15"]},{"id":"20-23","batch":"20","number":23,"date":"2027-03-28","name":"AITS-8","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Alternating Current\nElectromagnetic Waves\nRay Optics and Optical Instruments\nWave Optics\nDual Nature of Radiation and Matter\nAtoms\nNuclei","Chemistry":"Purification and Analysis of Organic Compound\nCoordination Compounds\nThe p-Block Elements\nThe d- and f- block Elements","Botany":"Plant Growth and Development\nOrganisms and Population\nEcosystem","Zoology":"Biotechnology - Principles and Processes"},"chapterIds":["phy-24","phy-25","phy-26","phy-27","phy-28","phy-30","phy-31","ochem-10","ichem-3","ichem-4","ichem-5","bot-8","bot-15","bot-16","zoo-13"]},{"id":"20-24","batch":"20","number":24,"date":"2027-04-04","name":"AITS-9","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"20-25","batch":"20","number":25,"date":"2027-04-11","name":"AITS-10","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"20-26","batch":"20","number":26,"date":"2027-04-14","name":"AITS-11","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"20-27","batch":"20","number":27,"date":"2027-04-18","name":"AITS-12","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"20-28","batch":"20","number":28,"date":"2027-04-21","name":"AITS-13","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"20-29","batch":"20","number":29,"date":"2027-04-25","name":"AITS-14","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"20-30","batch":"20","number":30,"date":"2027-04-28","name":"AITS-15","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"10-1","batch":"10","number":1,"date":"2026-05-03","name":"Short Test-1","kind":"Part Test","pattern":"Short Test","syllabus":{"Physics":"Mathematical Tools\nBasic Maths Calcution\nLogarithms\nTrigonometry\nAP\nGP & Binomal\nAlgerbra\nGraphs","Chemistry":"Some Basic Concept of Chemistry\nImportance of Chemistry,Nature of Matter,\nClassification of Matter,\nProperties of Matter and their Measurement, International System\nof Units (S.I)\nConcept of Mole\nLaws of Chemical Combinations,Law of Equivalent Proportions,Laws\nof Chemical Combinations\nDalton's Atomic Theory,Atoms and Molecules,\nElements and compounds,\nAtomic Mass,\nAtomic Mass Unit,\nGram Atomic Mass,\nAverage Atomic Mass,\nMolecular Mass,\nGram Molecular Mass,\nAverage Molecular Mass,\nExperimental Determination of Atomic Mass / Molecular Mass,\nAvogadro's Hypothesis,Percentage Composition","Botany":"Cell - The Unit of Life:\nWhat is a Cell ? Discovery of the Cell\nCell Theory\nOverview of Cell\nTypes of cell\nStructure Prokaryotic cell","Zoology":"Animal Kingdom:\nIntroduction\nKingdom-Animalia\nBasis of Classification\nPhylum- Porifera\nPhylum- Coelenterata/Cnidaria"},"chapterIds":["phy-1","pchem-1","bot-1","zoo-1"]},{"id":"10-2","batch":"10","number":2,"date":"2026-05-17","name":"NEET-1","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Mathematical Tools\n(Complete Chapter)","Chemistry":"Some Basic Concept of Chemistry\n(Complete Chapter)","Botany":"Cell - The Unit of Life:\nWhat is a Cell ? Discovery of the Cell\nCell Theory\nOverview of Cell\nTypes of cell\nStructure Prokaryotic cell\nProkaryotic cells\nEukaryotic cells","Zoology":"Animal Kingdom:\nIntroduction\nKingdom-Animalia\nBasis of Classification\nPhylum- Porifera\nPhylum- Coelenterata/Cnidaria\nPhylum- Ctenophora\nPhylum- Platyhelminthes\nPhylum- Aschelminthes/ Nemathelminthes\nPhylum-Annelida\nPhylum-Arthropoda\nPhylum- Mollusca\nPhylum- Echinodermata"},"chapterIds":["phy-1","pchem-1","bot-1","zoo-1"]},{"id":"10-3","batch":"10","number":3,"date":"2026-05-31","name":"Short Test-2","kind":"Part Test","pattern":"Short Test","syllabus":{"Physics":"Vectors\n(Complete Chapter)","Chemistry":"Redox Reaction\n(Complete Chapter)","Botany":"Cell - The Unit of Life\n(Complete Chapter)","Zoology":"Animal Kingdom\n(Complete Chapter)"},"chapterIds":["phy-2","pchem-2","bot-1","zoo-1"]},{"id":"10-4","batch":"10","number":4,"date":"2026-06-14","name":"NEET-2","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Units and Measurements\n(Complete Chapter)","Chemistry":"Solutions\n(Complete Chapter)","Botany":"Cell Cycle and Cell Division\n(Complete Chapter)","Zoology":"Structural Organization in Animals:\nTissues\nAnimal Tissues\nEpithelium Tissue"},"chapterIds":["phy-32","pchem-3","bot-2","zoo-2"]},{"id":"10-5","batch":"10","number":5,"date":"2026-06-28","name":"Rank Booster Test-1","kind":"Part Test","pattern":"Rank Booster Test","syllabus":{"Physics":"Mathematical Tools\n(Complete Chapter)\nVectors\n(Complete Chapter)\nUnits and Measurements\n(Complete Chapter)","Chemistry":"Some Basic Concept of Chemistry\n(Complete Chapter)\nRedox Reaction\n(Complete Chapter)\nSolutions\n(Complete Chapter)","Botany":"Cell - The Unit of Life\n(Complete Chapter)\nCell Cycle and Cell Division\n(Complete Chapter)","Zoology":"Animal Kingdom\n(Complete Chapter)"},"chapterIds":["phy-1","phy-2","phy-32","pchem-1","pchem-2","pchem-3","bot-1","bot-2","zoo-1"]},{"id":"10-6","batch":"10","number":6,"date":"2026-07-12","name":"NEET-3","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Motion in a straight line\n(Complete Chapter)","Chemistry":"Thermodynamics\n(Complete Chapter)\nEquilibrium\n(Complete Chapter)","Botany":"The Living World\n(Complete Chapter)\nBiological Classification\n(Complete Chapter)","Zoology":"Structural Organization in Animals\n(Complete Chapter)"},"chapterIds":["phy-3","pchem-4","pchem-5","pchem-6","bot-3","bot-4","zoo-2"]},{"id":"10-7","batch":"10","number":7,"date":"2026-07-26","name":"NEET-4","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Motion in a plane\n(Complete Chapter)","Chemistry":"Electrochemistry\n(Complete Chapter)","Botany":"Plant Kingdom\n(Complete Chapter)","Zoology":"Breathing and Exchange of Gases\n(Complete Chapter)\nBody Fluids and Circulation:\nIntroduction to body fluids\nBlood\nBlood - Formed Element\nBlood Groups\nCoagulation of Blood\nLymph"},"chapterIds":["phy-4","pchem-7","bot-5","zoo-3","zoo-4"]},{"id":"10-8","batch":"10","number":8,"date":"2026-08-09","name":"Rank Booster Test-2","kind":"Part Test","pattern":"Rank Booster Test","syllabus":{"Physics":"Mathematical Tools\n(Complete Chapter)\nVectors\n(Complete Chapter)\nUnits and Measurements\n(Complete Chapter)\nMotion in a straight line\n(Complete Chapter)\nMotion in a plane\n(Complete Chapter)","Chemistry":"Some Basic Concept of Chemistry\n(Complete Chapter)\nRedox Reaction\n(Complete Chapter)\nSolutions\n(Complete Chapter)\nThermodynamics\n(Complete Chapter)\nEquilibrium\n(Complete Chapter)\nElectrochemistry\n(Complete Chapter)","Botany":"Cell - The Unit of Life\n(Complete Chapter)\nCell Cycle and Cell Division\n(Complete Chapter)\nThe Living World\n(Complete Chapter)\nBiological Classification\n(Complete Chapter)\nPlant Kingdom\n(Complete Chapter)","Zoology":"Animal Kingdom\n(Complete Chapter)\nStructural Organization in Animals\n(Complete Chapter)\nBreathing and Exchange of Gases\n(Complete Chapter)"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","bot-1","bot-2","bot-3","bot-4","bot-5","zoo-1","zoo-2","zoo-3"]},{"id":"10-9","batch":"10","number":9,"date":"2026-08-23","name":"NEET-5","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Laws of motion\n(Complete Chapter)\nWork, energy and power\n(Complete Chapter)\nCentre of mass and System of Particles\n(Complete Chapter)","Chemistry":"Chemical Kinetics\n(Complete Chapter)\nStructure of Atom\n(Complete Chapter)","Botany":"Morphology of Flowering Plants\n(Complete Chapter)","Zoology":"Body Fluids and Circulation\n(Complete Chapter)"},"chapterIds":["phy-5","phy-7","phy-8","pchem-8","pchem-9","bot-6","zoo-4"]},{"id":"10-10","batch":"10","number":10,"date":"2026-09-06","name":"NEET-6","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Rotational Motion\n(Complete Chapter)","Chemistry":"Classification of Elements and Periodicity in Properties\n(Complete Chapter)","Botany":"Anatomy of Flowering Plants\n(Complete Chapter)","Zoology":"Excretory Products & their Elimination\n(Complete Chapter)"},"chapterIds":["phy-9","ichem-1","bot-7","zoo-5"]},{"id":"10-11","batch":"10","number":11,"date":"2026-09-20","name":"Rank Booster Test-3","kind":"Part Test","pattern":"Rank Booster Test","syllabus":{"Physics":"Mathematical Tools\n(Complete Chapter)\nVectors\n(Complete Chapter)\nUnits and Measurements\n(Complete Chapter)\nMotion in a straight line\n(Complete Chapter)\nMotion in a plane\n(Complete Chapter)\nLaws of motion\n(Complete Chapter)\nWork, energy and power\n(Complete Chapter)\nCentre of mass and System of Particles\n(Complete Chapter)\nRotational Motion\n(Complete Chapter)","Chemistry":"Some Basic Concept of Chemistry\n(Complete Chapter)\nRedox Reaction\n(Complete Chapter)\nSolutions\n(Complete Chapter)\nThermodynamics\n(Complete Chapter)\nEquilibrium\n(Complete Chapter)\nElectrochemistry\n(Complete Chapter)\nChemical Kinetics\n(Complete Chapter)\nStructure of Atom\n(Complete Chapter)\nClassification of Elements and Periodicity in Properties\n(Complete Chapter)","Botany":"Cell - The Unit of Life\n(Complete Chapter)\nCell Cycle and Cell Division\n(Complete Chapter)\nThe Living World\n(Complete Chapter)\nBiological Classification\n(Complete Chapter)\nPlant Kingdom\n(Complete Chapter)\nMorphology of Flowering Plants\n(Complete Chapter)\nAnatomy of Flowering Plants\n(Complete Chapter)","Zoology":"Animal Kingdom\n(Complete Chapter)\nStructural Organization in Animals\n(Complete Chapter)\nBreathing and Exchange of Gases\n(Complete Chapter)\nBody Fluids and Circulation\n(Complete Chapter)\nExcretory Products & their Elimination\n(Complete Chapter)"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-7","phy-8","phy-9","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","ichem-1","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5"]},{"id":"10-12","batch":"10","number":12,"date":"2026-10-04","name":"AITS-1","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Units and Measurements\nMathematical Tools\nMotion in a Straight Line\nMotion in a Plane","Chemistry":"Some Basic Concepts of Chemistry\nRedox Reaction","Botany":"Cell : the unit of life","Zoology":"Structural Organization in Animals (including Frog &\ncockroach)"},"chapterIds":["phy-1","phy-3","phy-4","phy-32","pchem-1","pchem-2","bot-1","zoo-2"]},{"id":"10-13","batch":"10","number":13,"date":"2026-10-18","name":"NEET-7","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Gravitation\n(Complete Chapter)\nMechanical Properties of Solids\n(Complete Chapter)\nMechanical Properties of Fluids\n(Complete Chapter)\nThermal Properties of matter\n(Complete Chapter)","Chemistry":"Chemical Bonding and Molecular Structure\n(Complete Chapter)\nOrganic Chemistry: Some Basic principles and Techniques\n(IUPAC Naming)\n(Complete Chapter)","Botany":"Plant Growth and Development\n(Complete Chapter)\nPhotosynthesis in Higher Plants\n(Complete Chapter)\nRespiration in Plants\n(Complete Chapter)","Zoology":"Locomotion & Movement\n(Complete Chapter)\nNeural Control & Coordination\n(Complete Chapter)"},"chapterIds":["phy-11","phy-12","phy-15","phy-18","ochem-1","ichem-2","bot-8","bot-9","bot-10","zoo-6","zoo-7"]},{"id":"10-14","batch":"10","number":14,"date":"2026-11-01","name":"AITS-2","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Newton's Laws of Motion\nWork, Energy & Power\nCentre of Mass & System of Particles","Chemistry":"Atomic Structure\nSolutions","Botany":"Cell Cycle & Cell Division","Zoology":"Breathing and Exchange of Gases\nBody Fluids and Circulation"},"chapterIds":["phy-5","phy-7","phy-8","pchem-3","pchem-9","bot-2","zoo-3","zoo-4"]},{"id":"10-15","batch":"10","number":15,"date":"2026-11-22","name":"NEET-8","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Kinetic Theory\n(Complete Chapter)\nThermodynamics\n(Complete Chapter)\nOscillations\n(Complete Chapter)\nWaves\n(Complete Chapter)","Chemistry":"Organic Chemistry: Some Basic principles and Techniques\n(Isomerism)\n(Complete Chapter)","Botany":"Sexual Reproduction in Flowering Plant\n(Complete Chapter)","Zoology":"Chemical Coordination & Integration\n(Complete Chapter)\nBiomolecules\n(Complete Chapter)"},"chapterIds":["phy-10","phy-13","phy-14","ochem-2","bot-11","zoo-8","zoo-9"]},{"id":"10-16","batch":"10","number":16,"date":"2026-12-13","name":"AITS-3","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Rotational motion\nGravitation\nMechanical Properties of Solids","Chemistry":"Thermodynamics & Thermochemistry\nOrganic Chemistry: IUPAC Nomenclature","Botany":"The Living world\nBiological Classification","Zoology":"Excretory Products & their Elimination\nLocomotion & Movement"},"chapterIds":["phy-9","phy-11","phy-18","pchem-4","ochem-1","bot-3","bot-4","zoo-5","zoo-6"]},{"id":"10-17","batch":"10","number":17,"date":"2026-12-27","name":"Rank Booster Test-4","kind":"Part Test","pattern":"Rank Booster Test","syllabus":{"Physics":"Mathematical Tools\n(Complete Chapter)\nVectors\n(Complete Chapter)\nUnits and Measurements\n(Complete Chapter)\nMotion in a straight line\n(Complete Chapter)\nMotion in a plane\n(Complete Chapter)\nLaws of motion\n(Complete Chapter)\nWork, energy and power\n(Complete Chapter)\nCentre of mass and System of Particles\n(Complete Chapter)\nRotational Motion\n(Complete Chapter)\nGravitation\n(Complete Chapter)\nMechanical Properties of Solids\n(Complete Chapter)\nMechanical Properties of Fluids\n(Complete Chapter)\nThermal Properties of matter\n(Complete Chapter)\nKinetic Theory\n(Complete Chapter)\nThermodynamics\n(Complete Chapter)\nOscillations\n(Complete Chapter)\nWaves\n(Complete Chapter)","Chemistry":"Some Basic Concept of Chemistry\n(Complete Chapter)\nRedox Reaction\n(Complete Chapter)\nSolutions\n(Complete Chapter)\nThermodynamics\n(Complete Chapter)\nEquilibrium\n(Complete Chapter)\nElectrochemistry\n(Complete Chapter)\nChemical Kinetics\n(Complete Chapter)\nStructure of Atom\n(Complete Chapter)\nClassification of Elements and Periodicity in Properties\n(Complete Chapter)\nChemical Bonding and Molecular Structure\n(Complete Chapter)\nOrganic Chemistry: Some Basic principles and Techniques\n(IUPAC Naming)\n(Complete Chapter)\nOrganic Chemistry: Some Basic principles and Techniques\n(Isomerism)\n(Complete Chapter)","Botany":"Cell - The Unit of Life\n(Complete Chapter)\nCell Cycle and Cell Division\n(Complete Chapter)\nThe Living World\n(Complete Chapter)\nBiological Classification\n(Complete Chapter)\nPlant Kingdom\n(Complete Chapter)\nMorphology of Flowering Plants\n(Complete Chapter)\nAnatomy of Flowering Plants\n(Complete Chapter)\nPlant Growth and Development\n(Complete Chapter)\nPhotosynthesis in Higher Plants\n(Complete Chapter)\nRespiration in Plants\n(Complete Chapter)\nSexual Reproduction in Flowering Plant\n(Complete Chapter)","Zoology":"Animal Kingdom\n(Complete Chapter)\nStructural Organization in Animals\n(Complete Chapter)\nBreathing and Exchange of Gases\n(Complete Chapter)\nBody Fluids and Circulation\n(Complete Chapter)\nExcretory Products & their Elimination\n(Complete Chapter)\nLocomotion & Movement\n(Complete Chapter)\nNeural Control & Coordination\n(Complete Chapter)\nChemical Coordination & Integration\n(Complete Chapter)\nBiomolecules\n(Complete Chapter)"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-18","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","ochem-1","ochem-2","ichem-1","ichem-2","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9"]},{"id":"10-18","batch":"10","number":18,"date":"2027-01-17","name":"AITS-4","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Mechanical Properties of Fluids\nThermal Properties of Matter\nKinetic Theory of Gases\nThermodynamics","Chemistry":"Equilibrium\nElectrochemistry","Botany":"Plant Kingdom\nMorphology of Flowering Plants","Zoology":"Neural Control & Coordination\nChemical Coordination & Integration"},"chapterIds":["phy-12","phy-13","phy-15","pchem-5","pchem-6","pchem-7","bot-5","bot-6","zoo-7","zoo-8"]},{"id":"10-19","batch":"10","number":19,"date":"2027-01-31","name":"NEET-9","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Electric Charges and Fields\n(Complete Chapter)\nElectrostatic Potential and Capacitance\n(Complete Chapter)\nCurrent Electricity\n(Complete Chapter)\nMoving Charges and Magnetism\n(Complete Chapter)\nMagnetism and Matter\n(Complete Chapter)\nElectromagnetic Induction\n(Complete Chapter)","Chemistry":"Hydrocarbon\n(Complete Chapter)\nHaloalkanes and Haloarenes\n(Complete Chapter)\nAlcohols, Ethers and Phenols\n(Complete Chapter)\nAldehydes, Ketones and Carboxylic Acids\n(Complete Chapter)\nAmines\n(Complete Chapter)\nBiomolecules\n(Complete Chapter)","Botany":"Molecular Basis of Inheritance\n(Complete Chapter)","Zoology":"Human Reproduction\n(Complete Chapter)\nReproductive Health\n(Complete Chapter)"},"chapterIds":["phy-16","phy-17","phy-19","phy-20","phy-21","phy-22","phy-23","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","bot-12","zoo-10","zoo-11"]},{"id":"10-20","batch":"10","number":20,"date":"2027-02-21","name":"AITS-5","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Oscillations\nWaves\nElectric Charges and Fields\nElectrostatic Potential and Capacitance","Chemistry":"Organic Chemistry: Isomerism\nOrganic Chemistry: General Organic Chemistry\nHydrocarbon\nChemical Kinetics","Botany":"Anatomy of Flowering Plants\nSexual Reproduction in Flowering Plant","Zoology":"Animal Kingdom\nHuman Reproduction\nReproductive Health"},"chapterIds":["phy-10","phy-14","phy-16","phy-17","phy-20","pchem-8","ochem-2","ochem-3","ochem-4","bot-7","bot-11","zoo-1","zoo-10","zoo-11"]},{"id":"10-21","batch":"10","number":21,"date":"2027-03-14","name":"AITS-6","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Current Electricity","Chemistry":"Haloalkanes and Haloarenes\nAlcohols, Ethers and Phenols","Botany":"Molecular Basis of Inheritance","Zoology":"Biomolecules\nHuman Health and Disease"},"chapterIds":["phy-19","ochem-5","ochem-6","bot-12","zoo-9","zoo-12"]},{"id":"10-22","batch":"10","number":22,"date":"2027-03-21","name":"AITS-7","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Moving Charges and Magnetism\nMagnetism and Matter\nElectromagnetic Induction","Chemistry":"Aldehydes, Ketones and Carboxylic Acids\nAmines\nBio-molecules","Botany":"Respiration in Plants\nPhotosynthesis in Higher Plants","Zoology":"Evolution"},"chapterIds":["phy-21","phy-22","phy-23","ochem-7","ochem-8","ochem-9","bot-9","bot-10","zoo-15"]},{"id":"10-23","batch":"10","number":23,"date":"2027-03-28","name":"AITS-8","kind":"Part Test","pattern":"NEET","syllabus":{"Physics":"Alternating Current\nElectromagnetic Waves\nRay Optics and Optical Instruments\nWave Optics\nDual Nature of Radiation and Matter\nAtoms\nNuclei","Chemistry":"Purification and Analysis of Organic Compound\nCoordination Compounds\nThe p-Block Elements\nThe d- and f- block Elements","Botany":"Plant Growth and Development\nOrganisms and Population\nEcosystem","Zoology":"Biotechnology - Principles and Processes"},"chapterIds":["phy-24","phy-25","phy-26","phy-27","phy-28","phy-30","phy-31","ochem-10","ichem-3","ichem-4","ichem-5","bot-8","bot-15","bot-16","zoo-13"]},{"id":"10-24","batch":"10","number":24,"date":"2027-04-04","name":"AITS-9","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"10-25","batch":"10","number":25,"date":"2027-04-11","name":"AITS-10","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"10-26","batch":"10","number":26,"date":"2027-04-14","name":"AITS-11","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"10-27","batch":"10","number":27,"date":"2027-04-18","name":"AITS-12","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"10-28","batch":"10","number":28,"date":"2027-04-21","name":"AITS-13","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"10-29","batch":"10","number":29,"date":"2027-04-25","name":"AITS-14","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]},{"id":"10-30","batch":"10","number":30,"date":"2027-04-28","name":"AITS-15","kind":"Full Test","pattern":"NEET","syllabus":{"Physics":"Full Syllabus * As per NTA","Chemistry":"Full Syllabus * As per NTA","Botany":"Full Syllabus * As per NTA","Zoology":"Full Syllabus * As per NTA"},"chapterIds":["phy-1","phy-2","phy-3","phy-4","phy-5","phy-6","phy-7","phy-8","phy-9","phy-10","phy-11","phy-12","phy-13","phy-14","phy-15","phy-16","phy-17","phy-18","phy-19","phy-20","phy-21","phy-22","phy-23","phy-24","phy-25","phy-26","phy-27","phy-28","phy-29","phy-30","phy-31","phy-32","pchem-1","pchem-2","pchem-3","pchem-4","pchem-5","pchem-6","pchem-7","pchem-8","pchem-9","pchem-10","ochem-1","ochem-2","ochem-3","ochem-4","ochem-5","ochem-6","ochem-7","ochem-8","ochem-9","ochem-10","ichem-1","ichem-2","ichem-3","ichem-4","ichem-5","ichem-6","bot-1","bot-2","bot-3","bot-4","bot-5","bot-6","bot-7","bot-8","bot-9","bot-10","bot-11","bot-12","bot-13","bot-14","bot-15","bot-16","bot-17","zoo-1","zoo-2","zoo-3","zoo-4","zoo-5","zoo-6","zoo-7","zoo-8","zoo-9","zoo-10","zoo-11","zoo-12","zoo-13","zoo-14","zoo-15"]}];
+    const IQRA_GOAL = '2027-03-06';
+    const IQRA_MILESTONE = '2027-03-07';
+    const IQRA_BATCH_NAMES = {'20':'Yakeen NEET 2.0 2027','10':'Yakeen NEET 2027'};
+    let iqraTestFilter = 'upcoming';
+    let iqraTestSearch = '';
+    let iqraOpenTests = new Set();
+    let iqraReminderKey = '';
+    const iqraEsc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function iqraSettings() { return state.testPlannerSettings || {}; }
+    function iqraActiveTests() {
+      const batch = iqraSettings().batch || '20';
+      return IQRA_TESTS.filter(t => batch === 'both' || t.batch === batch).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+    }
+    function iqraTestRecord(id) { return state.officialTestResults?.[id] || {}; }
+    function iqraTestChapters(test) {
+      return state.chapters.filter(c => test.kind === 'Full Test' || test.chapterIds.includes(c.id));
+    }
+    function iqraReadiness(test) {
+      const chapters = iqraTestChapters(test), lecs = chapters.flatMap(c=>c.lectures||[]);
+      const count = lecs.length, watched = lecs.filter(l=>l.done).length, dpp=lecs.filter(l=>l.dppDone).length, notes=lecs.filter(l=>l.notesDone).length, ncert=chapters.filter(c=>c.ncertDone).length;
+      return {chapters,count,watched,dpp,notes,ncert,pct:count?Math.round(100*watched/count):0};
+    }
+    function iqraNextTest(date = getLocalTodayISO()) { return iqraActiveTests().find(t=>t.date>=date && !iqraTestRecord(t.id).attempted); }
+    function iqraDays(a,b) { return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000); }
+    function iqraStudyDays(from,to) { let n=0; for(let d=from;d<=to && n<500;d=addDaysISO(d,1)) if(!isSundayISO(d)) n++; return n; }
+    function iqraDeadlineMap(date) {
+      const map=new Map();
+      iqraActiveTests().filter(t=>t.date>=date && !iqraTestRecord(t.id).attempted).forEach(t=>iqraTestChapters(t).forEach(c=>{if(!map.has(c.id))map.set(c.id, t.date);}));
+      return map;
+    }
+    function iqraPriorityOn() { return iqraSettings().adaptive !== false; }
+    function iqraQueue(dateKey, excludeRefs=[]) {
+      const cap=Math.max(1,Number(state.config.maxLecturesPerDay)||4.5);
+      // Alternate fractional slots rather than repeatedly booking a full extra lecture.
+      const count=Math.max(1,Math.floor(cap)+(cap%1 && Math.abs(iqraDays('2026-12-07',dateKey))%2===0?1:0));
+      const excluded=new Set(excludeRefs.map(r=>r.chapterId+'::'+r.lecNumber));
+      const deadlines=iqraDeadlineMap(dateKey);
+      const candidates=state.chapters.flatMap((c,i)=>(c.lectures||[]).filter(l=>!l.done&&!excluded.has(c.id+'::'+l.number)).map(l=>({chapterId:c.id,lecNumber:l.number,subject:c.subject,order:i,deadline:deadlines.get(c.id)||'9999-12-31',date:l.date||c.startDate})));
+      // Earliest upcoming official test first, then original chapter and lecture order. Preserve batch release dates.
+      candidates.sort((a,b)=>a.deadline.localeCompare(b.deadline)||a.order-b.order||a.lecNumber-b.lecNumber);
+      return candidates.filter(x=>x.date<=dateKey).slice(0,count).map(({chapterId,lecNumber})=>({chapterId,lecNumber,isHalf:false}));
+    }
+    function iqraPace() {
+      const today=getLocalTodayISO(), remaining=state.chapters.flatMap(c=>(c.lectures||[]).filter(l=>!l.done)), days=iqraStudyDays(today,IQRA_GOAL);
+      const late=remaining.filter(l=>l.date>IQRA_GOAL).length;
+      const goal=IQRA_TESTS.find(t=>t.id==='20-20'), readiness=iqraReadiness(goal);
+      const cap=Math.max(1,Number(state.config.maxLecturesPerDay)||4.5);
+      const needed=days?Math.ceil(remaining.length/days):0;
+      const goalNeed=days?Math.ceil((readiness.count-readiness.watched)/days):0;
+      const next=iqraNextTest(today), nextR=next?iqraReadiness(next):null;
+      return {today,remaining:remaining.length,days,late,needed,goalNeed,readiness,cap,next,nextR};
+    }
+    function iqraSetBatch(batch) { state.testPlannerSettings={...iqraSettings(),batch}; saveState(); renderAll(); }
+    function iqraSetAdaptive(on) { state.testPlannerSettings={...iqraSettings(),adaptive:on}; saveState(); renderAll(); }
+    function iqraReplanToday() {
+      if(!confirm('Refresh today’s lecture queue using test priority? Completed lectures and existing custom timetable blocks will be preserved.'))return;
+      const d=state.referenceDate, old=state.dailyLockedQueues?.[d]||[];
+      const done=old.filter(r=>state.chapters.find(c=>c.id===r.chapterId)?.lectures?.find(l=>l.number===r.lecNumber)?.done);
+      const refs=buildSerialQueueForDate(d,done).slice(0,Math.max(0,Math.ceil(Number(state.config.maxLecturesPerDay)||4.5)-done.length));
+      state.dailyLockedQueues={...(state.dailyLockedQueues||{}),[d]:[...done,...refs]};
+      // Do not silently overwrite existing custom or implemented timetable blocks.
+      saveState(); renderAll(); showToast('Today’s lecture queue refreshed. Existing timetable blocks retained.');
+    }
+    function iqraApplyPace() {
+      const p=iqraPace(); if(!p.days||!p.needed)return;
+      if(!confirm(`Set pace to ${p.needed} lectures/day? This is a workload estimate; existing timetable blocks are retained. If the pace exceeds available time slots, manually adjust study windows to avoid overlap.`))return;
+      state.config.maxLecturesPerDay=p.needed; saveState(); renderAll(); showToast('Pace updated. Review available study hours and replan today if desired.');
+    }
+    function iqraSaveResult(id) {
+      const t=IQRA_TESTS.find(x=>x.id===id); if(!t)return;
+      const form=document.getElementById('iqra-score-'+id); if(!form.reportValidity())return;
+      const fd=new FormData(form), raw=['correct','wrong','unattempted'].map(k=>String(fd.get(k)||'').trim());
+      if(raw.some(x=>x==='')) {showToast('Enter all three counts (zero is allowed).');return;}
+      const [correct,wrong,unattempted]=raw.map(Number);
+      if([correct,wrong,unattempted].some(n=>!Number.isInteger(n)||n<0)||correct+wrong+unattempted<1){showToast('Enter valid whole-number question counts.');return;}
+      state.officialTestResults={...(state.officialTestResults||{}),[id]:{...iqraTestRecord(id),attempted:true,correct,wrong,unattempted,score:4*correct-wrong,max:4*(correct+wrong+unattempted),notes:String(fd.get('notes')||''),updatedAt:new Date().toISOString()}};
+      document.activeElement?.blur(); saveState(); renderAll(); showToast('Test result saved locally; cloud sync queued.');
+    }
+    function iqraClearResult(id) { if(!confirm('Remove this saved test result?'))return; if(state.officialTestResults)delete state.officialTestResults[id]; saveState(); renderAll(); }
+    function iqraToggleRevision(id) { state.officialTestResults={...(state.officialTestResults||{}),[id]:{...iqraTestRecord(id),revised:!iqraTestRecord(id).revised}};saveState();renderAll(); }
+    function iqraReminderTick() {
+      const today=getLocalTodayISO(), next=iqraNextTest(today); if(!next)return;
+      const days=iqraDays(today,next.date), key=today+'::'+next.id;
+      let seen='';try{seen=sessionStorage.getItem('iqra-test-reminder');}catch(e){}if(days>1||iqraReminderKey===key||seen===key)return;
+      iqraReminderKey=key; try{sessionStorage.setItem('iqra-test-reminder',key);}catch(e){}
+      showToast(`${days===0?'Today':'Tomorrow'}: ${next.name} • ${IQRA_BATCH_NAMES[next.batch]}`); playRadarReminderChime();
+      if(typeof Notification!=='undefined' && Notification.permission==='granted')try{new Notification('IQRA · Official test reminder',{body:`${next.name} — ${formatReadableDate(next.date)}`,tag:'iqra-'+key});}catch(e){}
+    }
+    async function iqraEnableNotifications() { if(typeof Notification==='undefined'){showToast('System notifications unavailable here; in-app alerts still work.');return;}try{const p=await Notification.requestPermission();showToast(p==='granted'?'Browser reminders enabled while IQRA is open.':'Browser permission not granted; in-app alerts remain.');}catch(e){showToast('Use the browser site permissions to enable notifications.');} }
+    function iqraRenderOverview() {
+      const p=iqraPace(), n=p.next, nr=p.nextR;
+      const upcoming=n?`${iqraEsc(n.name)} · ${formatReadableDate(n.date)} · ${nr.pct}% lectures`:'No remaining scheduled test';
+      const headline=`<div class="iqra-kicker">LIVE TEST MISSION • 7 MARCH 2027</div><div class="iqra-mission-title">${p.readiness.pct}% March 7 readiness</div><p class="iqra-muted">${p.readiness.watched}/${p.readiness.count} linked lectures watched · ${p.readiness.dpp}/${p.readiness.count} DPPs · ${p.readiness.notes}/${p.readiness.count} notes</p>`;
+      const el=document.getElementById('iqra-dashboard-mission');if(el)el.innerHTML=`<div>${headline}<p class="iqra-muted mt-2">Next: ${upcoming}</p></div><button class="iqra-action" onclick="switchTab('tests')">Open test command →</button>`;
+      const m=document.getElementById('iqra-mission-summary');if(m)m.innerHTML=`<div class="iqra-mission-card">${headline}<div class="iqra-meter"><i style="width:${p.readiness.pct}%"></i></div><p class="iqra-muted">Target: finish preparation by 6 March, sit Rank Booster Test-5 on 7 March (Yakeen 2.0). Chapter-level estimate, not a predicted exam score.</p></div><div class="iqra-mission-card"><div class="iqra-kicker">SYLLABUS COMPLETION</div><div class="iqra-mission-title">${p.remaining} lectures left</div><p class="iqra-muted">${p.days} non-Sunday study days until 6 March · current pace ${p.cap}/day · ${p.needed||'—'}/day needed on average for all remaining lectures · ${p.goalNeed||'0'}/day for March 7 linked syllabus.</p><p class="iqra-muted mt-2">${p.late?`${p.late} remaining lectures have batch dates after 6 March; early access would be needed for full completion.`:''} ${p.needed>p.cap?'Current pace falls short of the full-syllabus target.':''} Estimates exclude extra revision and release-date bottlenecks.</p><button class="iqra-action mt-3" onclick="iqraApplyPace()" ${!p.days||!p.needed?'disabled':''}>Apply suggested pace</button></div><div class="iqra-mission-card"><div class="iqra-kicker">NEXT OFFICIAL TEST</div><div class="iqra-mission-title">${n?iqraEsc(n.name):'All caught up'}</div><p class="iqra-muted">${n?`${formatReadableDate(n.date)} · ${IQRA_BATCH_NAMES[n.batch]} · ${nr.count-nr.watched} linked lectures pending`:'No upcoming unattempted tests in selected batch.'}</p>${n?`<p class="iqra-muted mt-2">${nr.dpp}/${nr.count} DPPs · ${nr.notes}/${nr.count} notes · ${nr.ncert}/${nr.chapters.length} NCERT chapters</p>`:''}</div>`;
+      const cal=document.getElementById('iqra-calendar-tests');if(cal)cal.innerHTML=iqraActiveTests().filter(t=>t.date>=p.today).slice(0,8).map(t=>`<button class="iqra-calendar-chip" onclick="iqraJump('${t.id}')">${formatReadableDate(t.date)} · ${iqraEsc(t.name)} (${t.batch==='20'?'2.0':'1.0'})</button>`).join('')||'<p class="iqra-muted">No upcoming official tests.</p>';
+    }
+    function iqraJump(id) {iqraTestFilter='all';iqraTestSearch='';iqraOpenTests.add(id);switchTab('tests');requestAnimationFrame(()=>document.getElementById('iqra-test-'+id)?.scrollIntoView({block:'start',behavior:'smooth'}));}
+    function iqraRenderRoadmap(){
+      const el=document.getElementById('iqra-roadmap-content'); if(!el)return;
+      const anchor=state.referenceDate||getLocalTodayISO(), horizon=Math.max(0,iqraDays(anchor,IQRA_GOAL));
+      if(anchor>IQRA_GOAL){el.textContent='The March preparation deadline has passed. Review upcoming official tests below.';return;}
+      const days=[{date:anchor,isSunday:isSundayISO(anchor),items:getTodayLockedQueue()},...getFutureSerialPlans(horizon)];
+      const completed=new Set(state.chapters.flatMap(c=>(c.lectures||[]).filter(l=>l.done).map(l=>c.id+'::'+l.number)));
+      const goal=IQRA_TESTS.find(t=>t.id==='20-20'), goalChapters=iqraTestChapters(goal), goalRefs=goalChapters.flatMap(c=>(c.lectures||[]).map(l=>c.id+'::'+l.number));
+      const schedule=iqraActiveTests().filter(t=>t.date>=anchor&&t.date<=IQRA_MILESTONE);
+      const projections=[]; const weeks=[];
+      for(let i=0;i<days.length;i++){
+        const d=days[i];
+        for(const t of schedule.filter(t=>t.date===d.date)){const refs=iqraTestChapters(t).flatMap(c=>(c.lectures||[]).map(l=>c.id+'::'+l.number));projections.push({t,covered:refs.filter(k=>completed.has(k)).length,total:refs.length});}
+        if(!d.isSunday)d.items.forEach(it=>completed.add(it.chapter.id+'::'+it.lecture.number));
+        if(i%7===0)weeks.push([]);weeks.at(-1).push(d);
+      }
+      for(const t of schedule.filter(t=>t.date===IQRA_MILESTONE)){const refs=iqraTestChapters(t).flatMap(c=>(c.lectures||[]).map(l=>c.id+'::'+l.number));projections.push({t,covered:refs.filter(k=>completed.has(k)).length,total:refs.length});}
+      const goalCovered=goalRefs.filter(k=>completed.has(k)).length;
+      const overall=state.chapters.flatMap(c=>c.lectures||[]).length;
+      el.innerHTML=`<div class="iqra-mission-card"><b>Projected March 7 coverage: ${goalCovered}/${goalRefs.length} linked lectures (${goalRefs.length?Math.round(goalCovered/goalRefs.length*100):0}%)</b><p class="iqra-muted">Full tracker projection: ${completed.size}/${overall} lectures by 6 March. This is a capacity estimate, not a guarantee of DPP, NCERT or revision completion.</p></div><div class="iqra-syllabus-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${projections.map(x=>`<div><strong>${iqraEsc(x.t.name)} (${x.t.batch==='20'?'2.0':'1.0'})</strong><p class="iqra-muted">${formatReadableDate(x.t.date)}</p><b>${x.covered}/${x.total}</b><p class="iqra-muted">Projected lectures before test day</p></div>`).join('')}</div>${weeks.map((w,i)=>`<details class="iqra-mission-card"><summary style="cursor:pointer;font-size:12px;font-weight:800">Week ${i+1} · ${formatReadableDate(w[0].date)} – ${formatReadableDate(w.at(-1).date)} · ${w.reduce((sum,d)=>sum+(d.isSunday?0:d.items.filter(it=>!it.lecture.done).length),0)} pending lecture slots</summary><div class="mt-3 space-y-2">${w.map(d=>`<div class="iqra-calendar-panel"><b class="text-xs">${formatReadableDate(d.date)}</b><p class="iqra-muted">${schedule.filter(t=>t.date===d.date).map(t=>iqraEsc(t.name)+' · '+IQRA_BATCH_NAMES[t.batch]).join(' / ')|| (d.isSunday?'Revision, DPP, mock and mistake review':'Lecture target')}</p>${d.isSunday?'':d.items.map(it=>`<div class="text-xs mt-1">${it.lecture.done?'✓':'○'} ${iqraEsc(it.chapter.subject)} · ${iqraEsc(it.chapter.name)} · L${it.lecture.number}</div>`).join('')||'<p class="iqra-muted">No released lectures available; use the day for revision or practice.</p>'}</div>`).join('')}</div></details>`).join('')}`;
+    }
+    function iqraRenderTests() {
+      iqraRenderOverview();
+      const list=document.getElementById('iqra-tests-list'); if(!list||state.activeTab!=='tests')return;
+      if(document.getElementById('iqra-roadmap')?.open)iqraRenderRoadmap();
+      // Avoid resetting score entry while user is typing; a remote refresh updates other panels.
+      if(list.contains(document.activeElement)&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
+      document.getElementById('iqra-batch').value=iqraSettings().batch||'20';document.getElementById('iqra-adaptive').checked=iqraPriorityOn();document.getElementById('iqra-filter').value=iqraTestFilter;document.getElementById('iqra-search').value=iqraTestSearch;
+      const today=getLocalTodayISO();
+      let tests=iqraActiveTests().filter(t=>{const r=iqraTestRecord(t.id);return (iqraTestFilter==='all'||(iqraTestFilter==='upcoming'&&t.date>=today&&!r.attempted)||(iqraTestFilter==='past'&&t.date<today&&!r.attempted)||(iqraTestFilter==='attempted'&&r.attempted))&&(!iqraTestSearch||(`${t.name} ${t.date} ${Object.values(t.syllabus).join(' ')}`).toLowerCase().includes(iqraTestSearch.toLowerCase()));});
+      const all=iqraActiveTests(), results=all.map(t=>iqraTestRecord(t.id)).filter(r=>r.attempted);
+      document.getElementById('iqra-test-count').textContent=`${tests.length} of ${all.length} tests · ${results.length} attempted${results.length?' · Average '+Math.round(results.reduce((s,r)=>s+(r.max?r.score/r.max*100:0),0)/results.length)+'%':''}`;
+      list.innerHTML=tests.map(t=>{const r=iqraTestRecord(t.id),rd=iqraReadiness(t),status=r.attempted?'Attempted':t.date<today?'Catch-up':t.date===today?'Today':'Scheduled';return `<details id="iqra-test-${t.id}" class="iqra-test-card" ${iqraOpenTests.has(t.id)?'open':''} ontoggle="this.open?iqraOpenTests.add('${t.id}'):iqraOpenTests.delete('${t.id}')"><summary><div><div class="iqra-kicker">${IQRA_BATCH_NAMES[t.batch]} · ${iqraEsc(t.kind)} · ${iqraEsc(t.pattern)}</div><div class="iqra-test-name">${iqraEsc(t.name)} <span class="iqra-status">${status}</span></div><div class="iqra-muted">${formatReadableDate(t.date)}${t.id==='20-20'?' · MARCH MILESTONE':''}</div></div><div class="iqra-test-metrics"><b>${rd.pct}%</b><span>linked lectures</span>${r.attempted?`<b>${r.score}/${r.max}</b>`:''}</div></summary><div class="iqra-test-body"><div class="iqra-meter"><i style="width:${rd.pct}%"></i></div><p class="iqra-muted">${rd.watched}/${rd.count} watched · ${rd.dpp}/${rd.count} DPPs · ${rd.notes}/${rd.count} notes · ${rd.ncert}/${rd.chapters.length} NCERT. Partial topics use the whole linked chapter as a conservative estimate; verify against exact PDF text below.</p><div class="iqra-syllabus-grid">${Object.entries(t.syllabus).map(([s,v])=>`<div><strong>${s}</strong><pre>${iqraEsc(v)}</pre></div>`).join('')}</div><details class="iqra-links"><summary>Linked chapter progress (${rd.chapters.length})</summary><div class="iqra-chapter-grid">${rd.chapters.map(c=>`<button onclick="openChapterDetailModal('${iqraEsc(c.id)}')"><b>${iqraEsc(c.name)}</b><span>${(c.lectures||[]).filter(l=>l.done).length}/${(c.lectures||[]).length} watched</span></button>`).join('')||'<p>No matching chapter. Review PDF syllabus manually.</p>'}</div></details><form id="iqra-score-${t.id}" onsubmit="event.preventDefault();iqraSaveResult('${t.id}')"><div class="iqra-kicker">NEET SCORING · +4 / −1 / 0</div><div class="iqra-score-grid">${['correct','wrong','unattempted'].map(k=>`<label>${k}<input type="number" min="0" step="1" required name="${k}" value="${r[k]??''}" placeholder="0"></label>`).join('')}</div><label>Analysis / weak areas<textarea name="notes" rows="2" placeholder="What to revise next?">${iqraEsc(r.notes||'')}</textarea></label><div class="iqra-test-actions"><button class="iqra-action" type="submit">Save result</button><button type="button" class="iqra-secondary" onclick="iqraToggleRevision('${t.id}')">${r.revised?'✓ Revision complete':'Mark revision complete'}</button>${r.attempted?`<button type="button" class="iqra-secondary" onclick="iqraClearResult('${t.id}')">Clear result</button>`:''}</div></form></div></details>`;}).join('')||'<div class="iqra-mission-card">No tests match this filter.</div>';
+    }
+
     function renderAll() {
       const refInput = document.getElementById('reference-date-input');
       if (refInput) refInput.value = state.referenceDate;
@@ -4312,6 +4419,7 @@
       renderUpcomingTests();
       renderMistakeLog();
       renderDailyReportSection();
+      iqraRenderTests();
       if (typeof IQRA_PLANNER !== 'undefined') IQRA_PLANNER.refresh();
 
       if (state.activeTab === 'planner') renderSyllabus();
@@ -4319,24 +4427,15 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      applyThemeClass();
-      updateTopDateAndClock();
-      renderTopTimeslotRadar();
-      setInterval(() => {
-        updateTopDateAndClock();
-        renderTopTimeslotRadar();
-      }, 1000);
-
+      applyThemeClass(); updateTopDateAndClock();
+      // Hydrate before generating new queues or timetable defaults.
+      await iqraRefresh();
       switchTab(state.activeTab || 'dashboard');
       switchPlannerSubtab(state.plannerSubtab || 'today');
       setTimetableMode(state.timetableMode || 'today');
       if (typeof IQRA_PLANNER !== 'undefined') IQRA_PLANNER.init();
       renderAll();
-
-      const cloudState = await loadProgressEverywhere();
-      if (cloudState && Array.isArray(cloudState.chapters) && cloudState.chapters.length > 0) {
-        applyCloudStateSnapshot(cloudState);
-      }
+      setInterval(() => {updateTopDateAndClock();renderTopTimeslotRadar();iqraReminderTick();},1000);
       startLiveSync();
     });
 
