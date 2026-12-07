@@ -214,11 +214,11 @@
                 CHRONICLE 360° • اقرأ
               </span>
               <span id="cloud-sync-pill" class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
-                ↻ CONNECTING
+                ● LIVE SYNC
               </span>
             </div>
             <p id="header-date-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-              Live Today: Syncing... • 0% Done • 0 Live Backlog
+              Anchor: Syncing... • 0% Done • 0 Live Backlog
             </p>
           </div>
           <div id="header-streak-pill" class="px-3 py-1.5 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 flex items-center gap-2 text-xs font-black shadow-sm">
@@ -299,35 +299,6 @@
       <span id="toast-message"></span>
     </div>
 
-    <!-- In-App Alert Pop-Up Modal for Every Task & Salah -->
-    <div id="inapp-task-alert-popup" class="fixed top-16 left-3 right-3 sm:left-auto sm:right-6 z-[99998] hidden sm:max-w-sm w-auto rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-2 border-rose-500 shadow-2xl shadow-rose-500/30 p-4 space-y-3 transition-all">
-      <div class="flex items-start justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="slot-flash-icon inline-flex h-3 w-3 rounded-full bg-rose-500 shrink-0"></span>
-          <span id="inapp-alert-tag" class="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
-            TASK ALERT • LIVE NOW
-          </span>
-        </div>
-        <button type="button" onclick="dismissInAppAlertPopup()" class="text-xs font-black text-slate-400 hover:text-slate-700 dark:hover:text-white px-1">✕</button>
-      </div>
-      <div>
-        <h4 id="inapp-alert-title" class="text-sm font-black text-slate-900 dark:text-white leading-snug">
-          Scheduled Task Starting
-        </h4>
-        <p id="inapp-alert-body" class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1">
-          Time to begin your scheduled study block.
-        </p>
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button type="button" onclick="openDailyTimetableSection(); dismissInAppAlertPopup();" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-pw-indigo text-white hover:bg-pw-indigoDark transition">
-          Open Task
-        </button>
-        <button type="button" onclick="dismissInAppAlertPopup()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
-          Got It
-        </button>
-      </div>
-    </div>
-
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
       <!-- Top Bar: Previous / Ongoing / Upcoming -->
@@ -343,12 +314,6 @@
             </span>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <button id="pc-notif-permission-btn" type="button" onclick="requestPCNotificationPermission()" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 transition" title="Enable PC Desktop Pop-Up Notifications for every task">
-              🖥️ PC Pop-Up: Check
-            </button>
-            <button type="button" onclick="sendTestTaskAlert()" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/35 transition" title="Test In-App & PC Desktop Alert">
-              ⚡ Test Alert
-            </button>
             <button id="radar-sound-toggle-btn" type="button" onclick="toggleRadarSoundAlert()" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/35 transition" title="Toggle gentle slot reminder chime">
               🔔 Chime: ON
             </button>
@@ -413,11 +378,18 @@
                   IQRA CHRONICLE 360° • PHY / CHEM / BIO • Apr 15, 2026 – Mar 10, 2027
                 </span>
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Live Batch vs. Backlog 360°</h2>
-                <span id="live-auto-date-pill" class="px-3 py-1.5 rounded-2xl text-xs font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                  📅 Auto-Synced Today
-                </span>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Live Batch vs. Backlog 360°</h2>
+
+              <!-- Date Control Bar -->
+              <div class="inline-flex flex-wrap items-center gap-2 bg-slate-100 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-1.5">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 pl-2">Today:</span>
+                <input id="reference-date-input" type="date" onchange="onReferenceDateChange(this.value)" class="bg-transparent text-slate-900 dark:text-slate-100 text-xs font-extrabold px-1.5 py-1 focus:outline-none" />
+                <button type="button" onclick="resetToLiveToday()" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+                  Today
+                </button>
+                <button type="button" onclick="syncToLiveBatchDate()" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white shadow-sm transition">
+                  Sync to Batch Date
+                </button>
               </div>
             </div>
 
@@ -460,7 +432,7 @@
               </div>
               <div class="flex items-center gap-5 text-[11px] text-slate-500 dark:text-slate-400">
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-pw-indigo"></span> Your Completed Lectures</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400/60"></span> Batch Aired Till Today</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400/60"></span> Batch Aired Till Anchor Date</span>
               </div>
             </div>
           </div>
@@ -799,13 +771,12 @@
                 <div id="timetable-time-allocation" class="space-y-1.5"></div>
               </div>
               <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
-                <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Task Alerts &amp; Calendar Sync</h4>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Every task triggers an in-app pop-up, sound chime, and PC desktop notification 10 mins prior &amp; at start time.</p>
+                <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Calendar Sync</h4>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Export this timetable as an .ics file, then import it into Google Calendar. Each task includes a 10-minute notification.</p>
                 <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="requestPCNotificationPermission()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-rose-600 hover:bg-rose-700 text-white">🖥️ Enable PC Alerts</button>
                   <button type="button" onclick="exportTimetableToICS()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white">📅 Export .ics</button>
-                  <button type="button" onclick="exportRecurringTimetableToICS()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-500 hover:bg-amber-600 text-white">🔁 14-Day .ics</button>
-                  <button type="button" onclick="exportTimetableToGoogleCalendar()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white">Google Calendar</button>
+                  <button type="button" onclick="exportRecurringTimetableToICS()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-500 hover:bg-amber-600 text-white">🔁 Export 14-Day Repeating Timetable</button>
+                  <button type="button" onclick="exportTimetableToGoogleCalendar()" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white">Open Google Calendar</button>
                 </div>
               </div>
             </div>
@@ -813,15 +784,28 @@
             <form onsubmit="addTimetableSlot(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <input id="tt-start-input" type="time" required value="08:00" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-semibold" />
               <input id="tt-end-input" type="time" required value="09:00" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs font-semibold" />
-              <input id="tt-title-input" type="text" required placeholder="Task / lecture title..." class="sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs" />
+              <input id="tt-title-input" type="text" required placeholder="Task / lecture title..." class="sm:col-span-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs" />
               <select id="tt-subject-input" class="sm:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2.5 py-2 text-xs font-bold">
-                <option>Physics</option><option>Physical Chemistry</option><option>Organic Chemistry</option><option>Inorganic Chemistry</option><option>Botany</option><option>Zoology</option><option>Revision</option><option>Test</option><option>Break</option>
+                <option value="Physics">Physics</option>
+                <option value="Physical Chemistry">Physical Chemistry</option>
+                <option value="Organic Chemistry">Organic Chemistry</option>
+                <option value="Inorganic Chemistry">Inorganic Chemistry</option>
+                <option value="Botany">Botany</option>
+                <option value="Zoology">Zoology</option>
+                <option value="Revision">Revision</option>
+                <option value="Test">Test</option>
+                <option value="Break">Break</option>
               </select>
               <select id="tt-tag-input" class="sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-2 text-xs font-bold">
-                <option value="Study">Study</option><option value="Practice">Practice</option><option value="Revision">Revision</option><option value="Break">Break</option>
+                <option value="Study">Study</option>
+                <option value="Practice">Practice</option>
+                <option value="Revision">Revision</option>
+                <option value="Break">Break</option>
               </select>
               <select id="tt-priority-input" class="sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-2 text-xs font-bold">
-                <option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option>
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
               </select>
               <input id="tt-notes-input" type="text" placeholder="Target / notes..." class="sm:col-span-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs" />
               <button type="submit" class="sm:col-span-3 px-3 py-2 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white">+ Add Task</button>
@@ -843,36 +827,6 @@
                 </form>
               </div>
               <div id="upcoming-tests-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-            <!-- Imported Yakeen NEET 2027 test planner: live-linked to lecture completion -->
-            <section id="yakeen-test-planner" class="rounded-3xl border border-indigo-500/25 bg-gradient-to-br from-indigo-500/[0.06] via-white to-amber-500/[0.05] dark:from-indigo-950/30 dark:via-pw-darkCard dark:to-amber-950/10 p-4 sm:p-5 space-y-4">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div class="text-[10px] font-black tracking-widest uppercase text-indigo-600 dark:text-indigo-300">Imported PDF • Yakeen NEET 2027</div>
-                  <h3 class="text-base sm:text-lg font-black mt-1">Test Planner · Lecture-Synced Readiness</h3>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Readiness updates automatically whenever you mark a lecture complete or incomplete.</p>
-                </div>
-                <div class="flex gap-2 flex-wrap">
-                  <span id="yakeen-upcoming-count" class="px-2.5 py-1 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-[10px] font-black">0 Upcoming</span>
-                  <span id="yakeen-ready-count" class="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 text-[10px] font-black">0 Ready</span>
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div class="rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-3"><div class="text-[9px] font-black uppercase text-slate-400">Next test</div><div id="yakeen-next-name" class="text-sm font-black mt-1">Loading…</div><div id="yakeen-next-date" class="text-[10px] text-slate-500 mt-0.5">—</div></div>
-                <div class="rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-3"><div class="text-[9px] font-black uppercase text-slate-400">Next test syllabus done</div><div id="yakeen-next-progress" class="text-xl font-black text-indigo-600 dark:text-indigo-300 mt-1">—</div><div id="yakeen-next-detail" class="text-[10px] text-slate-500 mt-0.5">Based on completed lectures</div></div>
-                <div class="rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-3"><div class="text-[9px] font-black uppercase text-slate-400">Schedule range</div><div class="text-sm font-black mt-1">03 May 2026 – 28 Apr 2027</div><div class="text-[10px] text-slate-500 mt-0.5">Original PDF dates retained</div></div>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="text-[11px] font-extrabold">All imported tests</div>
-                <div class="flex gap-1.5 flex-wrap">
-                  <button type="button" onclick="setYakeenTestFilter('upcoming')" id="yakeen-filter-upcoming" class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-indigo-600 text-white">Upcoming</button>
-                  <button type="button" onclick="setYakeenTestFilter('all')" id="yakeen-filter-all" class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-slate-200 dark:bg-slate-800">All tests</button>
-                  <button type="button" onclick="setYakeenTestFilter('past')" id="yakeen-filter-past" class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-slate-200 dark:bg-slate-800">Past tests</button>
-                </div>
-              </div>
-              <div id="yakeen-test-list" class="grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
-              <p class="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">Note: Original dates are not silently shifted. Tests dated before today are shown as past milestones. Chapter readiness is calculated from lecture completion in your existing syllabus tracker; DPPs and notes are not counted as lecture completion.</p>
-            </section>
-
             </div>
 
             <!-- Mistake Notebook -->
@@ -981,29 +935,6 @@
 
           <div id="daily-report-status" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400"></div>
         </section>
-
-        <!-- Daily Report Entry Modal -->
-        <div id="daily-entry-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
-          <div class="max-w-2xl mx-auto bg-white dark:bg-pw-darkCard border border-slate-200 dark:border-pw-darkBorder rounded-3xl p-4 sm:p-5 space-y-3 shadow-2xl">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-black">Add Daily Report</h3>
-              <button type="button" onclick="closeDailyEntryModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              <label class="daily-report-field"><span>Lectures</span><input id="daily-lectures" type="number" min="0" step="0.5" placeholder="0" /></label>
-              <label class="daily-report-field"><span>Study Hours</span><input id="daily-hours" type="number" min="0" step="0.25" placeholder="0" /></label>
-              <label class="daily-report-field"><span>DPP / PYQs</span><input id="daily-dpp" type="number" min="0" placeholder="0" /></label>
-              <label class="daily-report-field"><span>Revision Minutes</span><input id="daily-revision" type="number" min="0" placeholder="0" /></label>
-              <label class="daily-report-field"><span>Tests / Mocks</span><input id="daily-tests" type="number" min="0" placeholder="0" /></label>
-              <label class="daily-report-field"><span>Backlog Cleared</span><input id="daily-backlog" type="number" min="0" step="0.5" placeholder="0" /></label>
-            </div>
-            <label class="daily-report-field"><span>Notes</span><textarea id="daily-notes" rows="2" placeholder="What did you complete or improve today?"></textarea></label>
-            <div class="flex justify-end gap-2 pt-1">
-              <button type="button" onclick="closeDailyEntryModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Cancel</button>
-              <button type="button" onclick="saveDailyReport()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white">Save Report</button>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- TAB 2: LECTURE PLANNER & CHAPTERS -->
@@ -1134,8 +1065,45 @@
     </main>
   </div>
 
+  <!-- Smart Planner Carry-Forward / Remove Modal -->
+  <div id="planner-modal" onclick="if(event.target===this) IQRA_PLANNER.closeModal()" class="fixed inset-0 z-[99998] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-pw-darkCard border border-slate-200 dark:border-pw-darkBorder p-5 text-center shadow-2xl">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h3 class="text-base font-black mb-1">Task not completed?</h3>
+      <p id="planner-modal-text" class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-4"></p>
+      <div class="space-y-2">
+        <button type="button" onclick="IQRA_PLANNER.decide('carry')" class="w-full px-4 py-2.5 rounded-xl bg-pw-indigo hover:bg-pw-indigoDark text-white text-xs font-black transition">Carry to next day</button>
+        <button type="button" onclick="IQRA_PLANNER.decide('remove')" class="w-full px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black transition">Remove it</button>
+        <button type="button" onclick="IQRA_PLANNER.closeModal()" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-black transition">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Report Entry Modal -->
+  <div id="daily-entry-modal" onclick="if(event.target===this) closeDailyEntryModal()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-2xl mx-auto mt-8 bg-white dark:bg-pw-darkCard border border-slate-200 dark:border-pw-darkBorder rounded-3xl p-4 sm:p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black">Add Daily Report</h3>
+        <button type="button" onclick="closeDailyEntryModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <label class="daily-report-field"><span>Lectures</span><input id="daily-lectures" type="number" min="0" step="0.5" placeholder="0" /></label>
+        <label class="daily-report-field"><span>Study Hours</span><input id="daily-hours" type="number" min="0" step="0.25" placeholder="0" /></label>
+        <label class="daily-report-field"><span>DPP / PYQs</span><input id="daily-dpp" type="number" min="0" placeholder="0" /></label>
+        <label class="daily-report-field"><span>Revision Minutes</span><input id="daily-revision" type="number" min="0" placeholder="0" /></label>
+        <label class="daily-report-field"><span>Tests / Mocks</span><input id="daily-tests" type="number" min="0" placeholder="0" /></label>
+        <label class="daily-report-field"><span>Backlog Cleared</span><input id="daily-backlog" type="number" min="0" step="0.5" placeholder="0" /></label>
+      </div>
+      <label class="daily-report-field"><span>Notes</span><textarea id="daily-notes" rows="2" placeholder="What did you complete or improve today?"></textarea></label>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeDailyEntryModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Cancel</button>
+        <button type="button" onclick="saveDailyReport()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white">Save Report</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Chapter Detail Modal -->
-  <div id="chapter-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div id="chapter-detail-modal" onclick="if(event.target===this) closeChapterDetailModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-pw-darkCard border border-slate-200 dark:border-pw-darkBorder rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
       <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
         <div>
@@ -1146,7 +1114,7 @@
         <button type="button" onclick="closeChapterDetailModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
       </div>
       <div id="detail-modal-body" class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-2 flex-1"></div>
-      <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
         <button id="detail-modal-ncert-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
           NCERT Done
         </button>
@@ -1163,7 +1131,7 @@
   </div>
 
   <!-- Add Custom Chapter Modal -->
-  <div id="import-chapter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div id="import-chapter-modal" onclick="if(event.target===this) closeImportModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-pw-darkCard border border-slate-200 dark:border-pw-darkBorder rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold">Add Custom Chapter</h3>
@@ -1204,7 +1172,7 @@
   </div>
 
   <!-- Custom Confirm Modal -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div id="confirm-modal" onclick="if(event.target===this) closeConfirmModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-pw-darkCard border border-slate-200 dark:border-pw-darkBorder rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <h3 id="confirm-title" class="text-lg font-bold mb-2">Confirm Action</h3>
       <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">Are you sure?</p>
@@ -1216,7 +1184,7 @@
   </div>
 
   <!-- Backup / Restore Progress Modal -->
-  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+  <div id="backup-modal" onclick="if(event.target===this) closeBackupModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-pw-darkCard border border-slate-200 dark:border-pw-darkBorder rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -1469,7 +1437,7 @@
       });
       const total = lecs.length;
       chap.lecs = total;
-      chap.dpps = total;
+      chap.dpps = typeof chap.dpps === 'number' && chap.dpps >= 0 ? chap.dpps : total;
       chap.completedLectures = lecs.filter(l => l.done).length;
       chap.dppsSolved = lecs.filter(l => l.dppDone).length;
       chap.notesCompleted = lecs.filter(l => l.notesDone).length;
@@ -1519,7 +1487,6 @@
         timetablesByDate: {},
         dailyDiagnosisLogs: {},
         dailyReportsByDate: {},
-        smartPlannerPlans: {},
         customTests: [
           { id: 'test-1', name: 'Minor Test 1 (Cumulative)', date: addDaysISO(getLocalTodayISO(), 6), syllabus: 'Basic Maths, Vectors, Mole Concept, Cell & Animal Kingdom' },
           { id: 'test-2', name: 'AITS Part Syllabus Test 1', date: addDaysISO(getLocalTodayISO(), 14), syllabus: 'Kinematics, NLM, Solutions, Thermodynamics, Cell Cycle' }
@@ -1565,7 +1532,7 @@
           const normalized = {
             ...chap,
             lecs: lecCount,
-            dpps: lecCount,
+            dpps: typeof chap.dpps === 'number' ? chap.dpps : lecCount,
             lectures: lecs
           };
           syncChapterCountersFromLectures(normalized);
@@ -1578,7 +1545,6 @@
           salahTimes: { ...createFreshState().salahTimes, ...(parsed.salahTimes || {}) },
           dailyDiagnosisLogs: parsed.dailyDiagnosisLogs || {},
           dailyReportsByDate: parsed.dailyReportsByDate || {},
-          smartPlannerPlans: parsed.smartPlannerPlans || {},
           config: { ...createFreshState().config, ...(parsed.config || {}) },
           faculties: { ...createFreshState().faculties, ...(parsed.faculties || {}) },
           chapters: normalizedChapters
@@ -1589,221 +1555,14 @@
     }
 
     let state = loadState();
-    // Always align referenceDate with live device date so "Today" never gets stuck on a past date
-    state.referenceDate = getLocalTodayISO();
     let activeModalChapterId = null;
     let confirmCallback = null;
     let toastTimer = null;
     let liveSyncSource = null;
-    
+    let lastLocalSaveAt = 0;
     let radarSoundEnabled = true;
     let lastAlertedSlotSignature = '';
     let acknowledgedSlotSignature = '';
-    const triggeredAlertKeys = new Set();
-
-    function ensureLiveTodaySync() {
-      const realToday = getLocalTodayISO();
-      if (state.referenceDate !== realToday) {
-        state.referenceDate = realToday;
-        if (typeof IQRA_PLANNER !== 'undefined') {
-          IQRA_PLANNER.syncWithLiveDate(realToday);
-        }
-        saveState();
-        renderAll();
-      }
-    }
-
-    function updatePCNotificationButtonUI() {
-      const btn = document.getElementById('pc-notif-permission-btn');
-      if (!btn) return;
-      if (!('Notification' in window)) {
-        btn.textContent = '🖥️ PC Pop-Up: Unsupported';
-        return;
-      }
-      if (Notification.permission === 'granted') {
-        btn.textContent = '🖥️ PC Pop-Up: ON';
-        btn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 transition';
-      } else if (Notification.permission === 'denied') {
-        btn.textContent = '🖥️ PC Pop-Up: Blocked';
-        btn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/35 transition';
-      } else {
-        btn.textContent = '🖥️ Enable PC Pop-Up';
-        btn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition';
-      }
-    }
-
-    async function requestPCNotificationPermission(silent = false) {
-      if (!('Notification' in window)) {
-        if (!silent) showToast('PC browser notifications are not supported here');
-        updatePCNotificationButtonUI();
-        return;
-      }
-      if (Notification.permission === 'granted') {
-        updatePCNotificationButtonUI();
-        if (!silent) showToast('PC desktop notifications are already active');
-        return;
-      }
-      if (Notification.permission !== 'denied') {
-        try {
-          const perm = await Notification.requestPermission();
-          updatePCNotificationButtonUI();
-          if (perm === 'granted' && !silent) {
-            showToast('PC desktop notifications enabled for all tasks!');
-            fireTaskAlert({
-              key: 'perm-granted-' + Date.now(),
-              tag: 'PC ALERTS ENABLED',
-              title: 'IQRA Task & Salah Alerts Ready',
-              body: 'You will now receive in-app & PC pop-up reminders for every task.'
-            });
-          }
-        } catch (err) {}
-      } else {
-        updatePCNotificationButtonUI();
-        if (!silent) showToast('Enable notifications in browser site settings');
-      }
-    }
-
-    function showInAppAlertPopup(tag, title, body) {
-      const box = document.getElementById('inapp-task-alert-popup');
-      const tagEl = document.getElementById('inapp-alert-tag');
-      const titleEl = document.getElementById('inapp-alert-title');
-      const bodyEl = document.getElementById('inapp-alert-body');
-      if (!box || !tagEl || !titleEl || !bodyEl) return;
-      tagEl.textContent = tag || 'TASK ALERT';
-      titleEl.textContent = title || 'Scheduled Task';
-      bodyEl.textContent = body || '';
-      box.classList.remove('hidden');
-    }
-
-    function dismissInAppAlertPopup() {
-      const box = document.getElementById('inapp-task-alert-popup');
-      if (box) box.classList.add('hidden');
-    }
-
-    function fireTaskAlert({ key, tag, title, body }) {
-      if (key && triggeredAlertKeys.has(key)) return;
-      if (key) triggeredAlertKeys.add(key);
-
-      playRadarReminderChime();
-      showInAppAlertPopup(tag, title, body);
-      showToast(`${tag}: ${title}`);
-
-      // Mobile attention: vibration works even when desktop-style Notification popups are unavailable
-      try {
-        if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 350]);
-      } catch (err) {}
-
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          const notif = new Notification(`IQRA • ${title}`, {
-            body,
-            tag: key || 'iqra-task-alert',
-            requireInteraction: true
-          });
-          notif.onclick = () => {
-            window.focus();
-            openDailyTimetableSection();
-            notif.close();
-          };
-        } catch (err) {}
-      }
-    }
-
-    function sendTestTaskAlert() {
-      requestPCNotificationPermission(true);
-      fireTaskAlert({
-        key: 'test-' + Date.now(),
-        tag: 'TEST ALERT • IN-APP & PC',
-        title: 'Task Reminder System Active',
-        body: `Synced with ${formatReadableDate(getLocalTodayISO())} • Every task will alert you 10 min before & at start time.`
-      });
-    }
-
-    function checkScheduledTaskAndSalahAlerts() {
-      const realToday = getLocalTodayISO();
-      const now = new Date();
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-
-      // 1. Check all daily timetable blocks (10-min pre-alert + exact start alert)
-      const activeDateKey = `day-${realToday}`;
-      const blocks = (state.timetablesByDate && state.timetablesByDate[activeDateKey]) || [];
-      blocks.forEach(b => {
-        if (b.done) return;
-        const win = parseSlotTimeWindow(b.time);
-        if (!win) return;
-        const minsUntilStart = win.start - nowMins;
-        if (minsUntilStart > 0 && minsUntilStart <= 10) {
-          fireTaskAlert({
-            key: `tt-pre10-${realToday}-${b.id}`,
-            tag: 'STARTING IN 10 MINS',
-            title: b.title,
-            body: `Window: ${b.time} • Get your notebook, NCERT & DPP ready.`
-          });
-        } else if (minsUntilStart === 0) {
-          fireTaskAlert({
-            key: `tt-start-${realToday}-${b.id}`,
-            tag: 'TASK STARTING NOW',
-            title: b.title,
-            body: `Active Window: ${b.time} • Lock in and complete Lecture + DPP + Notes.`
-          });
-        }
-      });
-
-      // 2. Check custom daily extra tasks (remind at top of hour if pending)
-      const extraTasks = (state.dailyExtraTasks && state.dailyExtraTasks[realToday]) || [];
-      const pendingExtras = extraTasks.filter(t => !t.done);
-      if (pendingExtras.length > 0 && now.getMinutes() === 0) {
-        fireTaskAlert({
-          key: `extra-hourly-${realToday}-${now.getHours()}`,
-          tag: 'CUSTOM TASK REMINDER',
-          title: `${pendingExtras.length} Pending Custom Task(s) Today`,
-          body: `Next: [${pendingExtras[0].tag}] ${pendingExtras[0].text}`
-        });
-      }
-
-      // 3. Check Salah times (10-min pre-alert + exact prayer time)
-      const times = state.salahTimes || {};
-      const prayers = [
-        { key: 'fajr', label: 'Fajr' },
-        { key: 'dhuhr', label: 'Dhuhr' },
-        { key: 'asr', label: 'Asr' },
-        { key: 'maghrib', label: 'Maghrib' },
-        { key: 'isha', label: 'Isha' }
-      ];
-      prayers.forEach(p => {
-        const val = times[p.key];
-        if (!val) return;
-        const [hh, mm] = val.split(':').map(Number);
-        const pMins = hh * 60 + mm;
-        const diff = pMins - nowMins;
-        if (diff > 0 && diff <= 10) {
-          fireTaskAlert({
-            key: `salah-pre10-${realToday}-${p.key}`,
-            tag: 'SALAH IN 10 MINS',
-            title: `${p.label} Prayer (${val})`,
-            body: 'Wrap up your current problem and prepare for Wudu & Salah.'
-          });
-        }
-
-        if (diff > 0 && diff <= 2) {
-          fireTaskAlert({
-            key: `salah-pre2-${realToday}-${p.key}`,
-            tag: 'SALAH IN 2 MINS',
-            title: `${p.label} Prayer (${val})`,
-            body: 'Final reminder: prepare for Wudu & Salah now.'
-          });
-        }
-
-        if (diff === 0) {
-          fireTaskAlert({
-            key: `salah-now-${realToday}-${p.key}`,
-            tag: 'SALAH TIME NOW',
-            title: `${p.label} Prayer Time (${val})`,
-            body: 'Pause study timer for Salah.'
-          });
-        }
-      });
-    }
 
     function playRadarReminderChime() {
       if (!radarSoundEnabled) return;
@@ -1882,7 +1641,7 @@
         const val = (inp && inp.value) || times[item.key];
         if (!val) return;
         const [hh, mm] = val.split(':').map(Number);
-        const mins = hh * 60 + mm;
+        let mins = hh * 60 + mm;
         let diff = mins - nowMins;
         if (diff < 0) diff += 1440;
         if (diff < minDiff) {
@@ -1929,17 +1688,14 @@
       saveProgressEverywhere(state);
     }
 
-    function syncThemeToggleIcon() {
-      const btn = document.getElementById('theme-toggle-btn');
-      if (!btn) return;
-      const isDark = document.documentElement.classList.contains('dark');
-      btn.textContent = isDark ? '☀️' : '🌙';
-      btn.setAttribute('aria-label', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
-    }
-
     function applyThemeClass() {
-      document.documentElement.classList.toggle('dark', state.theme !== 'light');
-      syncThemeToggleIcon();
+      const isDark = state.theme !== 'light';
+      document.documentElement.classList.toggle('dark', isDark);
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) {
+        btn.textContent = isDark ? '☀️' : '🌙';
+        btn.title = isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme';
+      }
     }
     applyThemeClass();
 
@@ -1947,14 +1703,17 @@
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyThemeClass();
       saveState();
-      showToast(state.theme === 'dark' ? 'Dark mode enabled' : 'Light mode enabled');
+      showToast(state.theme === 'dark' ? 'Dark theme enabled' : 'Light theme enabled');
     }
 
-    function openDataMenu() {
+    function toggleDataMenu(e) {
+      if (e) e.stopPropagation();
       const dropdown = document.getElementById('data-menu-dropdown');
       const btn = document.getElementById('data-menu-btn');
-      if (dropdown) dropdown.classList.remove('hidden');
-      if (btn) btn.setAttribute('aria-expanded', 'true');
+      if (!dropdown) return;
+      const willOpen = dropdown.classList.contains('hidden');
+      dropdown.classList.toggle('hidden');
+      if (btn) btn.setAttribute('aria-expanded', String(willOpen));
     }
 
     function closeDataMenu() {
@@ -1962,14 +1721,6 @@
       const btn = document.getElementById('data-menu-btn');
       if (dropdown) dropdown.classList.add('hidden');
       if (btn) btn.setAttribute('aria-expanded', 'false');
-    }
-
-    function toggleDataMenu(event) {
-      if (event) event.stopPropagation();
-      const dropdown = document.getElementById('data-menu-dropdown');
-      if (!dropdown) return;
-      if (dropdown.classList.contains('hidden')) openDataMenu();
-      else closeDataMenu();
     }
 
     function showToast(msg) {
@@ -2018,10 +1769,6 @@
       document.querySelectorAll('.planner-panel').forEach(panel => {
         panel.classList.toggle('hidden', panel.id !== 'planner-panel-' + subtab);
       });
-
-      if (subtab === 'today' && typeof IQRA_PLANNER !== 'undefined') {
-        IQRA_PLANNER.refresh();
-      }
     }
 
     function openDailyTimetableSection() {
@@ -2031,21 +1778,29 @@
       if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    function syncDependentDateInputs() {
+      const diagInput = document.getElementById('diag-date-input');
+      if (diagInput) {
+        diagInput.value = state.referenceDate;
+        syncDiagnosisFormForDate(state.referenceDate);
+      }
+      const dailyReportInput = document.getElementById('daily-report-date');
+      if (dailyReportInput) {
+        dailyReportInput.value = state.referenceDate;
+      }
+    }
+
     function onReferenceDateChange(val) {
       if (!val) return;
       state.referenceDate = val;
-      if (typeof IQRA_PLANNER !== 'undefined' && IQRA_PLANNER.mode === 'today') {
-        IQRA_PLANNER.selectedDate = val;
-      }
+      syncDependentDateInputs();
       saveState();
       renderAll();
     }
 
     function resetToLiveToday() {
       state.referenceDate = getLocalTodayISO();
-      if (typeof IQRA_PLANNER !== 'undefined' && IQRA_PLANNER.mode === 'today') {
-        IQRA_PLANNER.selectedDate = state.referenceDate;
-      }
+      syncDependentDateInputs();
       saveState();
       renderAll();
       showToast('Set anchor date to device today');
@@ -2053,9 +1808,7 @@
 
     function syncToLiveBatchDate() {
       state.referenceDate = getLocalTodayISO();
-      if (typeof IQRA_PLANNER !== 'undefined' && IQRA_PLANNER.mode === 'today') {
-        IQRA_PLANNER.selectedDate = state.referenceDate;
-      }
+      syncDependentDateInputs();
       saveState();
       renderAll();
       showToast('Synced anchor date to live batch date');
@@ -2289,39 +2042,6 @@
     const FIREBASE_DB_URL = 'https://iqra-tracker-sync-default-rtdb.asia-southeast1.firebasedatabase.app';
     const FIREBASE_SYNC_PATH = '/iqra_neet_2027_state.json';
 
-    const firebaseConfig = {
-      apiKey: "PASTE_YOUR_API_KEY",
-      authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
-      databaseURL: FIREBASE_DB_URL,
-      projectId: "PASTE_YOUR_PROJECT_ID",
-      storageBucket: "PASTE_YOUR_PROJECT_ID.firebasestorage.app",
-      messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
-      appId: "PASTE_YOUR_APP_ID"
-    };
-
-    const FIREBASE_SERVICES_ENABLED = {
-      googleAuth: false,
-      firestore: false,
-      cloudMessaging: false,
-      hosting: false
-    };
-
-    const GOOGLE_CALENDAR_CONFIG = {
-      clientId: "PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com",
-      apiEnabled: false,
-      consentScreenConfigured: false,
-      authorizedOrigins: [
-        "https://your-project-id.web.app"
-      ]
-    };
-
-    const FCM_VAPID_PUBLIC_KEY = "PASTE_YOUR_VAPID_PUBLIC_KEY";
-
-    const DEPLOYMENT_URLS = {
-      githubRepoUrl: "https://github.com/username/repo",
-      firebaseLiveUrl: "https://your-project-id.web.app"
-    };
-
     function setSyncStatusPill(statusText, tone = 'live') {
       const pill = document.getElementById('cloud-sync-pill');
       if (!pill) return;
@@ -2335,69 +2055,26 @@
       );
     }
 
-    // Send only changed fields, not the entire possibly stale device snapshot.
-    const syncLocalFields = new Set(['activeTab', 'plannerSubtab', 'timetableMode', 'referenceDate']);
-    let syncBaseline = JSON.parse(JSON.stringify(state));
-    let syncReady = false, syncApplying = false, syncWriting = false, syncReading = false;
-    let syncReadAgain = false, syncTimer = null;
-    let pendingPatch = {};
-    const pendingKey = STORAGE_KEY + ':cloud-pending-v2';
-    try { pendingPatch = JSON.parse(localStorage.getItem(pendingKey) || '{}') || {}; } catch (_) {}
-    function persistPending() {
-      try { localStorage.setItem(pendingKey, JSON.stringify(pendingPatch)); } catch (_) {}
-    }
-    function queueSyncDiff(before, after, path = '') {
-      if (JSON.stringify(before) === JSON.stringify(after)) return;
-      if (path && (before == null || after == null || typeof before !== 'object' || typeof after !== 'object' || Array.isArray(before) !== Array.isArray(after) || (Array.isArray(after) && before.length !== after.length))) {
-        for (const key of Object.keys(pendingPatch)) if (key === path || key.startsWith(path + '/')) delete pendingPatch[key];
-        const ancestor = Object.keys(pendingPatch).find(key => path.startsWith(key + '/'));
-        if (ancestor) {
-          let value = state;
-          for (const key of ancestor.split('/')) value = value?.[key];
-          pendingPatch[ancestor] = value == null ? null : JSON.parse(JSON.stringify(value));
-        } else pendingPatch[path] = after == null ? null : JSON.parse(JSON.stringify(after));
-        return;
-      }
-      for (const key of new Set([...Object.keys(before || {}), ...Object.keys(after || {})])) {
-        if (!path && syncLocalFields.has(key)) continue;
-        queueSyncDiff(before?.[key], after?.[key], path ? path + '/' + key : key);
-      }
-    }
-    function saveProgressEverywhere(nextState) {
-      if (syncApplying) return;
-      if (syncReady) {
-        queueSyncDiff(syncBaseline, nextState);
-        persistPending();
-      }
-      syncBaseline = JSON.parse(JSON.stringify(nextState));
-      if (syncReady) flushCloudPatch();
-    }
-    async function flushCloudPatch() {
-      if (!syncReady || syncWriting || syncReading || !Object.keys(pendingPatch).length) return;
-      syncWriting = true;
-      const batch = JSON.parse(JSON.stringify(pendingPatch));
+    async function saveProgressEverywhere(nextState) {
+      lastLocalSaveAt = Date.now();
       setSyncStatusPill('↑ SYNCING', 'syncing');
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 10000);
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 7000) : null;
       try {
         const res = await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`, {
-          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(batch), cache: 'no-store', signal: controller.signal
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(nextState),
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        for (const key of Object.keys(batch)) {
-          if (JSON.stringify(pendingPatch[key]) === JSON.stringify(batch[key])) delete pendingPatch[key];
-        }
-        persistPending();
         setSyncStatusPill('● LIVE SYNC', 'live');
       } catch (err) {
         setSyncStatusPill('● LOCAL + QUEUED', 'offline');
-        console.warn('Cloud write will retry:', err);
       } finally {
-        clearTimeout(timer);
-        syncWriting = false;
+        if (timeoutId) clearTimeout(timeoutId);
       }
-      if (!Object.keys(pendingPatch).length) refreshCloudState();
     }
 
     async function loadProgressEverywhere() {
@@ -2412,7 +2089,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         setSyncStatusPill('● LIVE SYNC', 'live');
-        return data && typeof data === 'object' ? data : (data === null ? {} : null);
+        return data && typeof data === 'object' ? data : null;
       } catch (err) {
         setSyncStatusPill('● OFFLINE CACHE', 'offline');
         return null;
@@ -2422,75 +2099,67 @@
     }
 
     function applyCloudStateSnapshot(remoteState) {
-      if (!remoteState || !Array.isArray(remoteState.chapters) || !remoteState.chapters.length) return;
+      if (!remoteState || typeof remoteState !== 'object') return;
+      if (!Array.isArray(remoteState.chapters) || remoteState.chapters.length === 0) return;
       const fresh = createFreshState();
-      const liveToday = getLocalTodayISO();
-      const localView = Object.fromEntries([...syncLocalFields].map(key => [key, state[key]]));
-      const merged = {
-        ...fresh, ...remoteState, ...localView, referenceDate: liveToday,
+      state = {
+        ...fresh,
+        ...remoteState,
+        referenceDate: remoteState.referenceDate || state.referenceDate || getLocalTodayISO(),
         salahTimes: { ...fresh.salahTimes, ...(remoteState.salahTimes || {}) },
+        dailyDiagnosisLogs: remoteState.dailyDiagnosisLogs || {},
+        dailyReportsByDate: remoteState.dailyReportsByDate || {},
         config: { ...fresh.config, ...(remoteState.config || {}) },
         faculties: { ...fresh.faculties, ...(remoteState.faculties || {}) }
       };
-      const comparable = obj => JSON.stringify(obj, (key, value) => value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value);
-      merged.chapters.forEach(syncChapterCountersFromLectures);
-      if (comparable(merged) === comparable(state)) return;
-      syncApplying = true;
+      state.chapters.forEach(syncChapterCountersFromLectures);
       try {
-        state = merged;
-        applyThemeClass();
-        if (typeof IQRA_PLANNER !== 'undefined') IQRA_PLANNER.syncWithLiveDate(liveToday);
-        renderAll();
-        if (activeModalChapterId) {
-          if (state.chapters.some(c => c.id === activeModalChapterId)) openChapterDetailModal(activeModalChapterId);
-          else closeChapterDetailModal();
-        }
-        if (state.activeTab === 'settings' && !document.activeElement?.matches('input, textarea, select')) populateSettingsForm();
-        updateTopDateAndClock();
-        checkScheduledTaskAndSalahAlerts();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } finally {
-        syncBaseline = JSON.parse(JSON.stringify(state));
-        syncApplying = false;
-      }
+      } catch (err) {}
+      applyThemeClass();
+      renderAll();
     }
 
-    async function refreshCloudState() {
-      if (!syncReady || syncWriting || Object.keys(pendingPatch).length) { syncReadAgain = true; return; }
-      if (syncReading) { syncReadAgain = true; return; }
-      syncReading = true;
-      syncReadAgain = false;
-      try {
-        const latest = await loadProgressEverywhere();
-        if (latest && !syncWriting && !Object.keys(pendingPatch).length) applyCloudStateSnapshot(latest);
-      } catch (err) { console.warn('Cloud refresh failed:', err); }
-      finally {
-        syncReading = false;
-        if (Object.keys(pendingPatch).length) flushCloudPatch();
-        else if (syncReadAgain) { syncReadAgain = false; setTimeout(refreshCloudState, 100); }
-      }
-    }
     function startLiveSync() {
-      if (liveSyncSource) liveSyncSource.close();
-      if (syncTimer) clearInterval(syncTimer);
-      if (typeof EventSource !== 'undefined') {
+      if (typeof EventSource === 'undefined') return;
+      if (liveSyncSource) {
         try {
-          const es = new EventSource(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`);
-          liveSyncSource = es;
-          // Both full snapshots and partial PATCH events may contain scalar data.
-          es.addEventListener('put', refreshCloudState);
-          es.addEventListener('patch', refreshCloudState);
-          es.onopen = refreshCloudState;
-          es.onerror = () => setSyncStatusPill('↻ RECONNECTING', 'offline');
-        } catch (err) { console.warn('Live stream unavailable:', err); }
+          liveSyncSource.close();
+        } catch (err) {}
+        liveSyncSource = null;
       }
-      const catchUp = () => Object.keys(pendingPatch).length ? flushCloudPatch() : refreshCloudState();
-      syncTimer = setInterval(catchUp, 3000);
-      window.addEventListener('online', catchUp);
-      window.addEventListener('focus', catchUp);
-      window.addEventListener('pageshow', catchUp);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
-      catchUp();
+
+      try {
+        const streamUrl = `${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`;
+        const es = new EventSource(streamUrl);
+        liveSyncSource = es;
+
+        es.addEventListener('put', event => {
+          if (Date.now() - lastLocalSaveAt < 1200) return;
+          try {
+            const payload = JSON.parse(event.data || '{}');
+            if (!payload || payload.data === null || typeof payload.data !== 'object') return;
+            if (payload.path === '/' || !payload.path) {
+              applyCloudStateSnapshot(payload.data);
+              showToast('Live synced from another device');
+            } else {
+              loadProgressEverywhere().then(latest => {
+                if (latest) {
+                  applyCloudStateSnapshot(latest);
+                  showToast('Live synced from another device');
+                }
+              });
+            }
+          } catch (err) {}
+        });
+
+        es.onerror = () => {
+          const pill = document.getElementById('cloud-sync-pill');
+          if (pill && pill.textContent === '● LIVE SYNC') {
+            pill.textContent = '↻ RECONNECTING';
+          }
+        };
+      } catch (err) {}
     }
 
     function renderPendingAlert(stats) {
@@ -2700,8 +2369,6 @@
     }
 
     function renderKPIs(stats) {
-      const liveToday = getLocalTodayISO();
-      state.referenceDate = liveToday;
       const pct = stats.totalLectures > 0
         ? Math.round((stats.completedLectures / stats.totalLectures) * 100)
         : 0;
@@ -2711,12 +2378,7 @@
       const upcomingLecs = Math.max(0, stats.totalLectures - stats.airedLectures);
 
       document.getElementById('header-date-subtitle').textContent =
-        `Live Today: ${formatReadableDate(liveToday)} • ${pct}% Done • ${stats.trueBacklog} Live Backlog`;
-
-      const autoDatePill = document.getElementById('live-auto-date-pill');
-      if (autoDatePill) {
-        autoDatePill.textContent = `📅 Live: ${formatReadableDate(liveToday)}`;
-      }
+        `Anchor: ${formatReadableDate(state.referenceDate)} • ${pct}% Done • ${stats.trueBacklog} Live Backlog`;
 
       const airedEl = document.getElementById('hero-aired-count');
       if (airedEl) {
@@ -3056,7 +2718,7 @@
           });
           lecBlocks.push(
             { id: `tt-${mode}-dpp`, time: '07:00 PM - 08:30 PM', startTime: '19:00', endTime: '20:30', durationMins: 90, subject: 'Practice', priority: 'High', title: 'Daily DPPs + NCERT Line-by-Line Highlighting', tag: 'Practice', done: false, dppDone: false, notesDone: false },
-            { id: `tt-${mode}-rev`, time: '09:30 PM - 10:30 PM', startTime: '21:30', end: '22:30', durationMins: 60, subject: 'Revision', priority: 'Medium', title: 'Today’s Class Notes Active Recall & Formula Recap', tag: 'Revision', done: false, dppDone: false, notesDone: false }
+            { id: `tt-${mode}-rev`, time: '09:30 PM - 10:30 PM', startTime: '21:30', endTime: '22:30', durationMins: 60, subject: 'Revision', priority: 'Medium', title: 'Today’s Class Notes Active Recall & Formula Recap', tag: 'Revision', done: false, dppDone: false, notesDone: false }
           );
           state.timetablesByDate[key] = lecBlocks;
         }
@@ -3432,31 +3094,13 @@
       const { key, blocks } = getTimetableKeyAndBlocks();
       if (!blocks.length) { showToast('Add timetable tasks first.'); return; }
       const date = timetableDateForKey(key);
-      const first = blocks[0], last = blocks[blocks.length - 1];
+      const b = blocks[0];
       const pad = n => String(n).padStart(2, '0');
-      const sh = parseTimetableTime(first.startTime || '08:00'), eh = parseTimetableTime(last.endTime || last.startTime || '22:00');
+      const sh = parseTimetableTime(b.startTime || '08:00'), eh = parseTimetableTime(b.endTime || b.startTime || '09:00');
       const start = `${date.replace(/-/g, '')}T${pad(sh.h)}${pad(sh.m)}00`;
       const end = `${date.replace(/-/g, '')}T${pad(eh.h)}${pad(eh.m)}00`;
-      const details = blocks.map(b => `${b.time}: ${b.title}`).join('\n');
-      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('IQRA Daily Timetable')}&dates=${start}/${end}&details=${encodeURIComponent(details)}`;
+      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(b.subject + ' - ' + b.title)}&dates=${start}/${end}&details=${encodeURIComponent(b.notes || '')}`;
       window.open(url, '_blank');
-    }
-
-    function toggleTimetableBlockField(key, id, field) {
-      const blocks = (state.timetablesByDate && state.timetablesByDate[key]) || [];
-      const item = blocks.find(b => b.id === id);
-      if (!item) return;
-
-      if (item.chapterId && item.lecNumber) {
-        const lecField = field === 'done' ? 'done' : field === 'dppDone' ? 'dppDone' : 'notesDone';
-        toggleLectureSubItem(item.chapterId, item.lecNumber, lecField);
-        return;
-      }
-
-      item[field] = !item[field];
-      saveState();
-      renderTimetable();
-      renderTopTimeslotRadar();
     }
 
     function addTimetableSlot(e) {
@@ -3470,168 +3114,101 @@
       const notes = document.getElementById('tt-notes-input').value.trim();
       if (!startTime || !endTime || !title) return;
       const sh = parseTimetableTime(startTime), eh = parseTimetableTime(endTime);
-      let duration = (eh.h * 60 + eh.m) - (sh.h * 60 + sh.m);
-      if (duration <= 0) duration += 1440;
-      const { key, blocks } = getTimetableKeyAndBlocks();
-      blocks.push({ id: 'tt-custom-' + Date.now(), time: `${startTime} - ${endTime}`, startTime, endTime, durationMins: duration, title, subject, tag, priority, notes, done: false, dppDone: false, notesDone: false });
+      let durationMins = (eh.h * 60 + eh.m) - (sh.h * 60 + sh.m);
+      if (durationMins <= 0) durationMins += 1440;
+      const fmt12 = t => {
+        let [h, m] = t.split(':').map(Number);
+        const mer = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} ${mer}`;
+      };
+      const time = `${fmt12(startTime)} - ${fmt12(endTime)}`;
+      const { key } = getTimetableKeyAndBlocks();
+      state.timetablesByDate[key].push({ id: 'tt-' + Date.now(), time, startTime, endTime, durationMins, subject, priority, title, tag, notes, done: false, dppDone: false, notesDone: false });
+      state.timetablesByDate[key].sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
       document.getElementById('tt-title-input').value = '';
       document.getElementById('tt-notes-input').value = '';
       saveState();
       renderTimetable();
       renderTopTimeslotRadar();
+      showToast('Added task to timetable');
+    }
+
+    function toggleTimetableBlockField(key, id, field) {
+      const blocks = (state.timetablesByDate && state.timetablesByDate[key]) || [];
+      const b = blocks.find(x => x.id === id);
+      if (!b) return;
+      b[field] = !b[field];
+
+      if (b.chapterId && b.lecNumber) {
+        const chap = state.chapters.find(c => c.id === b.chapterId);
+        const lec = chap && (chap.lectures || []).find(l => l.number === b.lecNumber);
+        if (lec) {
+          lec[field] = b[field];
+          if (field === 'done') {
+            if (lec.done) lec.completedOn = state.referenceDate;
+            else delete lec.completedOn;
+          }
+          syncChapterCountersFromLectures(chap);
+        }
+      }
+
+      saveState();
+      renderAll();
     }
 
     function deleteTimetableBlock(key, id) {
       if (!state.timetablesByDate || !state.timetablesByDate[key]) return;
-      state.timetablesByDate[key] = state.timetablesByDate[key].filter(b => b.id !== id);
+      state.timetablesByDate[key] = state.timetablesByDate[key].filter(x => x.id !== id);
       saveState();
       renderTimetable();
       renderTopTimeslotRadar();
     }
 
-
-    /* =========================================================================
-       YAKEEN NEET 2027 PDF TEST PLANNER — LIVE LECTURE COMPLETION LINK
-       Imported dates are preserved; past tests remain archived and visible.
-       ========================================================================= */
-    const YAKEEN_TESTS = [{"no": 1, "name": "Short Test-1", "date": "2026-05-03", "testType": "Part Test", "pattern": "Short Test", "scope": {"Physics": ["Basic Maths & Calculus (Mathematical Tools)"], "Chemistry": ["Some Basic Concept of Chemistry"], "Botany": ["Cell - The Unit of Life"], "Zoology": ["Animal Kingdom"]}}, {"no": 2, "name": "NEET-1", "date": "2026-05-17", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Basic Maths & Calculus (Mathematical Tools)"], "Chemistry": ["Some Basic Concept of Chemistry"], "Botany": ["Cell - The Unit of Life"], "Zoology": ["Animal Kingdom"]}}, {"no": 3, "name": "Short Test-2", "date": "2026-05-31", "testType": "Part Test", "pattern": "Short Test", "scope": {"Physics": ["Vectors"], "Chemistry": ["Redox Reaction"], "Botany": ["Cell - The Unit of Life"], "Zoology": ["Animal Kingdom"]}}, {"no": 4, "name": "NEET-2", "date": "2026-06-14", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Units and Measurements"], "Chemistry": ["Solutions"], "Botany": ["Cell Cycle and Cell Division"], "Zoology": ["Structural Organization in Animals"]}}, {"no": 5, "name": "Rank Booster Test-1", "date": "2026-06-28", "testType": "Part Test", "pattern": "Rank Booster Test", "scope": {"Physics": ["Basic Maths & Calculus (Mathematical Tools)", "Vectors", "Units and Measurements"], "Chemistry": ["Some Basic Concept of Chemistry", "Redox Reaction", "Solutions"], "Botany": ["Cell - The Unit of Life", "Cell Cycle and Cell Division"], "Zoology": ["Animal Kingdom"]}}, {"no": 6, "name": "NEET-3", "date": "2026-07-12", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Motion in a Straight Line"], "Chemistry": ["Kinetic Theory & Thermodynamics", "Chemical Equilibrium"], "Botany": ["The Living World", "Biological Classification"], "Zoology": ["Structural Organization in Animals", "Breathing and Exchange of Gases"]}}, {"no": 7, "name": "NEET-4", "date": "2026-07-26", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Motion in a Plane"], "Chemistry": ["Electrochemistry"], "Botany": ["Plant Kingdom"], "Zoology": ["Body Fluids and Circulation"]}}, {"no": 8, "name": "Rank Booster Test-2", "date": "2026-08-09", "testType": "Part Test", "pattern": "Rank Booster Test", "scope": {"Physics": ["Basic Maths & Calculus (Mathematical Tools)", "Vectors", "Units and Measurements", "Motion in a Straight Line", "Motion in a Plane"], "Chemistry": ["Some Basic Concept of Chemistry", "Redox Reaction", "Solutions", "Kinetic Theory & Thermodynamics", "Chemical Equilibrium", "Electrochemistry"], "Botany": ["Cell - The Unit of Life", "Cell Cycle and Cell Division", "The Living World", "Biological Classification", "Plant Kingdom"], "Zoology": ["Animal Kingdom", "Structural Organization in Animals", "Breathing and Exchange of Gases", "Body Fluids and Circulation"]}}, {"no": 9, "name": "NEET-5", "date": "2026-08-23", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Laws of Motion", "Work, Energy and Power", "Centre of Mass and System of Particles"], "Chemistry": ["Chemical Kinetics", "Structure of Atom"], "Botany": ["Morphology of Flowering Plants", "Anatomy of Flowering Plants"], "Zoology": ["Excretory Products & their Elimination"]}}, {"no": 10, "name": "NEET-6", "date": "2026-09-06", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Rotational Motion"], "Chemistry": ["Classification of Elements & Periodicity"], "Botany": ["Anatomy of Flowering Plants"], "Zoology": ["Excretory Products & their Elimination"]}}, {"no": 11, "name": "Rank Booster Test-3", "date": "2026-09-20", "testType": "Part Test", "pattern": "Rank Booster Test", "scope": {"Physics": ["Basic Maths & Calculus (Mathematical Tools)", "Vectors", "Units and Measurements", "Motion in a Straight Line", "Motion in a Plane", "Laws of Motion", "Work, Energy and Power", "Centre of Mass and System of Particles", "Rotational Motion"], "Chemistry": ["Some Basic Concept of Chemistry", "Redox Reaction", "Solutions", "Kinetic Theory & Thermodynamics", "Chemical Equilibrium", "Electrochemistry", "Chemical Kinetics", "Structure of Atom", "Classification of Elements & Periodicity"], "Botany": ["Cell - The Unit of Life", "Cell Cycle and Cell Division", "The Living World", "Biological Classification", "Plant Kingdom", "Morphology of Flowering Plants", "Anatomy of Flowering Plants"], "Zoology": ["Animal Kingdom", "Structural Organization in Animals", "Breathing and Exchange of Gases", "Body Fluids and Circulation", "Excretory Products & their Elimination"]}}, {"no": 12, "name": "AITS-1", "date": "2026-10-04", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Units and Measurements", "Basic Maths & Calculus (Mathematical Tools)", "Motion in a Straight Line", "Motion in a Plane", "Gravitation"], "Chemistry": ["Some Basic Concept of Chemistry", "Redox Reaction"], "Botany": ["Cell - The Unit of Life"], "Zoology": ["Structural Organization in Animals"]}}, {"no": 13, "name": "NEET-7", "date": "2026-10-18", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Mechanical Properties of Solids", "Mechanical Properties of Fluids", "Thermal Properties of Matter"], "Chemistry": ["Chemical Bonding and Molecular Structure", "Basic Principles & Techniques (IUPAC Naming)"], "Botany": ["Plant Growth and Development", "Photosynthesis in Higher Plants", "Respiration in Plants"], "Zoology": ["Locomotion & Movement", "Neural Control & Coordination"]}}, {"no": 14, "name": "AITS-2", "date": "2026-11-01", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Laws of Motion", "Work, Energy and Power", "Centre of Mass and System of Particles", "Kinetic Theory & Thermodynamics"], "Chemistry": ["Structure of Atom", "Solutions"], "Botany": ["Cell Cycle and Cell Division"], "Zoology": ["Breathing and Exchange of Gases", "Body Fluids and Circulation"]}}, {"no": 15, "name": "NEET-8", "date": "2026-11-22", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Kinetic Theory & Thermodynamics", "Oscillations", "Waves"], "Chemistry": ["Basic Principles & Techniques (Isomerism)"], "Botany": ["Sexual Reproduction in Flowering Plants"], "Zoology": ["Chemical Coordination & Integration", "Biomolecules"]}}, {"no": 16, "name": "AITS-3", "date": "2026-12-13", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Rotational Motion", "Gravitation", "Mechanical Properties of Solids", "Mathematical Tools"], "Chemistry": ["Thermodynamics & Thermochemistry", "Basic Principles & Techniques (IUPAC Naming)"], "Botany": ["The Living World", "Biological Classification"], "Zoology": ["Excretory Products & their Elimination", "Locomotion & Movement"]}}, {"no": 17, "name": "Rank Booster Test-4", "date": "2026-12-27", "testType": "Part Test", "pattern": "Rank Booster Test", "scope": {"Physics": ["Vectors", "Units and Measurements", "Motion in a Straight Line", "Motion in a Plane", "Laws of Motion", "Work, Energy and Power", "Centre of Mass and System of Particles", "Rotational Motion", "Gravitation", "Mechanical Properties of Solids", "Mechanical Properties of Fluids", "Thermal Properties of Matter", "Kinetic Theory & Thermodynamics", "Oscillations", "Waves"], "Chemistry": ["Some Basic Concept of Chemistry", "Redox Reaction", "Solutions", "Thermodynamics & Thermochemistry", "Chemical Equilibrium", "Electrochemistry", "Chemical Kinetics", "Structure of Atom", "Classification of Elements & Periodicity", "Chemical Bonding and Molecular Structure", "Basic Principles & Techniques (IUPAC Naming)", "Basic Principles & Techniques (Isomerism)"], "Botany": ["Cell - The Unit of Life", "Cell Cycle and Cell Division", "The Living World", "Biological Classification", "Plant Kingdom", "Morphology of Flowering Plants", "Anatomy of Flowering Plants", "Plant Growth and Development", "Photosynthesis in Higher Plants", "Respiration in Plants", "Sexual Reproduction in Flowering Plants"], "Zoology": ["Animal Kingdom", "Structural Organization in Animals", "Breathing and Exchange of Gases", "Body Fluids and Circulation", "Excretory Products & their Elimination", "Locomotion & Movement", "Neural Control & Coordination", "Chemical Coordination & Integration", "Biomolecules"]}}, {"no": 18, "name": "AITS-4", "date": "2027-01-17", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Mechanical Properties of Fluids", "Thermal Properties of Matter", "Kinetic Theory & Thermodynamics"], "Chemistry": ["Chemical Equilibrium", "Electrochemistry"], "Botany": ["Plant Kingdom", "Morphology of Flowering Plants"], "Zoology": ["Neural Control & Coordination", "Chemical Coordination & Integration"]}}, {"no": 19, "name": "NEET-9", "date": "2027-01-31", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Electric Charges and Fields", "Electrostatic Potential and Capacitance", "Current Electricity", "Moving Charges and Magnetism", "Magnetism and Matter", "Electromagnetic Induction"], "Chemistry": ["Hydrocarbon", "Haloalkanes and Haloarenes", "Alcohols, Ethers and Phenols", "Aldehydes, Ketones and Carboxylic Acids", "Amines", "Biomolecules"], "Botany": ["Molecular Basis of Inheritance"], "Zoology": ["Human Reproduction", "Reproductive Health"]}}, {"no": 20, "name": "AITS-5", "date": "2027-02-21", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Oscillations", "Waves", "Electric Charges and Fields", "Electrostatic Potential and Capacitance"], "Chemistry": ["Basic Principles & Techniques (Isomerism)", "Basic Principles & Techniques (GOC)", "Hydrocarbon", "Chemical Kinetics", "Haloalkanes and Haloarenes"], "Botany": ["Anatomy of Flowering Plants", "Sexual Reproduction in Flowering Plants"], "Zoology": ["Animal Kingdom", "Human Reproduction", "Reproductive Health"]}}, {"no": 21, "name": "AITS-6", "date": "2027-03-14", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Current Electricity", "Moving Charges and Magnetism"], "Chemistry": ["Alcohols, Ethers and Phenols", "Aldehydes, Ketones and Carboxylic Acids"], "Botany": ["Molecular Basis of Inheritance", "Respiration in Plants"], "Zoology": ["Human Health and Diseases"]}}, {"no": 22, "name": "AITS-7", "date": "2027-03-21", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Magnetism and Matter", "Electromagnetic Induction", "Alternating Current", "Electromagnetic Waves"], "Chemistry": ["Amines", "Biomolecules"], "Botany": ["Evolution", "Photosynthesis in Higher Plants"]}}, {"no": 23, "name": "AITS-8", "date": "2027-03-28", "testType": "Part Test", "pattern": "NEET", "scope": {"Physics": ["Ray Optics and Optical Instruments", "Wave Optics", "Dual Nature of Radiation and Matter", "Atoms", "Nuclei"], "Chemistry": ["Purification & Qualitative/Quantitative Analysis", "Coordination Compounds", "The p-Block Elements", "The d and f-Block Elements"], "Botany": ["Plant Growth and Development", "Organisms and Populations", "Ecosystem"], "Zoology": ["Biotechnology: Principles & Processes"]}}, {"no": 24, "name": "AITS-9", "date": "2027-04-04", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 25, "name": "AITS-10", "date": "2027-04-11", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 26, "name": "AITS-11", "date": "2027-04-14", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 27, "name": "AITS-12", "date": "2027-04-18", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 28, "name": "AITS-13", "date": "2027-04-21", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 29, "name": "AITS-14", "date": "2027-04-25", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}, {"no": 30, "name": "AITS-15", "date": "2027-04-28", "testType": "Full Test", "pattern": "NEET", "scope": {"__full__": true}}];
-    let yakeenTestFilter = 'upcoming';
-
-    const YAKEEN_CHAPTER_ALIASES = {
-      'Mathematical Tools': 'Basic Maths & Calculus (Mathematical Tools)',
-      'Motion in a straight line': 'Motion in a Straight Line',
-      'Thermodynamics': 'Kinetic Theory & Thermodynamics',
-      'Thermodynamics & Thermochemistry': 'Thermodynamics & Thermochemistry',
-      'Equilibrium': 'Chemical Equilibrium',
-      'Classification of Elements and Periodicity in Properties': 'Classification of Elements & Periodicity',
-      'Organic Chemistry: IUPAC Nomenclature': 'Basic Principles & Techniques (IUPAC Naming)',
-      'Organic Chemistry: Some Basic principles and Techniques (IUPAC Naming)': 'Basic Principles & Techniques (IUPAC Naming)',
-      'Organic Chemistry: Isomerism': 'Basic Principles & Techniques (Isomerism)',
-      'Organic Chemistry: General Organic Chemistry': 'Basic Principles & Techniques (GOC)',
-      'The Living world': 'The Living World',
-      'Biotechnology - Principles and Processes': 'Biotechnology: Principles & Processes',
-      'Human Health and Disease': 'Human Health and Diseases',
-      'Amines': 'Amines',
-      'Bio-molecules': 'Biomolecules',
-      'Biomolecules': 'Biomolecules'
-    };
-
-    function yakeenNormalize(value) {
-      return String(value || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
-    }
-
-    function yakeenChapterFor(scopeName, subject) {
-      const alias = YAKEEN_CHAPTER_ALIASES[scopeName] || scopeName;
-      const norm = yakeenNormalize(alias);
-      const subjectChapters = (state.chapters || []).filter(c => {
-        if (subject === 'Physics') return c.subject === 'Physics';
-        if (subject === 'Botany' || subject === 'Zoology') return c.subject === subject;
-        return ['Physical Chemistry','Organic Chemistry','Inorganic Chemistry'].includes(c.subject);
-      });
-      return subjectChapters.find(c => yakeenNormalize(c.name) === norm)
-        || subjectChapters.find(c => {
-          const cn = yakeenNormalize(c.name);
-          return cn.includes(norm) || norm.includes(cn);
-        }) || null;
-    }
-
-    function getYakeenTestProgress(test) {
-      if (!test.scope || test.scope.__full__) {
-        const all = (state.chapters || []);
-        const relevant = test.scope && test.scope.__full__
-          ? all
-          : [];
-        const done = relevant.reduce((sum,c) => sum + (c.lectures || []).filter(l => l.done).length, 0);
-        const total = relevant.reduce((sum,c) => sum + (c.lectures || []).length, 0);
-        return { percent: total ? Math.round(done / total * 100) : 0, done, total, chapters: relevant.length, mapped: relevant.length, missing: [] };
-      }
-      let done = 0, total = 0, mapped = 0;
-      const missing = [];
-      Object.entries(test.scope).forEach(([subject, names]) => {
-        (names || []).forEach(name => {
-          const chapter = yakeenChapterFor(name, subject);
-          if (!chapter) { missing.push(name); return; }
-          mapped++;
-          const lectures = chapter.lectures || [];
-          total += lectures.length;
-          done += lectures.filter(l => l.done).length;
-        });
-      });
-      return { percent: total ? Math.round(done / total * 100) : 0, done, total, chapters: Object.values(test.scope).reduce((n,a) => n + a.length,0), mapped, missing };
-    }
-
-    function setYakeenTestFilter(filter) {
-      yakeenTestFilter = filter;
-      renderYakeenTestPlanner();
-    }
-
-    function renderYakeenTestPlanner() {
-      const list = document.getElementById('yakeen-test-list');
-      if (!list) return;
-      const today = getLocalTodayISO();
-      const upcoming = YAKEEN_TESTS.filter(t => t.date >= today);
-      const ready = upcoming.filter(t => getYakeenTestProgress(t).percent === 100 && getYakeenTestProgress(t).total > 0).length;
-      const next = upcoming[0];
-      document.getElementById('yakeen-upcoming-count').textContent = `${upcoming.length} Upcoming`;
-      document.getElementById('yakeen-ready-count').textContent = `${ready} Ready`;
-      document.getElementById('yakeen-next-name').textContent = next ? next.name : 'All tests completed';
-      document.getElementById('yakeen-next-date').textContent = next ? formatReadableDate(next.date) : 'No future tests in imported planner';
-      const nextProgress = next ? getYakeenTestProgress(next) : null;
-      document.getElementById('yakeen-next-progress').textContent = nextProgress ? `${nextProgress.percent}%` : '—';
-      document.getElementById('yakeen-next-detail').textContent = nextProgress
-        ? `${nextProgress.done}/${nextProgress.total} lectures • ${nextProgress.mapped}/${nextProgress.chapters} chapters matched`
-        : 'Based on completed lectures';
-
-      ['upcoming','all','past'].forEach(f => {
-        const b = document.getElementById(`yakeen-filter-${f}`);
-        if (b) b.className = `px-2.5 py-1 rounded-lg text-[10px] font-black ${yakeenTestFilter === f ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800'}`;
-      });
-      const tests = YAKEEN_TESTS.filter(t => yakeenTestFilter === 'all' || (yakeenTestFilter === 'past' ? t.date < today : t.date >= today));
-      if (!tests.length) {
-        list.innerHTML = `<div class="col-span-full text-xs text-slate-400 p-4 rounded-xl border border-slate-200 dark:border-slate-800">No tests in this view.</div>`;
-        return;
-      }
-      list.innerHTML = tests.map(test => {
-        const isPast = test.date < today;
-        const progress = getYakeenTestProgress(test);
-        const full = test.scope && test.scope.__full__;
-        const scopeText = full ? 'Full syllabus • As per NTA' : !test.scope ? 'Historical test • Original syllabus retained in the source PDF' :
-          Object.entries(test.scope).map(([sub,names]) => `<div class="mt-1"><b>${sub}:</b> ${names.join(', ')}</div>`).join('');
-        const status = isPast ? 'PAST MILESTONE' : (progress.percent === 100 && progress.total ? 'SYLLABUS COMPLETE' : 'IN PREPARATION');
-        const tone = isPast ? 'text-slate-500 bg-slate-200 dark:bg-slate-800' : progress.percent === 100 && progress.total ? 'text-emerald-700 bg-emerald-500/10 dark:text-emerald-300' : 'text-amber-700 bg-amber-500/10 dark:text-amber-300';
-        const missingText = progress.missing && progress.missing.length ? `<div class="mt-1 text-[9px] text-amber-600 dark:text-amber-300">Not matched to current tracker: ${progress.missing.join(', ')}</div>` : '';
-        return `<article class="rounded-2xl border ${isPast ? 'border-slate-200 dark:border-slate-800 opacity-80' : 'border-indigo-500/20 dark:border-indigo-500/25'} bg-white/85 dark:bg-slate-900/65 p-3.5 space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div><div class="text-[10px] font-black text-indigo-600 dark:text-indigo-300">TEST ${test.no} · ${test.testType} · ${test.pattern}</div><h4 class="text-sm font-black mt-0.5">${test.name}</h4><div class="text-[10px] text-slate-500 mt-0.5">${formatReadableDate(test.date)}</div></div>
-            <span class="shrink-0 px-2 py-1 rounded-lg text-[9px] font-black ${tone}">${status}</span>
+    function renderTestsAndMistakes() {
+      const testsGrid = document.getElementById('upcoming-tests-grid');
+      if (testsGrid) {
+        const tests = state.customTests || [];
+        testsGrid.innerHTML = tests.map(t => `
+          <div class="p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold">${t.name}</div>
+              <div class="text-[11px] font-bold text-pw-indigo dark:text-indigo-400 mt-0.5">${formatReadableDate(t.date)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${t.syllabus}</div>
+            </div>
+            <button type="button" onclick="deleteCustomTest('${t.id}')" class="text-xs text-rose-500 hover:text-rose-600 px-1.5">✕</button>
           </div>
-          ${!test.scope ? `<div class="text-[10px] text-slate-500">${scopeText}</div>` : `<div class="flex items-center justify-between text-[10px] font-black"><span>Lecture completion</span><span>${progress.percent}% · ${progress.done}/${progress.total}</span></div>
-          <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${progress.percent === 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${progress.percent}%"></div></div>
-          <div class="text-[9px] text-slate-500">${progress.mapped}/${progress.chapters} syllabus chapters matched with your lecture tracker${full ? ' · Full syllabus' : ''}</div>
-          ${missingText}
-          <details class="pt-1"><summary class="cursor-pointer text-[10px] font-extrabold text-indigo-600 dark:text-indigo-300">View test syllabus</summary><div class="mt-2 text-[10px] leading-relaxed text-slate-600 dark:text-slate-300">${scopeText}</div></details>`}
-        </article>`;
-      }).join('');
-    }
-
-    function renderUpcomingTests() {
-      const grid = document.getElementById('upcoming-tests-grid');
-      if (!grid) return;
-      const tests = [...(state.customTests || [])].sort((a, b) => a.date.localeCompare(b.date));
-      if (tests.length === 0) {
-        grid.innerHTML = `<p class="text-xs text-slate-400">No upcoming tests scheduled. Add your next Minor Test or AITS above.</p>`;
-        return;
+        `).join('') || `<p class="text-xs text-slate-400">No upcoming tests logged.</p>`;
       }
-      grid.innerHTML = tests.map(t => `
-        <div class="p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-2">
-          <div class="space-y-1">
-            <div class="text-xs font-extrabold">${t.name}</div>
-            <div class="text-[11px] font-bold text-pw-indigo dark:text-indigo-400">${formatReadableDate(t.date)}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">${t.syllabus}</div>
-          </div>
-          <button type="button" onclick="deleteCustomTest('${t.id}')" class="text-xs text-rose-500 hover:text-rose-600 px-1.5">✕</button>
-        </div>
-      `).join('');
+
+      const mistakesGrid = document.getElementById('mistakes-list-grid');
+      const badge = document.getElementById('mistakes-counter-badge');
+      const mistakes = state.mistakes || [];
+      const activeCount = mistakes.filter(m => !m.mastered).length;
+      if (badge) badge.textContent = `${activeCount} Active Errors`;
+
+      if (mistakesGrid) {
+        if (mistakes.length === 0) {
+          mistakesGrid.innerHTML = `<p class="text-xs text-slate-400 italic col-span-full">No mistakes logged yet. Add test/DPP traps above.</p>`;
+        } else {
+          mistakesGrid.innerHTML = mistakes.map(m => `
+            <div onclick="toggleMistakeMastered('${m.id}')" class="cursor-pointer p-3 rounded-2xl border transition flex items-start justify-between gap-2 ${
+              m.mastered
+                ? 'bg-emerald-500/[0.06] border-emerald-500/25 opacity-75'
+                : 'bg-rose-500/[0.05] border-rose-500/25'
+            }">
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-200/80 dark:bg-slate-800">${m.subject}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-300">${m.type}</span>
+                </div>
+                <div class="text-xs font-semibold ${m.mastered ? 'line-through text-slate-400' : ''}">${m.note}</div>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); deleteMistakeEntry('${m.id}')" class="text-xs text-slate-400 hover:text-rose-500 px-1">✕</button>
+            </div>
+          `).join('');
+        }
+      }
     }
 
     function addCustomTest(e) {
@@ -3645,227 +3222,47 @@
       document.getElementById('test-name-input').value = '';
       document.getElementById('test-syllabus-input').value = '';
       saveState();
-      renderUpcomingTests();
-      renderYakeenTestPlanner();
+      renderTestsAndMistakes();
     }
 
     function deleteCustomTest(id) {
       state.customTests = (state.customTests || []).filter(t => t.id !== id);
       saveState();
-      renderUpcomingTests();
-    }
-
-    function renderMistakeLog() {
-      const grid = document.getElementById('mistakes-list-grid');
-      const badge = document.getElementById('mistakes-counter-badge');
-      if (!grid) return;
-
-      const list = state.mistakes || [];
-      const activeCount = list.filter(m => !m.mastered).length;
-      if (badge) badge.textContent = `${activeCount} Active Errors`;
-
-      if (list.length === 0) {
-        grid.innerHTML = `<p class="col-span-full text-xs text-slate-400">No mistakes logged yet. Add test or DPP traps above.</p>`;
-        return;
-      }
-
-      grid.innerHTML = list.map(m => `
-        <div onclick="toggleMistakeMastered('${m.id}')" class="cursor-pointer p-3 rounded-2xl border transition flex items-start justify-between gap-2 ${
-          m.mastered
-            ? 'bg-emerald-500/[0.07] border-emerald-500/30 opacity-75'
-            : 'bg-rose-500/[0.05] border-rose-500/20 hover:border-rose-500/50'
-        }">
-          <div class="space-y-1 min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-200/80 dark:bg-slate-800">${m.subject}</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-300">${m.type}</span>
-              ${m.mastered ? `<span class="text-[10px] font-extrabold text-emerald-500">✓ Mastered</span>` : ''}
-            </div>
-            <p class="text-xs font-semibold ${m.mastered ? 'line-through text-slate-400' : ''}">${m.note}</p>
-          </div>
-          <button type="button" onclick="event.stopPropagation(); deleteMistakeEntry('${m.id}')" class="text-xs text-slate-400 hover:text-rose-500 px-1">✕</button>
-        </div>
-      `).join('');
+      renderTestsAndMistakes();
     }
 
     function addMistakeEntry(e) {
       e.preventDefault();
       const subject = document.getElementById('mistake-subject-input').value;
       const type = document.getElementById('mistake-type-input').value;
-      const noteInput = document.getElementById('mistake-note-input');
-      const note = noteInput.value.trim();
+      const note = document.getElementById('mistake-note-input').value.trim();
       if (!note) return;
       if (!state.mistakes) state.mistakes = [];
-      state.mistakes.unshift({ id: 'err-' + Date.now(), subject, type, note, mastered: false });
-      noteInput.value = '';
+      state.mistakes.unshift({ id: 'm-' + Date.now(), subject, type, note, mastered: false });
+      document.getElementById('mistake-note-input').value = '';
       saveState();
-      renderMistakeLog();
+      renderTestsAndMistakes();
     }
 
     function toggleMistakeMastered(id) {
-      const item = (state.mistakes || []).find(m => m.id === id);
-      if (item) {
-        item.mastered = !item.mastered;
+      const m = (state.mistakes || []).find(x => x.id === id);
+      if (m) {
+        m.mastered = !m.mastered;
         saveState();
-        renderMistakeLog();
+        renderTestsAndMistakes();
       }
     }
 
     function deleteMistakeEntry(id) {
-      state.mistakes = (state.mistakes || []).filter(m => m.id !== id);
+      state.mistakes = (state.mistakes || []).filter(x => x.id !== id);
       saveState();
-      renderMistakeLog();
-    }
-
-    /* =========================================================================
-       DAY-TO-DAY DAILY REPORT SECTION
-       ========================================================================= */
-    function openDailyEntryModal() {
-      const dateInput = document.getElementById('daily-report-date');
-      const activeDate = (dateInput && dateInput.value) || state.referenceDate || getLocalTodayISO();
-      const existing = (state.dailyReportsByDate && state.dailyReportsByDate[activeDate]) || {};
-
-      document.getElementById('daily-lectures').value = existing.lectures ?? '';
-      document.getElementById('daily-hours').value = existing.hours ?? '';
-      document.getElementById('daily-dpp').value = existing.dpp ?? '';
-      document.getElementById('daily-revision').value = existing.revision ?? '';
-      document.getElementById('daily-tests').value = existing.tests ?? '';
-      document.getElementById('daily-backlog').value = existing.backlog ?? '';
-      document.getElementById('daily-notes').value = existing.notes ?? '';
-
-      document.getElementById('daily-entry-modal').classList.remove('hidden');
-    }
-
-    function closeDailyEntryModal() {
-      document.getElementById('daily-entry-modal').classList.add('hidden');
-    }
-
-    function saveDailyReport() {
-      const dateInput = document.getElementById('daily-report-date');
-      const activeDate = (dateInput && dateInput.value) || state.referenceDate || getLocalTodayISO();
-      if (!state.dailyReportsByDate) state.dailyReportsByDate = {};
-
-      state.dailyReportsByDate[activeDate] = {
-        lectures: Math.max(0, parseFloat(document.getElementById('daily-lectures').value) || 0),
-        hours: Math.max(0, parseFloat(document.getElementById('daily-hours').value) || 0),
-        dpp: Math.max(0, parseFloat(document.getElementById('daily-dpp').value) || 0),
-        revision: Math.max(0, parseFloat(document.getElementById('daily-revision').value) || 0),
-        tests: Math.max(0, parseFloat(document.getElementById('daily-tests').value) || 0),
-        backlog: Math.max(0, parseFloat(document.getElementById('daily-backlog').value) || 0),
-        notes: (document.getElementById('daily-notes').value || '').trim()
-      };
-
-      saveState();
-      closeDailyEntryModal();
-      renderDailyReportSection();
-      showToast(`Daily report saved for ${formatReadableDate(activeDate)}`);
-    }
-
-    function renderDailyReportSection() {
-      const dateInput = document.getElementById('daily-report-date');
-      if (dateInput && !dateInput.value) {
-        dateInput.value = state.referenceDate || getLocalTodayISO();
-      }
-      const anchor = (dateInput && dateInput.value) || state.referenceDate || getLocalTodayISO();
-      if (!state.dailyReportsByDate) state.dailyReportsByDate = {};
-
-      const autoMap = {};
-      state.chapters.forEach(chap => {
-        (chap.lectures || []).forEach(lec => {
-          const dKey = lec.completedOn || lec.date;
-          if (!dKey) return;
-          if (!autoMap[dKey]) autoMap[dKey] = { lectures: 0, hours: 0, dpp: 0, backlog: 0 };
-          if (lec.done) {
-            autoMap[dKey].lectures += 1;
-            autoMap[dKey].hours += 1.75;
-            if ((lec.date || chap.startDate) < dKey) autoMap[dKey].backlog += 1;
-          }
-          if (lec.dppDone) autoMap[dKey].dpp += 1;
-        });
-      });
-
-      const last7 = [];
-      for (let offset = -6; offset <= 0; offset++) {
-        const dISO = addDaysISO(anchor, offset);
-        const manual = state.dailyReportsByDate[dISO];
-        const auto = autoMap[dISO] || { lectures: 0, hours: 0, dpp: 0, backlog: 0 };
-        const label = dISO.slice(5);
-        last7.push({
-          date: dISO,
-          label,
-          lectures: manual ? manual.lectures : auto.lectures,
-          hours: manual ? manual.hours : +auto.hours.toFixed(1),
-          dpp: manual ? manual.dpp : auto.dpp,
-          backlog: manual ? manual.backlog : auto.backlog,
-          notes: manual ? manual.notes : ''
-        });
-      }
-
-      const activeDay = last7[last7.length - 1];
-      document.getElementById('daily-total-lectures').textContent = activeDay.lectures;
-      document.getElementById('daily-total-hours').textContent = activeDay.hours;
-      document.getElementById('daily-total-dpp').textContent = activeDay.dpp;
-      document.getElementById('daily-total-backlog').textContent = activeDay.backlog;
-
-      const renderBars = (containerId, key, extraClass) => {
-        const el = document.getElementById(containerId);
-        if (!el) return;
-        const maxVal = Math.max(...last7.map(x => Number(x[key]) || 0), 1);
-        el.innerHTML = last7.map(item => {
-          const val = Number(item[key]) || 0;
-          const pct = Math.max(6, Math.round((val / maxVal) * 100));
-          return `
-            <div class="daily-bar-column">
-              <span class="daily-bar-value">${val}</span>
-              <div class="daily-bar ${extraClass}" style="height:${val === 0 ? 6 : pct}%"></div>
-              <span class="daily-bar-label">${item.label}</span>
-            </div>
-          `;
-        }).join('');
-      };
-
-      renderBars('daily-lectures-chart', 'lectures', '');
-      renderBars('daily-hours-chart', 'hours', 'hours');
-      renderBars('daily-dpp-chart', 'dpp', 'dpp');
-      renderBars('daily-backlog-chart', 'backlog', 'backlog');
-
-      const sumLecs = last7.reduce((s, x) => s + x.lectures, 0);
-      const sumHrs = +last7.reduce((s, x) => s + x.hours, 0).toFixed(1);
-      const sumDpp = last7.reduce((s, x) => s + x.dpp, 0);
-      const sumBacklog = last7.reduce((s, x) => s + x.backlog, 0);
-      const maxMix = Math.max(sumLecs, sumHrs, sumDpp, sumBacklog, 1);
-
-      const mixEl = document.getElementById('daily-mix-chart');
-      if (mixEl) {
-        const rows = [
-          { label: 'Lectures', val: sumLecs, color: '#6366f1' },
-          { label: 'Study Hours', val: sumHrs, color: '#10b981' },
-          { label: 'DPP / PYQs', val: sumDpp, color: '#f59e0b' },
-          { label: 'Backlog', val: sumBacklog, color: '#f43f5e' }
-        ];
-        mixEl.innerHTML = rows.map(r => `
-          <div class="daily-mix-row">
-            <span class="daily-mix-label">${r.label}</span>
-            <div class="daily-mix-track">
-              <div class="daily-mix-fill" style="width:${Math.round((r.val / maxMix) * 100)}%;background:${r.color}"></div>
-            </div>
-            <span class="daily-mix-value">${r.val}</span>
-          </div>
-        `).join('');
-      }
-
-      const statusEl = document.getElementById('daily-report-status');
-      if (statusEl) {
-        statusEl.textContent = activeDay.notes
-          ? `📝 ${formatReadableDate(anchor)} Note: ${activeDay.notes}`
-          : `Showing 7-day analytics anchored on ${formatReadableDate(anchor)} • Synced across devices`;
-      }
+      renderTestsAndMistakes();
     }
 
     function setSubjectFilter(sub) {
       state.subjectFilter = sub;
       document.querySelectorAll('.sub-filter-btn').forEach(btn => {
-        const active = btn.dataset.filterSub === sub;
+        const active = btn.getAttribute('data-filter-sub') === sub;
         btn.classList.toggle('bg-pw-indigo', active);
         btn.classList.toggle('text-white', active);
         btn.classList.toggle('text-slate-600', !active);
@@ -3877,112 +3274,76 @@
     function renderSyllabus() {
       const container = document.getElementById('chapters-list-container');
       if (!container) return;
-
       const filterSub = state.subjectFilter || 'All';
-      const query = (document.getElementById('chapter-search-input')?.value || '').trim().toLowerCase();
+      const q = (document.getElementById('chapter-search-input')?.value || '').trim().toLowerCase();
 
       const filtered = state.chapters.filter(chap => {
         if (filterSub !== 'All' && chap.subject !== filterSub) return false;
-        if (!query) return true;
-        return chap.name.toLowerCase().includes(query) ||
-          chap.subject.toLowerCase().includes(query) ||
-          (chap.topics || []).some(t => t.toLowerCase().includes(query));
+        if (q) {
+          const inName = chap.name.toLowerCase().includes(q);
+          const inTopics = (chap.lectures || []).some(l => (l.title || '').toLowerCase().includes(q));
+          if (!inName && !inTopics) return false;
+        }
+        return true;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="p-6 rounded-2xl bg-white dark:bg-pw-darkCard border border-slate-200 dark:border-pw-darkBorder text-center text-xs text-slate-400">No matching chapters found.</div>`;
+        container.innerHTML = `<div class="p-6 text-center rounded-2xl bg-white dark:bg-pw-darkCard border border-slate-200 dark:border-pw-darkBorder text-xs text-slate-400">No chapters match your current filter.</div>`;
         return;
       }
 
       container.innerHTML = filtered.map(chap => {
         syncChapterCountersFromLectures(chap);
         const cfg = SUBJECT_CONFIG[chap.subject] || SUBJECT_CONFIG['Physics'];
-        const done = chap.completedLectures;
-        const total = chap.lecs;
-        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-        const nextLec = getNextSerialLectureForChapter(chap);
-        const totalDpps = total;
-        const dppsSolved = chap.dppsSolved;
-        const notesCompleted = chap.notesCompleted;
-        const allDppsDone = totalDpps > 0 && dppsSolved >= totalDpps;
-        const allNotesDone = total > 0 && notesCompleted >= total;
-        const hasWatchedPending = (chap.lectures || []).some(l => l.done && (!l.dppDone || !l.notesDone));
+        const pct = chap.lecs > 0 ? Math.round((chap.completedLectures / chap.lecs) * 100) : 0;
+        const nextItem = getNextSerialLectureForChapter(chap);
 
         return `
-          <div class="bg-white dark:bg-pw-darkCard border ${hasWatchedPending ? 'border-amber-500/45' : 'border-slate-200/80 dark:border-pw-darkBorder'} rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-            <div class="space-y-1 min-w-0 flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${cfg.badgeBg}">${cfg.icon} ${chap.subject}</span>
-                <span class="text-[11px] text-slate-400 font-semibold">${formatReadableDate(chap.startDate)} → ${formatReadableDate(chap.endDate)}</span>
-                ${hasWatchedPending ? `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-300">Pending DPP / Notes</span>` : ''}
+          <div class="bg-white dark:bg-pw-darkCard border border-slate-200/80 dark:border-pw-darkBorder rounded-2xl p-4 space-y-3 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border ${cfg.badgeBg}">${cfg.icon} ${chap.subject}</span>
+                  <span class="text-[11px] font-bold text-slate-400">${formatReadableDate(chap.startDate)} → ${formatReadableDate(chap.endDate)}</span>
+                </div>
+                <h3 onclick="openChapterDetailModal('${chap.id}')" class="cursor-pointer text-sm sm:text-base font-extrabold hover:text-pw-indigo transition">
+                  ${chap.name}
+                </h3>
               </div>
-              <h3 onclick="openChapterDetailModal('${chap.id}')" class="cursor-pointer text-sm sm:text-base font-extrabold hover:text-pw-indigo transition truncate">${chap.name}</h3>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                ${nextLec ? `Next Serial: <span class="font-bold text-slate-700 dark:text-slate-200">Lec ${nextLec.lecture.number} — ${nextLec.lecture.title}</span>` : '<span class="text-emerald-500 font-bold">✓ All Lectures Completed</span>'}
+
+              <div class="flex items-center gap-2 flex-wrap">
+                ${nextItem ? `
+                  <button type="button" onclick="toggleSerialLecture('${chap.id}', ${nextItem.lecture.number})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white transition">
+                    + Watch Lec ${nextItem.lecture.number}
+                  </button>
+                ` : `<span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">✓ Completed</span>`}
+                <button type="button" onclick="openChapterDetailModal('${chap.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  Lectures (${chap.completedLectures}/${chap.lecs})
+                </button>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <div class="text-right mr-2">
-                <div class="text-xs font-black">${done} / ${total} Lecs (${pct}%)</div>
-                <div class="text-[10px] text-slate-400">DPPs: ${dppsSolved}/${totalDpps} • Notes: ${notesCompleted}/${total}</div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full ${cfg.barClass} rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-3">
+                <span class="font-bold text-slate-600 dark:text-slate-300">Lecs: ${chap.completedLectures}/${chap.lecs}</span>
+                <span class="font-bold text-cyan-600 dark:text-cyan-400">DPPs: ${chap.dppsSolved}/${chap.lecs}</span>
+                <span class="font-bold text-amber-600 dark:text-amber-400">Notes: ${chap.notesCompleted}/${chap.lecs}</span>
               </div>
-
-              ${nextLec ? `
-                <button type="button" onclick="toggleSerialLecture('${chap.id}', ${nextLec.lecture.number})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-pw-indigo hover:bg-pw-indigoDark text-white transition">
-                  ✓ Lec ${nextLec.lecture.number}
-                </button>
-              ` : ''}
-
-              <button type="button" onclick="incrementChapterDpp('${chap.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold ${allDppsDone ? 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'} transition">
-                ${allDppsDone ? '✓ All DPPs' : `DPP ${dppsSolved}/${totalDpps}`}
-              </button>
-
-              <button type="button" onclick="toggleChapterNotes('${chap.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold ${allNotesDone ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'} transition">
-                ${allNotesDone ? '✓ All Notes' : `Notes ${notesCompleted}/${total}`}
-              </button>
-
-              <button type="button" onclick="toggleChapterNcert('${chap.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold ${chap.ncertDone ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'} transition">
-                ${chap.ncertDone ? '✓ NCERT' : 'NCERT'}
-              </button>
-
-              <button type="button" onclick="openChapterDetailModal('${chap.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-                Lectures
+              <button type="button" onclick="toggleChapterNcert('${chap.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition ${
+                chap.ncertDone
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+              }">
+                ${chap.ncertDone ? '✓ NCERT Done' : 'Mark NCERT Done'}
               </button>
             </div>
           </div>
         `;
       }).join('');
-    }
-
-    function incrementChapterDpp(chapId) {
-      const chap = state.chapters.find(c => c.id === chapId);
-      if (!chap) return;
-      syncChapterCountersFromLectures(chap);
-      const nextUndone = (chap.lectures || []).find(l => !l.dppDone);
-      if (nextUndone) {
-        nextUndone.dppDone = true;
-      } else {
-        (chap.lectures || []).forEach(l => { l.dppDone = false; });
-      }
-      syncChapterCountersFromLectures(chap);
-      saveState();
-      renderAll();
-    }
-
-    function toggleChapterNotes(chapId) {
-      const chap = state.chapters.find(c => c.id === chapId);
-      if (!chap) return;
-      syncChapterCountersFromLectures(chap);
-      const nextUndone = (chap.lectures || []).find(l => !l.notesDone);
-      if (nextUndone) {
-        nextUndone.notesDone = true;
-      } else {
-        (chap.lectures || []).forEach(l => { l.notesDone = false; });
-      }
-      syncChapterCountersFromLectures(chap);
-      saveState();
-      renderAll();
     }
 
     function toggleChapterNcert(chapId) {
@@ -3991,6 +3352,7 @@
       chap.ncertDone = !chap.ncertDone;
       saveState();
       renderAll();
+      if (activeModalChapterId === chapId) openChapterDetailModal(chapId);
     }
 
     function openChapterDetailModal(chapId) {
@@ -4001,55 +3363,55 @@
       const cfg = SUBJECT_CONFIG[chap.subject] || SUBJECT_CONFIG['Physics'];
 
       document.getElementById('detail-modal-badges').innerHTML = `
-        <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${cfg.badgeBg}">${cfg.icon} ${chap.subject}</span>
-        <span class="text-[11px] text-slate-400 font-bold">${chap.completedLectures}/${chap.lecs} Lecs • ${chap.dppsSolved}/${chap.lecs} DPPs • ${chap.notesCompleted}/${chap.lecs} Notes</span>
+        <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border ${cfg.badgeBg}">${cfg.icon} ${chap.subject}</span>
+        <span class="text-[11px] font-bold text-slate-400">${chap.completedLectures}/${chap.lecs} Watched • ${chap.dppsSolved}/${chap.lecs} DPPs • ${chap.notesCompleted}/${chap.lecs} Notes</span>
       `;
       document.getElementById('detail-modal-title').textContent = chap.name;
-      document.getElementById('detail-modal-subtitle').textContent = `Faculty: ${state.faculties[chap.subject] || cfg.defaultFaculty} • ${formatReadableDate(chap.startDate)} to ${formatReadableDate(chap.endDate)}`;
+      document.getElementById('detail-modal-subtitle').textContent = `${state.faculties[chap.subject] || cfg.defaultFaculty} • ${formatReadableDate(chap.startDate)} to ${formatReadableDate(chap.endDate)}`;
 
       const body = document.getElementById('detail-modal-body');
-      body.innerHTML = (chap.lectures || []).map(lec => {
-        const needsWork = lec.done && (!lec.dppDone || !lec.notesDone);
-        return `
-          <div class="p-3 rounded-xl border ${lec.done ? (needsWork ? 'bg-amber-500/[0.06] border-amber-500/35' : 'bg-emerald-500/[0.07] border-emerald-500/30') : 'bg-slate-50 dark:bg-slate-900/75 border-slate-200/80 dark:border-slate-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <label class="flex items-center gap-3 cursor-pointer min-w-0 flex-1">
-              <input type="checkbox" ${lec.done ? 'checked' : ''} onchange="toggleLectureInModal('${chap.id}', ${lec.number})" class="h-4 w-4 rounded accent-pw-indigo" />
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold ${lec.done ? 'line-through text-slate-400' : ''}">Lecture ${lec.number}: ${lec.title}</div>
-                <div class="text-[10px] text-slate-400">Scheduled: ${formatReadableDate(lec.date)}</div>
-              </div>
-            </label>
-            <div class="flex items-center gap-3 shrink-0 pl-7 sm:pl-0">
-              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
-                <input type="checkbox" ${lec.dppDone ? 'checked' : ''} onchange="toggleLectureSubItemInModal('${chap.id}', ${lec.number}, 'dppDone')" class="h-3.5 w-3.5 rounded accent-cyan-500 cursor-pointer" />
-                <span>DPP ${lec.number}</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
-                <input type="checkbox" ${lec.notesDone ? 'checked' : ''} onchange="toggleLectureSubItemInModal('${chap.id}', ${lec.number}, 'notesDone')" class="h-3.5 w-3.5 rounded accent-amber-500 cursor-pointer" />
-                <span>Notes ${lec.number}</span>
-              </label>
+      body.innerHTML = (chap.lectures || []).map(lec => `
+        <div class="p-3 rounded-xl border transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+          lec.done
+            ? 'bg-emerald-500/[0.06] border-emerald-500/25'
+            : 'bg-slate-50/80 dark:bg-slate-900/70 border-slate-200/80 dark:border-slate-800'
+        }">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold ${lec.done ? 'text-emerald-600 dark:text-emerald-300' : ''}">
+              Lec ${lec.number}: ${lec.title}
             </div>
+            <div class="text-[10px] text-slate-400">Batch Date: ${formatReadableDate(lec.date)}</div>
           </div>
-        `;
-      }).join('');
+          <div class="flex items-center gap-3 shrink-0">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer">
+              <input type="checkbox" ${lec.done ? 'checked' : ''} onchange="handleModalItemToggle('${chap.id}', ${lec.number}, 'done')" class="h-3.5 w-3.5 rounded accent-pw-indigo" />
+              <span>Watched</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer">
+              <input type="checkbox" ${lec.dppDone ? 'checked' : ''} onchange="handleModalItemToggle('${chap.id}', ${lec.number}, 'dppDone')" class="h-3.5 w-3.5 rounded accent-cyan-500" />
+              <span>DPP</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer">
+              <input type="checkbox" ${lec.notesDone ? 'checked' : ''} onchange="handleModalItemToggle('${chap.id}', ${lec.number}, 'notesDone')" class="h-3.5 w-3.5 rounded accent-amber-500" />
+              <span>Notes</span>
+            </label>
+          </div>
+        </div>
+      `).join('');
 
       const ncertBtn = document.getElementById('detail-modal-ncert-btn');
       ncertBtn.textContent = chap.ncertDone ? '✓ NCERT Completed' : 'Mark NCERT Done';
-      ncertBtn.onclick = () => {
-        toggleChapterNcert(chap.id);
-        openChapterDetailModal(chap.id);
-      };
+      ncertBtn.onclick = () => toggleChapterNcert(chap.id);
 
       const markAllBtn = document.getElementById('detail-modal-mark-all-btn');
-      const allDone = chap.completedLectures === chap.lecs;
-      markAllBtn.textContent = allDone ? 'Unmark All Lectures' : 'Mark All Lectures Done';
       markAllBtn.onclick = () => {
-        const targetState = !allDone;
         chap.lectures.forEach(l => {
-          l.done = targetState;
-          if (targetState) l.completedOn = state.referenceDate;
-          else delete l.completedOn;
+          l.done = true;
+          l.dppDone = true;
+          l.notesDone = true;
+          if (!l.completedOn) l.completedOn = state.referenceDate;
         });
+        chap.ncertDone = true;
         syncChapterCountersFromLectures(chap);
         saveState();
         renderAll();
@@ -4061,12 +3423,7 @@
       modal.classList.add('flex');
     }
 
-    function toggleLectureInModal(chapId, lecNum) {
-      toggleSerialLecture(chapId, lecNum);
-      openChapterDetailModal(chapId);
-    }
-
-    function toggleLectureSubItemInModal(chapId, lecNum, field) {
+    function handleModalItemToggle(chapId, lecNum, field) {
       toggleLectureSubItem(chapId, lecNum, field);
       openChapterDetailModal(chapId);
     }
@@ -4095,6 +3452,7 @@
       const subject = document.getElementById('new-chap-subject').value;
       const name = document.getElementById('new-chap-name').value.trim();
       const lecs = Math.max(1, Math.min(40, parseInt(document.getElementById('new-chap-lecs').value, 10) || 4));
+      const dpps = Math.max(0, Math.min(40, parseInt(document.getElementById('new-chap-dpps').value, 10) || lecs));
       if (!name) return;
 
       const seed = {
@@ -4104,34 +3462,34 @@
         startDate: state.referenceDate,
         endDate: addDaysISO(state.referenceDate, lecs),
         lecs,
-        dpps: lecs,
+        topics: Array.from({ length: lecs }, (_, i) => `${name} — Lecture ${i + 1}`)
+      };
+      const chapObj = {
+        ...seed,
+        dpps,
         completedLectures: 0,
         dppsSolved: 0,
         notesCompleted: 0,
         notesDone: false,
         ncertDone: false,
-        topics: Array.from({ length: lecs }, (_, i) => `${name} — Part ${i + 1}`)
+        lectures: buildLecturesForChapter(seed)
       };
-      seed.lectures = buildLecturesForChapter(seed);
-      state.chapters.push(seed);
+      syncChapterCountersFromLectures(chapObj);
+      state.chapters.push(chapObj);
       document.getElementById('new-chap-name').value = '';
-      saveState();
       closeImportModal();
+      saveState();
       renderAll();
-      showToast(`Added "${name}" to ${subject}`);
+      showToast(`Added custom chapter: ${name}`);
     }
 
     function populateSettingsForm() {
-      const maxLecsEl = document.getElementById('cfg-max-lecs');
-      const speedEl = document.getElementById('cfg-playback-speed');
-      const bufferEl = document.getElementById('cfg-note-buffer');
-      if (maxLecsEl) maxLecsEl.value = String(state.config.maxLecturesPerDay || 4.5);
-      if (speedEl) speedEl.value = String(state.config.playbackSpeed || 1.25);
-      if (bufferEl) bufferEl.value = String(state.config.noteBufferMins ?? 25);
-
+      document.getElementById('cfg-max-lecs').value = String(state.config.maxLecturesPerDay || 4.5);
+      document.getElementById('cfg-playback-speed').value = String(state.config.playbackSpeed || 1.25);
+      document.getElementById('cfg-note-buffer').value = String(state.config.noteBufferMins ?? 25);
       document.querySelectorAll('[data-faculty-sub]').forEach(inp => {
-        const sub = inp.dataset.facultySub;
-        inp.value = state.faculties[sub] || SUBJECT_CONFIG[sub]?.defaultFaculty || '';
+        const sub = inp.getAttribute('data-faculty-sub');
+        inp.value = state.faculties[sub] || '';
       });
     }
 
@@ -4139,19 +3497,16 @@
       e.preventDefault();
       state.config.maxLecturesPerDay = parseFloat(document.getElementById('cfg-max-lecs').value) || 4.5;
       state.config.playbackSpeed = parseFloat(document.getElementById('cfg-playback-speed').value) || 1.25;
-      state.config.noteBufferMins = Math.max(0, parseInt(document.getElementById('cfg-note-buffer').value, 10) || 0);
-
+      state.config.noteBufferMins = parseInt(document.getElementById('cfg-note-buffer').value, 10) || 25;
       document.querySelectorAll('[data-faculty-sub]').forEach(inp => {
-        const sub = inp.dataset.facultySub;
-        if (inp.value.trim()) state.faculties[sub] = inp.value.trim();
+        const sub = inp.getAttribute('data-faculty-sub');
+        state.faculties[sub] = inp.value.trim() || SUBJECT_CONFIG[sub].defaultFaculty;
       });
-
-      if (state.dailyLockedQueues) delete state.dailyLockedQueues[state.referenceDate];
-      if (state.timetablesByDate) delete state.timetablesByDate[`day-${state.referenceDate}`];
-
+      if (!state.dailyLockedQueues) state.dailyLockedQueues = {};
+      delete state.dailyLockedQueues[state.referenceDate];
       saveState();
       renderAll();
-      showToast('Settings saved & schedule recalculated');
+      showToast('Settings saved & daily serial target updated');
     }
 
     function openConfirmModal(title, message, onConfirm) {
@@ -4172,42 +3527,13 @@
 
     document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
     document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-      if (typeof confirmCallback === 'function') confirmCallback();
+      const cb = confirmCallback;
       closeConfirmModal();
+      if (typeof cb === 'function') cb();
     });
 
-    function confirmResetAll() {
-      openConfirmModal(
-        'Reset All IQRA Progress?',
-        'This clears all completed lectures, DPPs, NCERT marks, custom tasks, and mistakes back to a fresh start.',
-        () => {
-          state = createFreshState();
-          saveState();
-          renderAll();
-          showToast('All progress reset');
-        }
-      );
-    }
-
-    function applySampleProgress() {
-      state.chapters.forEach((chap, idx) => {
-        if (idx % 5 === 0) {
-          chap.lectures.forEach((l, li) => {
-            l.done = li < Math.min(3, chap.lecs);
-            l.dppDone = li < Math.min(2, chap.lecs);
-            l.notesDone = li < Math.min(2, chap.lecs);
-            if (l.done) l.completedOn = state.referenceDate;
-          });
-          chap.ncertDone = true;
-          syncChapterCountersFromLectures(chap);
-        }
-      });
-      saveState();
-      renderAll();
-      showToast('Loaded sample progress snapshot');
-    }
-
     function openBackupModal() {
+      document.getElementById('backup-json-textarea').value = JSON.stringify(state, null, 2);
       const modal = document.getElementById('backup-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -4220,29 +3546,32 @@
     }
 
     function exportProgressJSON() {
-      const ta = document.getElementById('backup-json-textarea');
+      const textarea = document.getElementById('backup-json-textarea');
       const jsonStr = JSON.stringify(state, null, 2);
-      ta.value = jsonStr;
-      ta.select();
+      textarea.value = jsonStr;
+      textarea.select();
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(jsonStr)
-          .then(() => showToast('JSON snapshot copied to clipboard'))
-          .catch(() => showToast('Snapshot generated in box below'));
+        navigator.clipboard.writeText(jsonStr).then(() => {
+          showToast('JSON backup copied to clipboard!');
+        }).catch(() => {
+          try { document.execCommand('copy'); } catch (err) {}
+          showToast('JSON backup copied to clipboard!');
+        });
       } else {
-        showToast('Snapshot generated in box below');
+        try { document.execCommand('copy'); } catch (err) {}
+        showToast('JSON backup copied to clipboard!');
       }
     }
 
     function downloadProgressFile() {
-      const jsonStr = JSON.stringify(state, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `iqra-neet-2027-backup-${state.referenceDate}.json`;
+      a.download = `iqra-neet-2027-backup-${getLocalTodayISO()}.json`;
       document.body.appendChild(a);
       a.click();
-      a.remove();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('Downloaded JSON backup file');
     }
@@ -4253,522 +3582,222 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed.chapters) || parsed.chapters.length === 0) {
-          showToast('Invalid backup format');
+          showToast('Invalid JSON: missing chapters array.');
           return;
         }
-        parsed.chapters.forEach(syncChapterCountersFromLectures);
         state = { ...createFreshState(), ...parsed };
+        state.chapters.forEach(syncChapterCountersFromLectures);
         saveState();
         applyThemeClass();
         renderAll();
         closeBackupModal();
-        showToast('Backup restored successfully');
+        showToast('Progress restored from JSON backup!');
       } catch (err) {
-        showToast('Could not parse JSON backup');
+        showToast('Failed to parse JSON backup.');
       }
     }
 
-    /* =========================================================================
-       IQRA SMART TIMETABLE PLANNER MODULE
-       ========================================================================= */
-    const IQRA_PLANNER = (() => {
-      const SLOTS = [
-        { label: '06:30 – 08:30', start: '06:30', end: '08:30' },
-        { label: '09:00 – 11:00', start: '09:00', end: '11:00' },
-        { label: '11:30 – 01:30', start: '11:30', end: '13:30' },
-        { label: '03:00 – 05:00', start: '15:00', end: '17:00' },
-        { label: '05:30 – 07:00', start: '17:30', end: '19:00' },
-        { label: '07:30 – 09:00', start: '19:30', end: '21:00' },
-        { label: '09:30 – 11:00', start: '21:30', end: '23:00' }
-      ];
-
-      let mode = 'today';
-      let selectedDate = null;
-
-      function ensureStore() {
-        if (!state.smartPlannerPlans) state.smartPlannerPlans = {};
-        const liveToday = getLocalTodayISO();
-        state.referenceDate = liveToday;
-        if (!selectedDate) {
-          selectedDate = liveToday;
-        } else if (mode === 'today' && selectedDate !== liveToday) {
-          selectedDate = liveToday;
-        } else if (mode === 'tomorrow') {
-          selectedDate = addDaysISO(liveToday, 1);
-        } else if (mode === 'next') {
-          selectedDate = computeTargetDate('next');
-        }
-      }
-
-      function syncWithLiveDate(liveToday) {
-        const todayStr = liveToday || getLocalTodayISO();
-        state.referenceDate = todayStr;
-        if (mode === 'today') {
-          selectedDate = todayStr;
-        } else if (mode === 'tomorrow') {
-          selectedDate = addDaysISO(todayStr, 1);
-        } else if (mode === 'next') {
-          selectedDate = computeTargetDate('next');
-        }
-      }
-
-      function computeTargetDate(m) {
-        const base = getLocalTodayISO();
-        state.referenceDate = base;
-        if (m === 'today') return base;
-        if (m === 'tomorrow') return addDaysISO(base, 1);
-        if (m === 'next') {
-          for (let i = 1; i <= 14; i++) {
-            const candidate = addDaysISO(base, i);
-            const hasPlan = Array.isArray(state.smartPlannerPlans?.[candidate]?.blocks) && state.smartPlannerPlans[candidate].blocks.length > 0;
-            if (!hasPlan) return candidate;
-          }
-          return addDaysISO(base, 1);
-        }
-        return selectedDate || base;
-      }
-
-      function getChaptersForSubject(sub) {
-        return state.chapters.filter(c => c.subject === sub);
-      }
-
-      function getNextPendingLecture(sub, preferredChapId = null) {
-        const chaps = getChaptersForSubject(sub);
-        if (preferredChapId) {
-          const targetChap = chaps.find(c => c.id === preferredChapId);
-          if (targetChap) {
-            syncChapterCountersFromLectures(targetChap);
-            const lec = (targetChap.lectures || []).find(l => !l.done);
-            if (lec) return { chapter: targetChap, lecture: lec };
-          }
-        }
-        for (const chap of chaps) {
-          syncChapterCountersFromLectures(chap);
-          const lec = (chap.lectures || []).find(l => !l.done);
-          if (lec) return { chapter: chap, lecture: lec };
-        }
-        return chaps[0] ? { chapter: chaps[0], lecture: (chaps[0].lectures || [])[0] || null } : null;
-      }
-
-      function populateSlots() {
-        const sel = document.getElementById('planner-slot');
-        if (!sel) return;
-        const prev = sel.value;
-        sel.innerHTML = SLOTS.map(s => `<option value="${s.label}">${s.label}</option>`).join('');
-        if (prev && SLOTS.some(s => s.label === prev)) sel.value = prev;
-      }
-
-      function populateChapters(preferredChapId = null) {
-        const subEl = document.getElementById('planner-subject');
-        const chapEl = document.getElementById('planner-chapter');
-        if (!subEl || !chapEl) return;
-        const chaps = getChaptersForSubject(subEl.value);
-        chapEl.innerHTML = chaps.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-        if (preferredChapId && chaps.some(c => c.id === preferredChapId)) {
-          chapEl.value = preferredChapId;
-        } else {
-          const next = getNextPendingLecture(subEl.value);
-          if (next?.chapter) chapEl.value = next.chapter.id;
-        }
-      }
-
-      function populateItems(preferredLecNum = null) {
-        const typeEl = document.getElementById('planner-task-type');
-        const chapEl = document.getElementById('planner-chapter');
-        const itemEl = document.getElementById('planner-item');
-        const labelEl = document.getElementById('planner-item-label');
-        const chapWrap = document.getElementById('planner-chapter-wrap');
-        const itemWrap = document.getElementById('planner-item-wrap');
-        if (!typeEl || !chapEl || !itemEl) return;
-
-        const tType = typeEl.value;
-        if (tType === 'test') {
-          if (chapWrap) chapWrap.classList.add('hidden');
-          if (itemWrap) itemWrap.classList.add('hidden');
-          return;
-        }
-        if (chapWrap) chapWrap.classList.remove('hidden');
-        if (itemWrap) itemWrap.classList.remove('hidden');
-
-        const chap = state.chapters.find(c => c.id === chapEl.value);
-        if (!chap) {
-          itemEl.innerHTML = '';
-          return;
-        }
-        syncChapterCountersFromLectures(chap);
-
-        if (labelEl) {
-          labelEl.textContent = tType === 'lecture'
-            ? '5. Pending Lecture'
-            : tType === 'dpp'
-              ? '5. DPP Set'
-              : tType === 'notes'
-                ? '5. Notes Set'
-                : '5. Focus Topic';
-        }
-
-        const lecs = chap.lectures || [];
-        itemEl.innerHTML = lecs.map(l => {
-          const status = tType === 'lecture'
-            ? (l.done ? ' [Done]' : ' [Pending]')
-            : tType === 'dpp'
-              ? (l.dppDone ? ' [Solved]' : ' [Pending]')
-              : tType === 'notes'
-                ? (l.notesDone ? ' [Ready]' : ' [Pending]')
-                : '';
-          return `<option value="${l.number}">L${l.number}: ${l.title}${status}</option>`;
-        }).join('');
-
-        if (preferredLecNum && lecs.some(l => l.number === Number(preferredLecNum))) {
-          itemEl.value = String(preferredLecNum);
-        } else if (tType === 'lecture') {
-          const nextUndone = lecs.find(l => !l.done);
-          if (nextUndone) itemEl.value = String(nextUndone.number);
-        } else if (tType === 'dpp') {
-          const nextDpp = lecs.find(l => !l.dppDone);
-          if (nextDpp) itemEl.value = String(nextDpp.number);
-        } else if (tType === 'notes') {
-          const nextNotes = lecs.find(l => !l.notesDone);
-          if (nextNotes) itemEl.value = String(nextNotes.number);
-        }
-      }
-
-      function buildCurrentBlockSpec() {
-        const slotVal = document.getElementById('planner-slot')?.value || SLOTS[0].label;
-        const slotObj = SLOTS.find(s => s.label === slotVal) || SLOTS[0];
-        const sub = document.getElementById('planner-subject')?.value || 'Physics';
-        const tType = document.getElementById('planner-task-type')?.value || 'lecture';
-        const chap = state.chapters.find(c => c.id === document.getElementById('planner-chapter')?.value);
-        const lecNum = parseInt(document.getElementById('planner-item')?.value || '1', 10) || 1;
-        const lec = chap?.lectures?.find(l => l.number === lecNum);
-        const dur = parseInt(document.getElementById('planner-duration')?.value || '60', 10) || 60;
-
-        const typeLabels = {
-          lecture: '🎥 Watch Lecture',
-          dpp: '📝 Solve DPP',
-          notes: '📒 Notes',
-          ncert: '📖 NCERT',
-          practice: '🎯 PYQs',
-          revision: '🔁 Revision',
-          test: '📊 Mini Test'
-        };
-
-        let title = `${typeLabels[tType] || 'Study'} • ${sub}`;
-        if (tType === 'test') {
-          title = `📊 ${sub} Mini Test & Error Analysis`;
-        } else if (chap) {
-          title = `${typeLabels[tType]} • ${chap.name} (L${lecNum}${lec?.title ? ': ' + lec.title : ''})`;
-        }
-
-        return {
-          id: 'sp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          time: slotObj.label,
-          startTime: slotObj.start,
-          endTime: slotObj.end,
-          durationMins: dur,
-          subject: sub,
-          taskType: tType,
-          chapterId: chap?.id || null,
-          lecNumber: tType === 'test' ? null : lecNum,
-          title,
-          tag: tType === 'dpp' || tType === 'practice' || tType === 'test' ? 'Practice' : tType === 'revision' ? 'Revision' : 'Study',
-          priority: tType === 'lecture' || tType === 'test' ? 'High' : 'Medium',
-          done: false,
-          dppDone: false,
-          notesDone: false
-        };
-      }
-
-      function refresh() {
-        ensureStore();
-        ['today', 'tomorrow', 'next'].forEach(m => {
-          const btn = document.getElementById('planner-btn-' + m);
-          if (!btn) return;
-          const active = mode === m;
-          btn.className = active
-            ? 'px-3 py-2 rounded-xl bg-pw-indigo text-white text-[11px] font-black transition'
-            : 'px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-black transition';
-        });
-
-        const dateInp = document.getElementById('planner-date-input');
-        if (dateInp) {
-          if (mode === 'custom') dateInp.classList.remove('hidden');
-          dateInp.value = selectedDate;
-        }
-
-        const dateLabel = document.getElementById('planner-date-label');
-        if (dateLabel) {
-          const implemented = Boolean(state.smartPlannerPlans[selectedDate]?.implemented);
-          dateLabel.textContent = `${formatReadableDate(selectedDate)}${implemented ? ' • Implemented' : ' • Draft'}`;
-        }
-
-        const spec = buildCurrentBlockSpec();
-        const previewEl = document.getElementById('planner-preview');
-        if (previewEl) {
-          previewEl.innerHTML = `<span class="text-pw-indigo dark:text-indigo-400">Preview:</span> ${spec.time} (${spec.durationMins}m) → <strong>${spec.title}</strong>`;
-        }
-
-        const dayPlan = state.smartPlannerPlans[selectedDate] || { blocks: [], implemented: false };
-        const blocks = dayPlan.blocks || [];
-        const countEl = document.getElementById('planner-count');
-        if (countEl) countEl.textContent = `${blocks.length} ${blocks.length === 1 ? 'block' : 'blocks'}`;
-
-        const blocksEl = document.getElementById('planner-blocks');
-        if (blocksEl) {
-          if (blocks.length === 0) {
-            blocksEl.innerHTML = `<div class="text-[11px] text-slate-400 italic py-1">No blocks added for ${formatReadableDate(selectedDate)} yet. Click "+ Add to Day Plan" or "Add Break".</div>`;
-          } else {
-            blocksEl.innerHTML = blocks.map((b, idx) => `
-              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-black text-pw-indigo dark:text-indigo-400">${b.time}</span>
-                    <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-slate-200/80 dark:bg-slate-800">${b.durationMins}m</span>
-                    <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">${b.subject}</span>
-                  </div>
-                  <div class="text-xs font-bold truncate mt-0.5">${idx + 1}. ${b.title}</div>
-                </div>
-                <button type="button" onclick="IQRA_PLANNER.removeBlock('${b.id}')" class="text-xs text-rose-500 hover:text-rose-600 px-1.5">✕</button>
-              </div>
-            `).join('');
-          }
-        }
-
-        const daysStrip = document.getElementById('planner-days');
-        if (daysStrip) {
-          const base = getLocalTodayISO();
-          const pills = [];
-          for (let i = 0; i < 14; i++) {
-            const dISO = addDaysISO(base, i);
-            const p = state.smartPlannerPlans[dISO];
-            const bLen = p?.blocks?.length || 0;
-            const isSel = dISO === selectedDate;
-            const [y, m, d] = dISO.split('-').map(Number);
-            const shortLabel = new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-            pills.push(`
-              <button type="button" onclick="IQRA_PLANNER.selectDate('${dISO}')" class="px-2.5 py-1.5 rounded-xl text-left shrink-0 border transition ${
-                isSel
-                  ? 'bg-pw-indigo text-white border-pw-indigo'
-                  : bLen > 0
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-slate-800 dark:text-slate-100'
-                    : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-              }">
-                <div class="text-[10px] font-black">${shortLabel}</div>
-                <div class="text-[9px] font-bold opacity-80">${bLen > 0 ? `${bLen} blocks` : 'Empty'}</div>
-              </button>
-            `);
-          }
-          daysStrip.innerHTML = pills.join('');
-        }
-      }
-
-      function setDay(m) {
-        mode = m;
-        selectedDate = computeTargetDate(m);
-        refresh();
-      }
-
-      function selectDate(dISO) {
-        mode = 'custom';
-        selectedDate = dISO;
-        refresh();
-      }
-
-      function onCustomDateChange() {
-        const val = document.getElementById('planner-date-input')?.value;
-        if (val) {
-          mode = 'custom';
-          selectedDate = val;
-          refresh();
-        }
-      }
-
-      function onSubjectChange() {
-        populateChapters(null);
-        populateItems(null);
-        refresh();
-      }
-
-      function onTaskTypeChange() {
-        populateItems(null);
-        refresh();
-      }
-
-      function onChapterChange() {
-        populateItems(null);
-        refresh();
-      }
-
-      function nextSuggestion() {
-        const subEl = document.getElementById('planner-subject');
-        const typeEl = document.getElementById('planner-task-type');
-        if (!subEl) return;
-        const sub = subEl.value;
-        const next = getNextPendingLecture(sub);
-        if (next?.chapter) {
-          populateChapters(next.chapter.id);
-          if (typeEl && typeEl.value === 'test') typeEl.value = 'lecture';
-          populateItems(next.lecture?.number || 1);
-        }
-        refresh();
-        showToast(`Loaded next pending ${sub} suggestion`);
-      }
-
-      function add() {
-        ensureStore();
-        const spec = buildCurrentBlockSpec();
-        if (!state.smartPlannerPlans[selectedDate]) {
-          state.smartPlannerPlans[selectedDate] = { blocks: [], implemented: false };
-        }
-        state.smartPlannerPlans[selectedDate].blocks.push(spec);
-        saveState();
-        refresh();
-        showToast(`Added block to ${formatReadableDate(selectedDate)}`);
-      }
-
-      function addBreak() {
-        ensureStore();
-        const slotVal = document.getElementById('planner-slot')?.value || SLOTS[0].label;
-        const slotObj = SLOTS.find(s => s.label === slotVal) || SLOTS[0];
-        if (!state.smartPlannerPlans[selectedDate]) {
-          state.smartPlannerPlans[selectedDate] = { blocks: [], implemented: false };
-        }
-        state.smartPlannerPlans[selectedDate].blocks.push({
-          id: 'sp-brk-' + Date.now(),
-          time: slotObj.label,
-          startTime: slotObj.start,
-          endTime: slotObj.end,
-          durationMins: 20,
-          subject: 'Break',
-          taskType: 'break',
-          title: '☕ Power Nap / Salah / Hydration Break',
-          tag: 'Break',
-          priority: 'Low',
-          done: false,
-          dppDone: false,
-          notesDone: false
-        });
-        saveState();
-        refresh();
-      }
-
-      function removeBlock(blockId) {
-        ensureStore();
-        if (!state.smartPlannerPlans[selectedDate]) return;
-        state.smartPlannerPlans[selectedDate].blocks = (state.smartPlannerPlans[selectedDate].blocks || []).filter(b => b.id !== blockId);
-        saveState();
-        refresh();
-      }
-
-      function clear() {
-        ensureStore();
-        state.smartPlannerPlans[selectedDate] = { blocks: [], implemented: false };
-        saveState();
-        refresh();
-        showToast('Cleared day plan preview');
-      }
-
-      function implement() {
-        ensureStore();
-        const plan = state.smartPlannerPlans[selectedDate];
-        if (!plan || !Array.isArray(plan.blocks) || plan.blocks.length === 0) {
-          showToast('Add at least one block before implementing');
-          return;
-        }
-        plan.implemented = true;
-        if (!state.timetablesByDate) state.timetablesByDate = {};
-        const ttKey = selectedDate === state.referenceDate ? `day-${state.referenceDate}` : `plan-${selectedDate}`;
-        state.timetablesByDate[ttKey] = plan.blocks.map(b => ({ ...b }));
-        saveState();
-        refresh();
-        renderTimetable();
-        renderTopTimeslotRadar();
-        showToast(`Implemented ${plan.blocks.length} blocks for ${formatReadableDate(selectedDate)}`);
-      }
-
-      function autoPlan() {
-        ensureStore();
-        const base = getLocalTodayISO();
-        let addedDays = 0;
-        for (let i = 0; i < 14; i++) {
-          const dISO = addDaysISO(base, i);
-          const existing = state.smartPlannerPlans[dISO]?.blocks || [];
-          if (existing.length > 0) continue;
-          if (isSundayISO(dISO)) {
-            state.smartPlannerPlans[dISO] = {
-              implemented: false,
-              blocks: [
-                { id: `auto-${dISO}-1`, time: '09:30 – 12:50', startTime: '09:30', endTime: '12:50', durationMins: 200, subject: 'Test', taskType: 'test', title: '📊 Sunday Cumulative Mock Test & OMR', tag: 'Practice', priority: 'High', done: false, dppDone: false, notesDone: false },
-                { id: `auto-${dISO}-2`, time: '14:30 – 17:00', startTime: '14:30', endTime: '17:00', durationMins: 150, subject: 'Revision', taskType: 'revision', title: '🔁 Weekly Mistake Notebook & Formula Recap', tag: 'Revision', priority: 'High', done: false, dppDone: false, notesDone: false }
-              ]
-            };
-            addedDays++;
-            continue;
-          }
-          const blocks = [];
-          SUBJECT_ORDER.slice(0, 4).forEach((sub, idx) => {
-            const next = getNextPendingLecture(sub);
-            const slotObj = SLOTS[idx] || SLOTS[0];
-            if (next?.chapter && next?.lecture) {
-              blocks.push({
-                id: `auto-${dISO}-${idx}`,
-                time: slotObj.label,
-                startTime: slotObj.start,
-                endTime: slotObj.end,
-                durationMins: 105,
-                subject: sub,
-                taskType: 'lecture',
-                chapterId: next.chapter.id,
-                lecNumber: next.lecture.number,
-                title: `🎥 Watch Lecture • ${next.chapter.name} (L${next.lecture.number}: ${next.lecture.title})`,
-                tag: 'Study',
-                priority: 'High',
-                done: false,
-                dppDone: false,
-                notesDone: false
+    function applySampleProgress() {
+      openConfirmModal(
+        'Load Realistic Sample Progress?',
+        'This marks initial Botany, Zoology, Physics & Physical Chemistry chapters as completed so you can preview live analytics.',
+        () => {
+          const sampleIds = ['bot-1', 'bot-2', 'zoo-1', 'phy-1', 'pchem-1'];
+          state.chapters.forEach(chap => {
+            if (sampleIds.includes(chap.id)) {
+              chap.lectures.forEach((l, idx) => {
+                l.done = true;
+                l.dppDone = idx % 3 !== 2;
+                l.notesDone = idx % 2 === 0;
+                l.completedOn = addDaysISO(state.referenceDate, -(idx % 10));
               });
+              chap.ncertDone = chap.subject === 'Botany' || chap.subject === 'Zoology';
+              syncChapterCountersFromLectures(chap);
             }
           });
-          if (blocks.length > 0) {
-            state.smartPlannerPlans[dISO] = { blocks, implemented: false };
-            addedDays++;
-          }
+          if (!state.dailyLockedQueues) state.dailyLockedQueues = {};
+          delete state.dailyLockedQueues[state.referenceDate];
+          saveState();
+          renderAll();
+          showToast('Sample progress loaded!');
         }
-        saveState();
-        refresh();
-        showToast(addedDays > 0 ? `Auto-planned ${addedDays} open days` : 'All 14 days already have planned blocks');
-      }
+      );
+    }
 
-      function init() {
-        ensureStore();
-        populateSlots();
-        populateChapters();
-        populateItems();
-        refresh();
-      }
+    function confirmResetAll() {
+      openConfirmModal(
+        'Reset All Progress?',
+        'This will clear all watched lectures, solved DPPs, notes, custom tasks, and mistake notebook logs.',
+        () => {
+          const keepTheme = state.theme;
+          state = createFreshState();
+          state.theme = keepTheme;
+          saveState();
+          applyThemeClass();
+          renderAll();
+          showToast('All progress reset to 0%');
+        }
+      );
+    }
+
+    function getAutoDailyMetricsForDate(dateKey) {
+      let lectures = 0;
+      let dpp = 0;
+      let notes = 0;
+      let backlog = 0;
+      state.chapters.forEach(chap => {
+        (chap.lectures || []).forEach(lec => {
+          const d = lec.completedOn || lec.date || chap.startDate;
+          if (lec.done && d === dateKey) {
+            lectures += 1;
+            if ((lec.date || chap.startDate) < dateKey) backlog += 1;
+          }
+          if (lec.dppDone && d === dateKey) dpp += 1;
+          if (lec.notesDone && d === dateKey) notes += 1;
+        });
+      });
+      const speed = Math.max(0.75, Number(state.config.playbackSpeed) || 1.25);
+      const bufferMins = Math.max(0, Number(state.config.noteBufferMins) || 25);
+      const autoHours = +(lectures * (((AVG_LEC_MINS / speed) + bufferMins) / 60)).toFixed(1);
+      const diag = (state.dailyDiagnosisLogs && state.dailyDiagnosisLogs[dateKey]) || {};
+      const extraHrs = (Number(diag.dppHrs) || 0) + (Number(diag.ncertHrs) || 0);
+      const hours = typeof diag.lecHrsOverride === 'number' && !Number.isNaN(diag.lecHrsOverride)
+        ? +(diag.lecHrsOverride + extraHrs).toFixed(1)
+        : +(autoHours + extraHrs).toFixed(1);
 
       return {
-        init,
-        refresh,
-        syncWithLiveDate,
-        setDay,
-        selectDate,
-        onCustomDateChange,
-        onSubjectChange,
-        onTaskTypeChange,
-        onChapterChange,
-        nextSuggestion,
-        add,
-        addBreak,
-        removeBlock,
-        clear,
-        implement,
-        autoPlan
+        lectures,
+        hours,
+        dpp,
+        revision: notes * 20,
+        tests: 0,
+        backlog,
+        notes: ''
       };
-    })();
+    }
+
+    function openDailyEntryModal() {
+      const dateInput = document.getElementById('daily-report-date');
+      const dateKey = (dateInput && dateInput.value) || state.referenceDate || getLocalTodayISO();
+      const saved = (state.dailyReportsByDate && state.dailyReportsByDate[dateKey]) || getAutoDailyMetricsForDate(dateKey);
+      document.getElementById('daily-lectures').value = saved.lectures || '';
+      document.getElementById('daily-hours').value = saved.hours || '';
+      document.getElementById('daily-dpp').value = saved.dpp || '';
+      document.getElementById('daily-revision').value = saved.revision || '';
+      document.getElementById('daily-tests').value = saved.tests || '';
+      document.getElementById('daily-backlog').value = saved.backlog || '';
+      document.getElementById('daily-notes').value = saved.notes || '';
+      document.getElementById('daily-entry-modal').classList.remove('hidden');
+    }
+
+    function closeDailyEntryModal() {
+      document.getElementById('daily-entry-modal').classList.add('hidden');
+    }
+
+    function saveDailyReport() {
+      const dateInput = document.getElementById('daily-report-date');
+      const dateKey = (dateInput && dateInput.value) || state.referenceDate || getLocalTodayISO();
+      if (!state.dailyReportsByDate) state.dailyReportsByDate = {};
+      state.dailyReportsByDate[dateKey] = {
+        lectures: Math.max(0, Number(document.getElementById('daily-lectures').value) || 0),
+        hours: Math.max(0, Number(document.getElementById('daily-hours').value) || 0),
+        dpp: Math.max(0, Number(document.getElementById('daily-dpp').value) || 0),
+        revision: Math.max(0, Number(document.getElementById('daily-revision').value) || 0),
+        tests: Math.max(0, Number(document.getElementById('daily-tests').value) || 0),
+        backlog: Math.max(0, Number(document.getElementById('daily-backlog').value) || 0),
+        notes: (document.getElementById('daily-notes').value || '').trim()
+      };
+      saveState();
+      closeDailyEntryModal();
+      renderDailyReportSection();
+      showToast(`Saved Daily Report for ${formatReadableDate(dateKey)}`);
+    }
+
+    function renderDailyBarChart(containerId, rows, key, colorClass, unitSuffix) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const maxVal = Math.max(...rows.map(r => Number(r[key]) || 0), 1);
+      el.innerHTML = rows.map(r => {
+        const val = Number(r[key]) || 0;
+        const pct = Math.max(6, Math.round((val / maxVal) * 100));
+        return `
+          <div class="daily-bar-column" title="${r.date}: ${val}${unitSuffix}">
+            <span class="daily-bar-value">${val}${unitSuffix}</span>
+            <div class="daily-bar ${colorClass}" style="height: ${pct}%"></div>
+            <span class="daily-bar-label">${r.shortLabel}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDailyReportSection() {
+      const dateInput = document.getElementById('daily-report-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = state.referenceDate || getLocalTodayISO();
+      }
+      const anchorDate = (dateInput && dateInput.value) || state.referenceDate || getLocalTodayISO();
+
+      const rows = [];
+      for (let offset = -6; offset <= 0; offset++) {
+        const dKey = addDaysISO(anchorDate, offset);
+        const manual = state.dailyReportsByDate && state.dailyReportsByDate[dKey];
+        const data = manual ? manual : getAutoDailyMetricsForDate(dKey);
+        const [yy, mm, dd] = dKey.split('-').map(Number);
+        const shortLabel = new Date(yy, mm - 1, dd).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+        rows.push({ date: dKey, shortLabel, ...data });
+      }
+
+      const activeRow = rows[rows.length - 1] || { lectures: 0, hours: 0, dpp: 0, backlog: 0, notes: '' };
+      const totLecs = document.getElementById('daily-total-lectures');
+      const totHrs = document.getElementById('daily-total-hours');
+      const totDpp = document.getElementById('daily-total-dpp');
+      const totBack = document.getElementById('daily-total-backlog');
+      if (totLecs) totLecs.textContent = String(activeRow.lectures || 0);
+      if (totHrs) totHrs.textContent = `${activeRow.hours || 0}h`;
+      if (totDpp) totDpp.textContent = String(activeRow.dpp || 0);
+      if (totBack) totBack.textContent = String(activeRow.backlog || 0);
+
+      renderDailyBarChart('daily-lectures-chart', rows, 'lectures', '', '');
+      renderDailyBarChart('daily-hours-chart', rows, 'hours', 'hours', 'h');
+      renderDailyBarChart('daily-dpp-chart', rows, 'dpp', 'dpp', '');
+      renderDailyBarChart('daily-backlog-chart', rows, 'backlog', 'backlog', '');
+
+      const sumLecs = rows.reduce((a, r) => a + (Number(r.lectures) || 0), 0);
+      const sumHrs = +(rows.reduce((a, r) => a + (Number(r.hours) || 0), 0)).toFixed(1);
+      const sumDpp = rows.reduce((a, r) => a + (Number(r.dpp) || 0), 0);
+      const sumBack = rows.reduce((a, r) => a + (Number(r.backlog) || 0), 0);
+      const mixMax = Math.max(sumLecs, sumHrs, sumDpp, sumBack, 1);
+
+      const mixEl = document.getElementById('daily-mix-chart');
+      if (mixEl) {
+        const mixItems = [
+          { label: 'Lectures', val: sumLecs, unit: '', color: '#6366f1' },
+          { label: 'Study Hours', val: sumHrs, unit: 'h', color: '#10b981' },
+          { label: 'DPP / PYQs', val: sumDpp, unit: '', color: '#f59e0b' },
+          { label: 'Backlog Cleared', val: sumBack, unit: '', color: '#f43f5e' }
+        ];
+        mixEl.innerHTML = mixItems.map(m => `
+          <div class="daily-mix-row">
+            <span class="daily-mix-label">${m.label}</span>
+            <div class="daily-mix-track">
+              <div class="daily-mix-fill" style="width:${Math.round((m.val / mixMax) * 100)}%;background:${m.color}"></div>
+            </div>
+            <span class="daily-mix-value">${m.val}${m.unit}</span>
+          </div>
+        `).join('');
+      }
+
+      const statusEl = document.getElementById('daily-report-status');
+      if (statusEl) {
+        statusEl.textContent = activeRow.notes
+          ? `📝 ${formatReadableDate(anchorDate)} Note: ${activeRow.notes}`
+          : `Showing live & logged metrics for ${formatReadableDate(anchorDate)} (7-day window ending ${formatReadableDate(anchorDate)})`;
+      }
+    }
 
     function renderAll() {
-      state.referenceDate = getLocalTodayISO();
+      const refInput = document.getElementById('reference-date-input');
+      if (refInput) refInput.value = state.referenceDate;
 
       const stats = computeStats();
       const diagData = getFourteenDayDiagnosis();
@@ -4779,59 +3808,31 @@
       renderTomorrowPlan();
       renderFourteenDayPlan();
       renderDailyDiagnosisSection(diagData);
+      renderDailyReportSection();
       renderTimetable();
       renderTopTimeslotRadar();
-      renderUpcomingTests();
-      renderYakeenTestPlanner();
-      renderMistakeLog();
-      renderDailyReportSection();
-      if (typeof IQRA_PLANNER !== 'undefined') IQRA_PLANNER.refresh();
+      renderTestsAndMistakes();
+
+      if (window.IQRA_PLANNER && typeof window.IQRA_PLANNER.syncWithApp === 'function') {
+        window.IQRA_PLANNER.syncWithApp();
+      }
 
       if (state.activeTab === 'planner') renderSyllabus();
       if (state.activeTab === 'calendar') renderBatchCalendar();
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      setSyncStatusPill('↻ CONNECTING', 'syncing');
-      const cloudState = await loadProgressEverywhere();
-      if (cloudState && !Object.keys(pendingPatch).length) {
-        if (Object.keys(cloudState).length) applyCloudStateSnapshot(cloudState);
-        else { for (const [key, value] of Object.entries(state)) if (!syncLocalFields.has(key)) pendingPatch[key] = JSON.parse(JSON.stringify(value)); persistPending(); }
-      }
-      syncBaseline = JSON.parse(JSON.stringify(state));
-      syncReady = true;
-      state.referenceDate = getLocalTodayISO();
-      applyThemeClass();
-      updatePCNotificationButtonUI();
-      requestPCNotificationPermission(true);
-      updateTopDateAndClock();
-      renderTopTimeslotRadar();
-      checkScheduledTaskAndSalahAlerts();
-      setInterval(() => {
-        ensureLiveTodaySync();
-        updateTopDateAndClock();
-        renderTopTimeslotRadar();
-        checkScheduledTaskAndSalahAlerts();
-      }, 1000);
-
-      switchTab(state.activeTab || 'dashboard');
-      switchPlannerSubtab(state.plannerSubtab || 'today');
-      setTimetableMode(state.timetableMode || 'today');
-      if (typeof IQRA_PLANNER !== 'undefined') IQRA_PLANNER.init();
-      renderAll();
-
-      startLiveSync();
-    });
-
+    // Close dropdown on outside click
     document.addEventListener('click', e => {
+      const menuBtn = document.getElementById('data-menu-btn');
       const dropdown = document.getElementById('data-menu-dropdown');
       if (dropdown && !dropdown.classList.contains('hidden')) {
-        if (!e.target.closest('#data-menu-dropdown') && !e.target.closest('#data-menu-btn')) {
+        if (!dropdown.contains(e.target) && (!menuBtn || !menuBtn.contains(e.target))) {
           closeDataMenu();
         }
       }
     });
 
+    // Close active modal on Escape key
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         closeDataMenu();
@@ -4840,8 +3841,783 @@
         closeConfirmModal();
         closeBackupModal();
         closeDailyEntryModal();
+        if (window.IQRA_PLANNER) window.IQRA_PLANNER.closeModal();
       }
     });
+
+    renderAll();
+    updateTopDateAndClock();
+    setInterval(() => {
+      updateTopDateAndClock();
+      renderTopTimeslotRadar();
+    }, 1000);
+
+    loadProgressEverywhere().then(remoteState => {
+      if (remoteState) {
+        applyCloudStateSnapshot(remoteState);
+      } else {
+        saveProgressEverywhere(state);
+      }
+      startLiveSync();
+    });
+  </script>
+
+  <!-- IQRA SMART PLANNER MODULE -->
+  <script>
+  (() => {
+    const SLOTS = [
+      '06:00 AM', '06:30 AM', '07:00 AM', '07:30 AM', '08:00 AM', '08:30 AM',
+      '09:00 AM', '09:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
+      '12:00 PM', '12:30 PM', '01:00 PM', '01:30 PM', '02:00 PM', '02:30 PM',
+      '03:00 PM', '03:30 PM', '04:00 PM', '04:30 PM', '05:00 PM', '05:30 PM',
+      '06:00 PM', '06:30 PM', '07:00 PM', '07:30 PM', '08:00 PM', '08:30 PM',
+      '09:00 PM', '09:30 PM', '10:00 PM', '10:30 PM', '11:00 PM'
+    ];
+    let day = 'today';
+    let draft = {};
+    let modalIdx = null;
+    const storeKey = 'iqra_smart_planner_v1';
+
+    function saved() {
+      try {
+        return JSON.parse(localStorage.getItem(storeKey) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveData(data) {
+      try {
+        localStorage.setItem(storeKey, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function today() {
+      return (typeof state !== 'undefined' && state.referenceDate) || new Date().toISOString().slice(0, 10);
+    }
+
+    function addDays(d, n) {
+      const p = d.split('-').map(Number);
+      const dt = new Date(p[0], p[1] - 1, p[2] + n);
+      return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    }
+
+    function nice(d) {
+      if (!d) return '';
+      const p = d.split('-').map(Number);
+      return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    function currentKey() {
+      const inp = document.getElementById('planner-date-input');
+      if (day === 'today') return today();
+      if (day === 'tomorrow') return addDays(today(), 1);
+      if (inp && inp.value) return inp.value;
+      return addDays(today(), 2);
+    }
+
+    function endTime(start, mins) {
+      const m = start.match(/^(\d+):(\d+)\s*(AM|PM)$/i);
+      if (!m) return start;
+      let h = Number(m[1]);
+      let min = Number(m[2]);
+      if (m[3].toUpperCase() === 'PM' && h !== 12) h += 12;
+      if (m[3].toUpperCase() === 'AM' && h === 12) h = 0;
+      const tot = h * 60 + min + Number(mins);
+      const eh = Math.floor((tot % 1440) / 60);
+      const em = tot % 60;
+      const mer = eh >= 12 ? 'PM' : 'AM';
+      return String(eh % 12 || 12).padStart(2, '0') + ':' + String(em).padStart(2, '0') + ' ' + mer;
+    }
+
+    function start24(start) {
+      const m = start.match(/^(\d+):(\d+)\s*(AM|PM)$/i);
+      if (!m) return '08:00';
+      let h = Number(m[1]);
+      const min = Number(m[2]);
+      if (m[3].toUpperCase() === 'PM' && h !== 12) h += 12;
+      if (m[3].toUpperCase() === 'AM' && h === 12) h = 0;
+      return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+    }
+
+    function toMins(start) {
+      const m = start.match(/^(\d+):(\d+)\s*(AM|PM)$/i);
+      if (!m) return 0;
+      let h = Number(m[1]);
+      const min = Number(m[2]);
+      if (m[3].toUpperCase() === 'PM' && h !== 12) h += 12;
+      if (m[3].toUpperCase() === 'AM' && h === 12) h = 0;
+      return h * 60 + min;
+    }
+
+    // Compute blocked intervals for existing blocks in the current day's plan.
+    // Adds a mandatory 15-minute buffer after lecture blocks so the next task doesn't start right on top of a lecture.
+    function getBlockedIntervalsForDay(dateKey) {
+      const blocks = draft[dateKey] || [];
+      return blocks.map(b => {
+        const s = toMins(b.start);
+        const dur = Number(b.duration) || 60;
+        const postBuffer = (b.taskType === 'lecture' || b.tag === 'Study') ? 15 : 0;
+        return {
+          start: s,
+          end: s + dur + postBuffer
+        };
+      });
+    }
+
+    function isSlotAvailable(slotStr, durMins, blockedIntervals) {
+      const candidateStart = toMins(slotStr);
+      const candidateEnd = candidateStart + Math.max(15, Number(durMins) || 60);
+      return !blockedIntervals.some(iv => candidateStart < iv.end && candidateEnd > iv.start);
+    }
+
+    function getChaptersForSubject(subject) {
+      if (typeof state !== 'undefined' && Array.isArray(state.chapters)) {
+        return state.chapters.filter(c => c.subject === subject);
+      }
+      return [];
+    }
+
+    function fillSlots() {
+      const sel = document.getElementById('planner-slot');
+      const durEl = document.getElementById('planner-duration');
+      if (!sel) return;
+      const dur = Number(durEl?.value || 60);
+      const blocked = getBlockedIntervalsForDay(currentKey());
+      const availableSlots = SLOTS.filter(s => isSlotAvailable(s, dur, blocked));
+      const prevVal = sel.value;
+
+      if (!availableSlots.length) {
+        sel.innerHTML = `<option value="">No free slots for ${dur}m (incl. 15m post-lecture gap)</option>`;
+        return;
+      }
+
+      sel.innerHTML = availableSlots.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (prevVal && availableSlots.includes(prevVal)) {
+        sel.value = prevVal;
+      } else {
+        sel.value = availableSlots[0];
+      }
+    }
+
+    function fillChapters(preserveSelection = false) {
+      const subSel = document.getElementById('planner-subject');
+      const chapSel = document.getElementById('planner-chapter');
+      const typeSel = document.getElementById('planner-task-type');
+      if (!subSel || !chapSel) return;
+
+      const subject = subSel.value || 'Physics';
+      const taskType = typeSel ? typeSel.value : 'lecture';
+      const chapters = getChaptersForSubject(subject);
+      const prevChapId = chapSel.value;
+
+      if (!chapters.length) {
+        chapSel.innerHTML = `<option value="">All ${subject} Topics</option>`;
+        return;
+      }
+
+      chapSel.innerHTML = chapters.map(c => {
+        const lecs = c.lectures || [];
+        const doneCount = lecs.filter(l => l.done).length;
+        const dppDoneCount = lecs.filter(l => l.dppDone).length;
+        const statusTag = taskType === 'dpp'
+          ? `${dppDoneCount}/${lecs.length} DPPs`
+          : `${doneCount}/${lecs.length} Lecs`;
+        return `<option value="${c.id}">${c.name} (${statusTag})</option>`;
+      }).join('');
+
+      if (preserveSelection && prevChapId && chapters.some(c => c.id === prevChapId)) {
+        chapSel.value = prevChapId;
+      } else {
+        // Smart default: pick first chapter that has pending work for the chosen task type
+        const smartChap = chapters.find(c => {
+          const lecs = c.lectures || [];
+          if (taskType === 'lecture') return lecs.some(l => !l.done);
+          if (taskType === 'dpp') return lecs.some(l => !l.dppDone);
+          if (taskType === 'notes') return lecs.some(l => !l.notesDone);
+          if (taskType === 'ncert') return !c.ncertDone;
+          return lecs.some(l => !l.done) || lecs.length > 0;
+        }) || chapters[0];
+        if (smartChap) chapSel.value = smartChap.id;
+      }
+    }
+
+    function fillItems(preserveSelection = false) {
+      const subSel = document.getElementById('planner-subject');
+      const typeSel = document.getElementById('planner-task-type');
+      const chapSel = document.getElementById('planner-chapter');
+      const itemSel = document.getElementById('planner-item');
+      const itemLabel = document.getElementById('planner-item-label');
+      if (!subSel || !typeSel || !chapSel || !itemSel) return;
+
+      const subject = subSel.value || 'Physics';
+      const taskType = typeSel.value || 'lecture';
+      const chapId = chapSel.value;
+      const chapters = getChaptersForSubject(subject);
+      const chap = chapters.find(c => c.id === chapId) || chapters[0];
+      const lecs = (chap && chap.lectures) || [];
+      const prevVal = itemSel.value;
+
+      let options = [];
+
+      if (taskType === 'lecture') {
+        if (itemLabel) itemLabel.textContent = '5. Select Lecture';
+        options = lecs.map(l => ({
+          val: `lec:${l.number}`,
+          label: `Lec ${l.number}: ${l.title}${l.done ? ' ✓' : ' (Pending)'}`,
+          pending: !l.done
+        }));
+        if (!options.length) {
+          options.push({ val: 'lec:1', label: 'Lecture 1 — Core Concepts', pending: true });
+        }
+      } else if (taskType === 'dpp') {
+        if (itemLabel) itemLabel.textContent = '5. Select DPP';
+        options = lecs.map(l => ({
+          val: `dpp:${l.number}`,
+          label: `DPP ${l.number} — ${l.title}${l.dppDone ? ' ✓' : ' (Pending)'}`,
+          pending: !l.dppDone
+        }));
+        options.push({
+          val: 'dpp:all-pending',
+          label: `All Pending DPPs of ${chap ? chap.name : subject}`,
+          pending: true
+        });
+      } else if (taskType === 'notes') {
+        if (itemLabel) itemLabel.textContent = '5. Notes Target';
+        options = [
+          ...lecs.map(l => ({
+            val: `notes:${l.number}`,
+            label: `Lec ${l.number} Class Notes — ${l.title}${l.notesDone ? ' ✓' : ' (Pending)'}`,
+            pending: !l.notesDone
+          })),
+          { val: 'notes:short-formula', label: `1-Page Short Notes & Formula Sheet (${chap ? chap.name : subject})`, pending: true },
+          { val: 'notes:active-recall', label: `Blurting / Active Recall from Class Notes`, pending: true }
+        ];
+      } else if (taskType === 'ncert') {
+        if (itemLabel) itemLabel.textContent = '5. NCERT Focus';
+        options = [
+          { val: 'ncert:line-by-line', label: `NCERT Line-by-Line Reading + Highlighting${chap && chap.ncertDone ? ' ✓' : ''}`, pending: !(chap && chap.ncertDone) },
+          { val: 'ncert:diagrams-tables', label: 'NCERT Diagrams, Graphs, Tables & Summary', pending: true },
+          { val: 'ncert:intext-back', label: 'NCERT Intext Examples & Back Exercise Questions', pending: true },
+          { val: 'ncert:exemplar', label: 'NCERT Exemplar Objective & Assertion-Reason', pending: true }
+        ];
+      } else if (taskType === 'practice') {
+        if (itemLabel) itemLabel.textContent = '5. Practice Set';
+        options = [
+          { val: 'prac:pyq-30', label: 'Last 15 Years NEET PYQs (30–45 Qs Timed)', pending: true },
+          { val: 'prac:module-ex1', label: 'Coaching Module Exercise-1 (Concept Builder)', pending: true },
+          { val: 'prac:statement-ar', label: 'Statement-Based & Assertion-Reason Drill (25 Qs)', pending: true },
+          { val: 'prac:numerical-drill', label: 'High-Yield Numericals & Calculation Speed Drill', pending: true }
+        ];
+      } else if (taskType === 'revision') {
+        if (itemLabel) itemLabel.textContent = '5. Revision Mode';
+        options = [
+          { val: 'rev:formula-recap', label: 'Rapid Formula, Reactions & Key Exceptions Recap', pending: true },
+          { val: 'rev:mistake-reattempt', label: 'Re-attempt Marked Tough / Wrong Questions', pending: true },
+          { val: 'rev:spaced-24h', label: '24-Hour & 7-Day Spaced Repetition Check', pending: true }
+        ];
+      } else if (taskType === 'test') {
+        if (itemLabel) itemLabel.textContent = '5. Test / Analysis';
+        options = [
+          { val: 'test:chapter-quiz', label: '45-Min Chapter Sectional Test (45 Qs OMR)', pending: true },
+          { val: 'test:error-log', label: 'Post-Test Error Analysis & Mistake Notebook Entry', pending: true },
+          { val: 'test:speed-drill', label: 'Mixed Subject Speed & Accuracy Sprint (60 Qs)', pending: true }
+        ];
+      }
+
+      itemSel.innerHTML = options.map(o => `<option value="${o.val}">${o.label}</option>`).join('');
+
+      if (preserveSelection && prevVal && options.some(o => o.val === prevVal)) {
+        itemSel.value = prevVal;
+      } else {
+        const firstPending = options.find(o => o.pending) || options[0];
+        if (firstPending) itemSel.value = firstPending.val;
+      }
+    }
+
+    function buildSelectedTaskPayload() {
+      const subject = document.getElementById('planner-subject')?.value || 'Physics';
+      const taskType = document.getElementById('planner-task-type')?.value || 'lecture';
+      const chapId = document.getElementById('planner-chapter')?.value || '';
+      const itemVal = document.getElementById('planner-item')?.value || '';
+      const chapters = getChaptersForSubject(subject);
+      const chap = chapters.find(c => c.id === chapId) || chapters[0];
+      const chapName = chap ? chap.name : subject;
+      const lecs = (chap && chap.lectures) || [];
+
+      const typeMap = {
+        lecture: { tag: 'Study', prefix: 'Watch Lecture' },
+        dpp: { tag: 'Practice', prefix: 'Solve DPP' },
+        notes: { tag: 'Revision', prefix: 'Notes' },
+        ncert: { tag: 'Study', prefix: 'NCERT' },
+        practice: { tag: 'Practice', prefix: 'Practice' },
+        revision: { tag: 'Revision', prefix: 'Revision' },
+        test: { tag: 'Practice', prefix: 'Test' }
+      };
+      const meta = typeMap[taskType] || { tag: 'Study', prefix: 'Study' };
+
+      let title = `${subject}: ${chapName}`;
+      let lecNumber = null;
+
+      if (itemVal.startsWith('lec:')) {
+        lecNumber = Number(itemVal.split(':')[1]) || 1;
+        const lecObj = lecs.find(l => l.number === lecNumber);
+        title = `${subject}: ${chapName} — Lec ${lecNumber}${lecObj && lecObj.title ? ' (' + lecObj.title + ')' : ''}`;
+      } else if (itemVal.startsWith('dpp:')) {
+        const raw = itemVal.split(':')[1];
+        if (raw === 'all-pending') {
+          title = `${subject} DPP: All Pending DPPs — ${chapName}`;
+        } else {
+          lecNumber = Number(raw) || 1;
+          const lecObj = lecs.find(l => l.number === lecNumber);
+          title = `${subject} DPP ${lecNumber}: ${chapName}${lecObj && lecObj.title ? ' (' + lecObj.title + ')' : ''}`;
+        }
+      } else if (itemVal.startsWith('notes:')) {
+        const raw = itemVal.split(':')[1];
+        if (!Number.isNaN(Number(raw))) {
+          lecNumber = Number(raw);
+          const lecObj = lecs.find(l => l.number === lecNumber);
+          title = `${subject} Notes (Lec ${lecNumber}): ${chapName}${lecObj && lecObj.title ? ' — ' + lecObj.title : ''}`;
+        } else if (raw === 'short-formula') {
+          title = `${subject} Short Notes & Formula Sheet: ${chapName}`;
+        } else {
+          title = `${subject} Notes Active Recall (Blurting): ${chapName}`;
+        }
+      } else {
+        const itemSel = document.getElementById('planner-item');
+        const cleanLabel = itemSel && itemSel.selectedOptions[0]
+          ? itemSel.selectedOptions[0].textContent.replace(/\s*✓$/, '').trim()
+          : meta.prefix;
+        title = `${subject} [${meta.prefix}]: ${chapName} — ${cleanLabel}`;
+      }
+
+      return {
+        title,
+        subject,
+        tag: meta.tag,
+        taskType,
+        chapterId: chap ? chap.id : null,
+        lecNumber
+      };
+    }
+
+    function refresh() {
+      fillSlots();
+      const slotEl = document.getElementById('planner-slot');
+      const durEl = document.getElementById('planner-duration');
+      const prevEl = document.getElementById('planner-preview');
+      if (!slotEl || !durEl || !prevEl) return;
+
+      const s = slotEl.value;
+      const dur = Number(durEl.value || 60);
+      const payload = buildSelectedTaskPayload();
+
+      if (!s) {
+        prevEl.innerHTML = `
+          <div class="text-xs font-extrabold text-rose-600 dark:text-rose-400">
+            No open slot fits a ${dur}-minute block (including the 15-min gap after lectures). Remove or shorten a block, or choose a shorter duration.
+          </div>
+        `;
+        return;
+      }
+
+      prevEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[10px] font-black uppercase text-pw-indigo dark:text-indigo-400">Next block • ${payload.subject} (${payload.tag})${payload.taskType === 'lecture' ? ' • +15m gap after' : ''}</span>
+          <span class="text-[10px] font-extrabold text-slate-500 dark:text-slate-400">${dur} mins</span>
+        </div>
+        <div class="mt-0.5 text-xs font-extrabold text-slate-900 dark:text-slate-100">${s} – ${endTime(s, dur)} · ${payload.title}</div>
+      `;
+    }
+
+    function renderBlocks() {
+      const k = currentKey();
+      const list = draft[k] || [];
+      const countEl = document.getElementById('planner-count');
+      const wrapEl = document.getElementById('planner-blocks');
+      if (countEl) countEl.textContent = `${list.length} block${list.length === 1 ? '' : 's'}`;
+      if (!wrapEl) return;
+
+      if (!list.length) {
+        wrapEl.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-center text-xs font-bold text-slate-400">No blocks added yet for ${nice(k)}. Choose Subject, Task Type, Chapter &amp; Slot above, then click "+ Add to Day Plan".</div>`;
+        return;
+      }
+
+      wrapEl.innerHTML = list.map((b, i) => {
+        const statusBadge = b.status === 'done'
+          ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">✓ DONE</span>`
+          : b.status === 'missed'
+            ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-rose-500/15 text-rose-600 dark:text-rose-300">MISSED</span>`
+            : '';
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-900 px-3 py-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-black text-pw-indigo dark:text-indigo-400">${b.start} – ${endTime(b.start, b.duration)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${b.subject || 'Study'}</span>
+                ${statusBadge}
+              </div>
+              <div class="text-xs font-extrabold text-slate-900 dark:text-slate-100 mt-0.5 ${b.status === 'done' ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${b.title}</div>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="IQRA_PLANNER.mark(${i},'done')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition">Done</button>
+              <button type="button" onclick="IQRA_PLANNER.mark(${i},'missed')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black transition">Not done</button>
+              <button type="button" onclick="IQRA_PLANNER.remove(${i})" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black transition">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDays() {
+      const store = saved();
+      const k = currentKey();
+      const daysEl = document.getElementById('planner-days');
+      if (!daysEl) return;
+      daysEl.innerHTML = Array.from({ length: 14 }, (_, i) => {
+        const d = addDays(today(), i);
+        const info = store[d];
+        const blocksCount = (info && info.blocks && info.blocks.length) || (draft[d] && draft[d].length) || 0;
+        const active = d === k;
+        return `
+          <button type="button" onclick="IQRA_PLANNER.openDate('${d}')" class="min-w-[82px] rounded-xl px-2.5 py-2 text-left border transition ${
+            active
+              ? 'bg-pw-indigo text-white border-pw-indigo shadow-sm'
+              : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-pw-indigo/50'
+          }">
+            <div class="text-[10px] font-black">${i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : nice(d)}</div>
+            <div class="text-[9px] font-bold opacity-85 mt-0.5">${info && info.custom ? '🔒 Custom' : 'Auto'} · ${blocksCount} blk</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateDayButtons() {
+      ['today', 'tomorrow', 'next'].forEach(mode => {
+        const btn = document.getElementById('planner-btn-' + mode);
+        if (!btn) return;
+        const active = day === mode;
+        btn.className = active
+          ? 'px-3 py-2 rounded-xl bg-pw-indigo text-white text-[11px] font-black transition'
+          : 'px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-black transition';
+      });
+      const dateInp = document.getElementById('planner-date-input');
+      if (dateInp) {
+        if (day === 'next') {
+          if (!dateInp.value) dateInp.value = addDays(today(), 2);
+          dateInp.classList.remove('hidden');
+        } else {
+          dateInp.classList.add('hidden');
+        }
+      }
+      const labelEl = document.getElementById('planner-date-label');
+      if (labelEl) labelEl.textContent = nice(currentKey());
+    }
+
+    function getRecommendedDurationForTaskType(taskType) {
+      if (taskType === 'lecture') return '90';
+      if (taskType === 'dpp' || taskType === 'practice') return '60';
+      if (taskType === 'notes' || taskType === 'revision') return '45';
+      if (taskType === 'ncert') return '60';
+      if (taskType === 'test') return '90';
+      return '60';
+    }
+
+    window.IQRA_PLANNER = {
+      refresh,
+      onSubjectChange() {
+        fillChapters(false);
+        fillItems(false);
+        refresh();
+      },
+      onTaskTypeChange() {
+        const typeVal = document.getElementById('planner-task-type')?.value || 'lecture';
+        const durSel = document.getElementById('planner-duration');
+        if (durSel) durSel.value = getRecommendedDurationForTaskType(typeVal);
+        fillChapters(true);
+        fillItems(false);
+        refresh();
+      },
+      onChapterChange() {
+        fillItems(false);
+        refresh();
+      },
+      setDay(mode) {
+        day = mode;
+        updateDayButtons();
+        const k = currentKey();
+        const store = saved();
+        if (!draft[k] && store[k] && Array.isArray(store[k].blocks)) {
+          draft[k] = JSON.parse(JSON.stringify(store[k].blocks));
+        }
+        fillSlots();
+        refresh();
+        renderBlocks();
+        renderDays();
+      },
+      onCustomDateChange() {
+        updateDayButtons();
+        const k = currentKey();
+        const store = saved();
+        if (!draft[k] && store[k] && Array.isArray(store[k].blocks)) {
+          draft[k] = JSON.parse(JSON.stringify(store[k].blocks));
+        }
+        fillSlots();
+        refresh();
+        renderBlocks();
+        renderDays();
+      },
+      openDate(d) {
+        if (d === today()) {
+          this.setDay('today');
+          return;
+        }
+        if (d === addDays(today(), 1)) {
+          this.setDay('tomorrow');
+          return;
+        }
+        const dateInp = document.getElementById('planner-date-input');
+        if (dateInp) dateInp.value = d;
+        this.setDay('next');
+      },
+      nextSuggestion() {
+        const subSel = document.getElementById('planner-subject');
+        const itemSel = document.getElementById('planner-item');
+        if (itemSel && itemSel.options.length > 1) {
+          const nextIdx = (itemSel.selectedIndex + 1) % itemSel.options.length;
+          if (nextIdx !== 0) {
+            itemSel.selectedIndex = nextIdx;
+            refresh();
+            return;
+          }
+        }
+        if (subSel && subSel.options.length > 0) {
+          subSel.selectedIndex = (subSel.selectedIndex + 1) % subSel.options.length;
+          this.onSubjectChange();
+        }
+      },
+      add() {
+        const k = currentKey();
+        fillSlots();
+        const s = document.getElementById('planner-slot')?.value || '';
+        const dur = Number(document.getElementById('planner-duration')?.value || 60);
+        if (!s) {
+          if (typeof showToast === 'function') showToast('No available time slot for this duration & 15-min lecture buffer');
+          return;
+        }
+        const blocked = getBlockedIntervalsForDay(k);
+        if (!isSlotAvailable(s, dur, blocked)) {
+          fillSlots();
+          refresh();
+          if (typeof showToast === 'function') showToast('Slot unavailable or conflicts with 15-min post-lecture gap');
+          return;
+        }
+        const t = buildSelectedTaskPayload();
+        draft[k] = draft[k] || [];
+        draft[k].push({
+          start: s,
+          duration: dur,
+          title: t.title,
+          subject: t.subject,
+          tag: t.tag,
+          taskType: t.taskType,
+          status: 'planned',
+          ref: { chapterId: t.chapterId || null, lecNumber: t.lecNumber || null }
+        });
+        draft[k].sort((a, b) => start24(a.start).localeCompare(start24(b.start)));
+        fillSlots();
+        refresh();
+        renderBlocks();
+        renderDays();
+      },
+      addBreak() {
+        const k = currentKey();
+        const dur = 30;
+        const blocked = getBlockedIntervalsForDay(k);
+        const currentSel = document.getElementById('planner-slot')?.value || '';
+        const s = (currentSel && isSlotAvailable(currentSel, dur, blocked))
+          ? currentSel
+          : SLOTS.find(slot => isSlotAvailable(slot, dur, blocked));
+        if (!s) {
+          if (typeof showToast === 'function') showToast('No free 30-min slot available for a break');
+          return;
+        }
+        draft[k] = draft[k] || [];
+        draft[k].push({ start: s, duration: dur, title: 'Break / Salah / Rest', subject: 'Break', tag: 'Break', status: 'planned' });
+        draft[k].sort((a, b) => start24(a.start).localeCompare(start24(b.start)));
+        fillSlots();
+        refresh();
+        renderBlocks();
+        renderDays();
+      },
+      remove(i) {
+        const k = currentKey();
+        (draft[k] || []).splice(i, 1);
+        fillSlots();
+        refresh();
+        renderBlocks();
+        renderDays();
+      },
+      clear() {
+        const k = currentKey();
+        draft[k] = [];
+        fillSlots();
+        refresh();
+        renderBlocks();
+        renderDays();
+        if (typeof showToast === 'function') showToast('Cleared preview blocks');
+      },
+      mark(i, status) {
+        const k = currentKey();
+        const b = (draft[k] || [])[i];
+        if (!b) return;
+        b.status = status;
+        const store = saved();
+        if (store[k]) {
+          store[k].blocks = draft[k];
+          saveData(store);
+        }
+        renderBlocks();
+        if (status === 'missed') {
+          modalIdx = i;
+          const modalText = document.getElementById('planner-modal-text');
+          const modal = document.getElementById('planner-modal');
+          if (modalText) modalText.textContent = b.title;
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          }
+        }
+      },
+      closeModal() {
+        const modal = document.getElementById('planner-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      },
+      decide(action) {
+        const k = currentKey();
+        const b = (draft[k] || [])[modalIdx];
+        if (b && action === 'carry') {
+          const next = addDays(k, 1);
+          const store = saved();
+          const target = draft[next] || (store[next] && store[next].blocks) || [];
+          target.push({ ...b, status: 'planned' });
+          draft[next] = target;
+          if (store[next]) {
+            store[next].blocks = target;
+            saveData(store);
+          }
+          if (typeof showToast === 'function') showToast(`Carried forward to ${nice(next)}`);
+        }
+        if (b && action === 'remove') {
+          draft[k].splice(modalIdx, 1);
+        }
+        this.closeModal();
+        renderBlocks();
+        renderDays();
+      },
+      implement() {
+        const k = currentKey();
+        const blocks = draft[k] || [];
+        if (!blocks.length) {
+          if (typeof showToast === 'function') showToast('Add at least one block first.');
+          return;
+        }
+        const store = saved();
+        store[k] = { custom: true, blocks: JSON.parse(JSON.stringify(blocks)) };
+        saveData(store);
+
+        if (typeof state !== 'undefined') {
+          state.timetablesByDate = state.timetablesByDate || {};
+          const ttKey = k === addDays(today(), 1) ? 'tom-' + today() : 'day-' + k;
+          state.timetablesByDate[ttKey] = blocks.map((b, idx) => ({
+            id: 'sp-' + k + '-' + idx,
+            chapterId: b.taskType === 'lecture' && b.ref ? b.ref.chapterId : null,
+            lecNumber: b.taskType === 'lecture' && b.ref ? b.ref.lecNumber : null,
+            time: `${b.start} - ${endTime(b.start, b.duration)}`,
+            startTime: start24(b.start),
+            endTime: start24(endTime(b.start, b.duration)),
+            durationMins: b.duration,
+            subject: b.subject || 'Study',
+            priority: 'High',
+            title: b.title,
+            tag: b.tag || 'Study',
+            done: b.status === 'done',
+            dppDone: false,
+            notesDone: false
+          }));
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderTimetable === 'function') renderTimetable();
+          if (typeof renderTopTimeslotRadar === 'function') renderTopTimeslotRadar();
+        }
+        renderDays();
+        if (typeof showToast === 'function') showToast(`Implemented timetable for ${nice(k)}!`);
+      },
+      autoPlan() {
+        const store = saved();
+        const subjects = ['Physics', 'Physical Chemistry', 'Organic Chemistry', 'Inorganic Chemistry', 'Botany', 'Zoology'];
+        const pendingPool = [];
+        subjects.forEach(sub => {
+          getChaptersForSubject(sub).forEach(c => {
+            const next = (c.lectures || []).find(l => !l.done);
+            if (next) {
+              pendingPool.push({
+                title: `${sub}: ${c.name} — Lec ${next.number}${next.title ? ' (' + next.title + ')' : ''}`,
+                subject: sub,
+                tag: 'Study',
+                taskType: 'lecture',
+                chapterId: c.id,
+                lecNumber: next.number
+              });
+            }
+          });
+        });
+        if (!pendingPool.length) {
+          pendingPool.push({ title: 'Physics: Formula & PYQ Revision', subject: 'Physics', tag: 'Revision', taskType: 'revision' });
+        }
+        let idx = 0;
+        let plannedDays = 0;
+        for (let i = 0; i < 14; i++) {
+          const d = addDays(today(), i);
+          if (store[d] && store[d].custom) continue;
+          const t1 = pendingPool[idx % pendingPool.length];
+          const t2 = pendingPool[(idx + 1) % pendingPool.length];
+          idx += 2;
+          const autoBlocks = [
+            { start: '06:30 AM', duration: 90, title: t1.title, subject: t1.subject, tag: t1.tag, taskType: t1.taskType, status: 'planned', ref: { chapterId: t1.chapterId || null, lecNumber: t1.lecNumber || null } },
+            { start: '09:00 AM', duration: 90, title: t2.title, subject: t2.subject, tag: t2.tag, taskType: t2.taskType, status: 'planned', ref: { chapterId: t2.chapterId || null, lecNumber: t2.lecNumber || null } }
+          ];
+          store[d] = { custom: false, blocks: autoBlocks };
+          draft[d] = JSON.parse(JSON.stringify(autoBlocks));
+          plannedDays++;
+        }
+        saveData(store);
+        renderBlocks();
+        renderDays();
+        if (typeof showToast === 'function') showToast(`Auto-planned ${plannedDays} remaining days`);
+      },
+      syncWithApp() {
+        fillChapters(true);
+        fillItems(true);
+        fillSlots();
+        updateDayButtons();
+        refresh();
+        renderBlocks();
+        renderDays();
+      }
+    };
+
+    const store = saved();
+    if (store[today()] && Array.isArray(store[today()].blocks)) {
+      draft[today()] = JSON.parse(JSON.stringify(store[today()].blocks));
+    }
+    fillSlots();
+    fillChapters(false);
+    fillItems(false);
+    IQRA_PLANNER.setDay('today');
+  })();
   </script>
 </body>
 </html>
