@@ -214,7 +214,7 @@
                 CHRONICLE 360° • اقرأ
               </span>
               <span id="cloud-sync-pill" class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
-                ● LIVE SYNC
+                ↻ CONNECTING
               </span>
             </div>
             <p id="header-date-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
@@ -1595,7 +1595,7 @@
     let confirmCallback = null;
     let toastTimer = null;
     let liveSyncSource = null;
-    let lastLocalSaveAt = 0;
+    
     let radarSoundEnabled = true;
     let lastAlertedSlotSignature = '';
     let acknowledgedSlotSignature = '';
@@ -2335,26 +2335,69 @@
       );
     }
 
-    async function saveProgressEverywhere(nextState) {
-      lastLocalSaveAt = Date.now();
+    // Send only changed fields, not the entire possibly stale device snapshot.
+    const syncLocalFields = new Set(['activeTab', 'plannerSubtab', 'timetableMode', 'referenceDate']);
+    let syncBaseline = JSON.parse(JSON.stringify(state));
+    let syncReady = false, syncApplying = false, syncWriting = false, syncReading = false;
+    let syncReadAgain = false, syncTimer = null;
+    let pendingPatch = {};
+    const pendingKey = STORAGE_KEY + ':cloud-pending-v2';
+    try { pendingPatch = JSON.parse(localStorage.getItem(pendingKey) || '{}') || {}; } catch (_) {}
+    function persistPending() {
+      try { localStorage.setItem(pendingKey, JSON.stringify(pendingPatch)); } catch (_) {}
+    }
+    function queueSyncDiff(before, after, path = '') {
+      if (JSON.stringify(before) === JSON.stringify(after)) return;
+      if (path && (before == null || after == null || typeof before !== 'object' || typeof after !== 'object' || Array.isArray(before) !== Array.isArray(after) || (Array.isArray(after) && before.length !== after.length))) {
+        for (const key of Object.keys(pendingPatch)) if (key === path || key.startsWith(path + '/')) delete pendingPatch[key];
+        const ancestor = Object.keys(pendingPatch).find(key => path.startsWith(key + '/'));
+        if (ancestor) {
+          let value = state;
+          for (const key of ancestor.split('/')) value = value?.[key];
+          pendingPatch[ancestor] = value == null ? null : JSON.parse(JSON.stringify(value));
+        } else pendingPatch[path] = after == null ? null : JSON.parse(JSON.stringify(after));
+        return;
+      }
+      for (const key of new Set([...Object.keys(before || {}), ...Object.keys(after || {})])) {
+        if (!path && syncLocalFields.has(key)) continue;
+        queueSyncDiff(before?.[key], after?.[key], path ? path + '/' + key : key);
+      }
+    }
+    function saveProgressEverywhere(nextState) {
+      if (syncApplying) return;
+      if (syncReady) {
+        queueSyncDiff(syncBaseline, nextState);
+        persistPending();
+      }
+      syncBaseline = JSON.parse(JSON.stringify(nextState));
+      if (syncReady) flushCloudPatch();
+    }
+    async function flushCloudPatch() {
+      if (!syncReady || syncWriting || syncReading || !Object.keys(pendingPatch).length) return;
+      syncWriting = true;
+      const batch = JSON.parse(JSON.stringify(pendingPatch));
       setSyncStatusPill('↑ SYNCING', 'syncing');
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(), 7000) : null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
       try {
         const res = await fetch(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(nextState),
-          cache: 'no-store',
-          signal: controller ? controller.signal : undefined
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(batch), cache: 'no-store', signal: controller.signal
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        for (const key of Object.keys(batch)) {
+          if (JSON.stringify(pendingPatch[key]) === JSON.stringify(batch[key])) delete pendingPatch[key];
+        }
+        persistPending();
         setSyncStatusPill('● LIVE SYNC', 'live');
       } catch (err) {
         setSyncStatusPill('● LOCAL + QUEUED', 'offline');
+        console.warn('Cloud write will retry:', err);
       } finally {
-        if (timeoutId) clearTimeout(timeoutId);
+        clearTimeout(timer);
+        syncWriting = false;
       }
+      if (!Object.keys(pendingPatch).length) refreshCloudState();
     }
 
     async function loadProgressEverywhere() {
@@ -2369,7 +2412,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         setSyncStatusPill('● LIVE SYNC', 'live');
-        return data && typeof data === 'object' ? data : null;
+        return data && typeof data === 'object' ? data : (data === null ? {} : null);
       } catch (err) {
         setSyncStatusPill('● OFFLINE CACHE', 'offline');
         return null;
@@ -2379,72 +2422,75 @@
     }
 
     function applyCloudStateSnapshot(remoteState) {
-      if (!remoteState || typeof remoteState !== 'object') return;
-      if (!Array.isArray(remoteState.chapters) || remoteState.chapters.length === 0) return;
+      if (!remoteState || !Array.isArray(remoteState.chapters) || !remoteState.chapters.length) return;
       const fresh = createFreshState();
       const liveToday = getLocalTodayISO();
-      state = {
-        ...fresh,
-        ...remoteState,
-        referenceDate: liveToday,
+      const localView = Object.fromEntries([...syncLocalFields].map(key => [key, state[key]]));
+      const merged = {
+        ...fresh, ...remoteState, ...localView, referenceDate: liveToday,
         salahTimes: { ...fresh.salahTimes, ...(remoteState.salahTimes || {}) },
-        dailyDiagnosisLogs: remoteState.dailyDiagnosisLogs || {},
-        dailyReportsByDate: remoteState.dailyReportsByDate || {},
-        smartPlannerPlans: remoteState.smartPlannerPlans || {},
         config: { ...fresh.config, ...(remoteState.config || {}) },
         faculties: { ...fresh.faculties, ...(remoteState.faculties || {}) }
       };
-      state.chapters.forEach(syncChapterCountersFromLectures);
+      const comparable = obj => JSON.stringify(obj, (key, value) => value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value);
+      merged.chapters.forEach(syncChapterCountersFromLectures);
+      if (comparable(merged) === comparable(state)) return;
+      syncApplying = true;
       try {
+        state = merged;
+        applyThemeClass();
+        if (typeof IQRA_PLANNER !== 'undefined') IQRA_PLANNER.syncWithLiveDate(liveToday);
+        renderAll();
+        if (activeModalChapterId) {
+          if (state.chapters.some(c => c.id === activeModalChapterId)) openChapterDetailModal(activeModalChapterId);
+          else closeChapterDetailModal();
+        }
+        if (state.activeTab === 'settings' && !document.activeElement?.matches('input, textarea, select')) populateSettingsForm();
+        updateTopDateAndClock();
+        checkScheduledTaskAndSalahAlerts();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {}
-      applyThemeClass();
-      if (typeof IQRA_PLANNER !== 'undefined') {
-        IQRA_PLANNER.syncWithLiveDate(liveToday);
+      } finally {
+        syncBaseline = JSON.parse(JSON.stringify(state));
+        syncApplying = false;
       }
-      renderAll();
     }
 
-    function startLiveSync() {
-      if (typeof EventSource === 'undefined') return;
-      if (liveSyncSource) {
-        try {
-          liveSyncSource.close();
-        } catch (err) {}
-        liveSyncSource = null;
-      }
-
+    async function refreshCloudState() {
+      if (!syncReady || syncWriting || Object.keys(pendingPatch).length) { syncReadAgain = true; return; }
+      if (syncReading) { syncReadAgain = true; return; }
+      syncReading = true;
+      syncReadAgain = false;
       try {
-        const streamUrl = `${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`;
-        const es = new EventSource(streamUrl);
-        liveSyncSource = es;
-
-        es.addEventListener('put', event => {
-          if (Date.now() - lastLocalSaveAt < 1200) return;
-          try {
-            const payload = JSON.parse(event.data || '{}');
-            if (!payload || payload.data === null || typeof payload.data !== 'object') return;
-            if (payload.path === '/' || !payload.path) {
-              applyCloudStateSnapshot(payload.data);
-              showToast('Live synced from another device');
-            } else {
-              loadProgressEverywhere().then(latest => {
-                if (latest) {
-                  applyCloudStateSnapshot(latest);
-                  showToast('Live synced from another device');
-                }
-              });
-            }
-          } catch (err) {}
-        });
-
-        es.onerror = () => {
-          const pill = document.getElementById('cloud-sync-pill');
-          if (pill && pill.textContent === '● LIVE SYNC') {
-            pill.textContent = '↻ RECONNECTING';
-          }
-        };
-      } catch (err) {}
+        const latest = await loadProgressEverywhere();
+        if (latest && !syncWriting && !Object.keys(pendingPatch).length) applyCloudStateSnapshot(latest);
+      } catch (err) { console.warn('Cloud refresh failed:', err); }
+      finally {
+        syncReading = false;
+        if (Object.keys(pendingPatch).length) flushCloudPatch();
+        else if (syncReadAgain) { syncReadAgain = false; setTimeout(refreshCloudState, 100); }
+      }
+    }
+    function startLiveSync() {
+      if (liveSyncSource) liveSyncSource.close();
+      if (syncTimer) clearInterval(syncTimer);
+      if (typeof EventSource !== 'undefined') {
+        try {
+          const es = new EventSource(`${FIREBASE_DB_URL}${FIREBASE_SYNC_PATH}`);
+          liveSyncSource = es;
+          // Both full snapshots and partial PATCH events may contain scalar data.
+          es.addEventListener('put', refreshCloudState);
+          es.addEventListener('patch', refreshCloudState);
+          es.onopen = refreshCloudState;
+          es.onerror = () => setSyncStatusPill('↻ RECONNECTING', 'offline');
+        } catch (err) { console.warn('Live stream unavailable:', err); }
+      }
+      const catchUp = () => Object.keys(pendingPatch).length ? flushCloudPatch() : refreshCloudState();
+      syncTimer = setInterval(catchUp, 3000);
+      window.addEventListener('online', catchUp);
+      window.addEventListener('focus', catchUp);
+      window.addEventListener('pageshow', catchUp);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
+      catchUp();
     }
 
     function renderPendingAlert(stats) {
@@ -4746,6 +4792,14 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      setSyncStatusPill('↻ CONNECTING', 'syncing');
+      const cloudState = await loadProgressEverywhere();
+      if (cloudState && !Object.keys(pendingPatch).length) {
+        if (Object.keys(cloudState).length) applyCloudStateSnapshot(cloudState);
+        else { for (const [key, value] of Object.entries(state)) if (!syncLocalFields.has(key)) pendingPatch[key] = JSON.parse(JSON.stringify(value)); persistPending(); }
+      }
+      syncBaseline = JSON.parse(JSON.stringify(state));
+      syncReady = true;
       state.referenceDate = getLocalTodayISO();
       applyThemeClass();
       updatePCNotificationButtonUI();
@@ -4766,10 +4820,6 @@
       if (typeof IQRA_PLANNER !== 'undefined') IQRA_PLANNER.init();
       renderAll();
 
-      const cloudState = await loadProgressEverywhere();
-      if (cloudState && Array.isArray(cloudState.chapters) && cloudState.chapters.length > 0) {
-        applyCloudStateSnapshot(cloudState);
-      }
       startLiveSync();
     });
 
