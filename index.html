@@ -26,7 +26,7 @@ const iqClone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
 const iqEqual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const iqValid=x=>!!(x&&Array.isArray(x.chapters)&&x.chapters.length);
 function iqRead(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
-function iqDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function iqDate(){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));return `${parts.year}-${parts.month}-${parts.day}`}
 function iqNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}))}
 function iqArrayKey(a,b){for(const key of ['id','number'])if([...a,...b].length&&[a,b].every(l=>l.every(v=>v&&typeof v==='object'&&v[key]!=null)&&new Set(l.map(v=>String(v[key]))).size===l.length))return key;return null}
 function iqDiff(a,b,path=[],out=[]){
@@ -519,9 +519,11 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
         btn.textContent = '🖥️ PC Pop-Up: Unsupported';
         return;
       }
-      if (Notification.permission === 'granted') {
+      if (Notification.permission === 'granted' && IQRA_NOTIFY.desktop()) {
         btn.textContent = '🖥️ PC Pop-Up: ON';
         btn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 transition';
+      } else if (Notification.permission === 'granted') {
+        btn.textContent = '🖥️ PC Pop-Up: OFF';
       } else if (Notification.permission === 'denied') {
         btn.textContent = '🖥️ PC Pop-Up: Blocked';
         btn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/35 transition';
@@ -856,39 +858,24 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
       const hasHalf = cap % 1 !== 0;
 
       const usedSet = new Set(excludeRefs.map(r => `${r.chapterId}::${r.lecNumber}`));
-      const buckets = {};
-      SUBJECT_ORDER.forEach(sub => { buckets[sub] = []; });
-
-      state.chapters.forEach(chap => {
+      const buckets = Object.fromEntries(SUBJECT_ORDER.map(sub=>[sub,[]]));
+      for(const chap of state.chapters){
         syncChapterCountersFromLectures(chap);
-        const sub = buckets[chap.subject] ? chap.subject : 'Physics';
-        (chap.lectures || []).forEach(lec => {
-          const key = `${chap.id}::${lec.number}`;
-          if (!lec.done && !usedSet.has(key)) {
-            buckets[sub].push({ chapterId: chap.id, lecNumber: lec.number });
-          }
-        });
-      });
-
-      const picked = [];
-      let round = 0;
-      let guard = 0;
-      while (picked.length < count && guard < 60) {
-        let addedInRound = false;
-        for (const sub of SUBJECT_ORDER) {
-          if (picked.length >= count) break;
-          if (buckets[sub][round]) {
-            picked.push({
-              ...buckets[sub][round],
-              isHalf: hasHalf && picked.length === count - 1
-            });
-            addedInRound = true;
-          }
-        }
-        if (!addedInRound) break;
-        round++;
-        guard++;
+        const bucket=buckets[chap.subject];if(!bucket)continue;
+        for(const lec of chap.lectures){if(!lec.done&&!usedSet.has(`${chap.id}::${lec.number}`))bucket.push({chapterId:chap.id,lecNumber:lec.number,date:lec.date});}
       }
+      const dayIndex=Math.floor(Date.parse(dateKey+'T00:00:00Z')/86400000);
+      const chemistry=SUBJECT_ORDER.slice(1,4);
+      const rotated=chemistry.map((_,i)=>chemistry[((dayIndex+i)%3+3)%3]);
+      const eligible=sub=>buckets[sub]?.[0] && (!buckets[sub][0].date||buckets[sub][0].date<=dateKey);
+      const groups=['Physics','Chemistry','Botany','Zoology'];
+      const picked=[];
+      const choose=sub=>{if(!eligible(sub))return false;const {chapterId,lecNumber}=buckets[sub].shift();picked.push({chapterId,lecNumber,isHalf:hasHalf&&picked.length===count-1});return true;};
+      for(const group of groups){if(picked.length>=count)break;if(group==='Chemistry'){for(const sub of rotated)if(choose(sub))break;}else choose(group);}
+      const extraOrder=['Physics',...rotated,'Botany','Zoology'];
+      const offset=((dayIndex%extraOrder.length)+extraOrder.length)%extraOrder.length;
+      const extra=extraOrder.slice(offset).concat(extraOrder.slice(0,offset));
+      while(picked.length<count){let before=picked.length;for(const sub of extra){if(picked.length>=count)break;choose(sub);}if(before===picked.length)break;}
 
       return picked;
     }
@@ -910,6 +897,8 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
       const dateKey = state.referenceDate;
       if (!state.dailyLockedQueues) state.dailyLockedQueues = {};
       let refs = state.dailyLockedQueues[dateKey];
+      const implemented=state.smartPlannerPlans?.[dateKey];
+      if(implemented?.implemented){const blocks=state.timetablesByDate?.['day-'+dateKey]??implemented.blocks??[];return resolveQueueRefs(blocks.filter(b=>b.chapterId&&b.lecNumber&&(!b.taskType||b.taskType==='lecture')).map(b=>({chapterId:b.chapterId,lecNumber:b.lecNumber,isHalf:String(b.title||'').includes('[0.5 Slot]')})));}
       if (!Array.isArray(refs) || refs.length === 0) {
         refs = buildSerialQueueForDate(dateKey, []);
         state.dailyLockedQueues[dateKey] = refs;
@@ -920,7 +909,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
 
     function getFutureSerialPlans(numDays) {
       const plans = [];
-      const todayRefs = (state.dailyLockedQueues && state.dailyLockedQueues[state.referenceDate]) || [];
+      const todayRefs = getTodayLockedQueue().map(x=>({chapterId:x.chapter.id,lecNumber:x.lecture.number}));
       const reserved = [...todayRefs];
 
       for (let d = 1; d <= numDays; d++) {
@@ -930,7 +919,8 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
           plans.push({ date: dateISO, isSunday: true, items: [] });
           continue;
         }
-        const dayRefs = buildSerialQueueForDate(dateISO, reserved);
+        const implemented=state.smartPlannerPlans?.[dateISO];
+        const dayRefs=implemented?.implemented?(state.timetablesByDate?.['day-'+dateISO]??state.timetablesByDate?.['plan-'+dateISO]??implemented.blocks??[]).filter(b=>b.chapterId&&b.lecNumber&&(!b.taskType||b.taskType==='lecture')).map(b=>({chapterId:b.chapterId,lecNumber:b.lecNumber})):buildSerialQueueForDate(dateISO,reserved);
         reserved.push(...dayRefs);
         plans.push({
           date: dateISO,
@@ -1458,7 +1448,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
       }
 
       if (queue.length === 0) {
-        grid.innerHTML = `<div class="col-span-full p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-bold text-emerald-600 dark:text-emerald-300">🎉 All syllabus lectures completed! Use this day for full-syllabus mock revision.</div>`;
+        grid.innerHTML = `<div class="col-span-full p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-bold text-emerald-600 dark:text-emerald-300">No pending released lectures scheduled today. Use this time for revision or question practice.</div>`;
       } else {
         grid.innerHTML = queue.map(item => {
           const cfg = SUBJECT_CONFIG[item.chapter.subject] || SUBJECT_CONFIG['Physics'];
@@ -1651,10 +1641,15 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
 
     function getTimetableKeyAndBlocks() {
       const mode = state.timetableMode || 'today';
-      const key = mode === 'sunday' ? 'sunday-template' : `${mode === 'today' ? 'day' : 'tom'}-${state.referenceDate}`;
+      const targetDate = mode === 'tomorrow' ? addDaysISO(state.referenceDate, 1) : state.referenceDate;
+      const key = mode === 'sunday' ? 'sunday-template' : 'day-'+targetDate;
       if (!state.timetablesByDate) state.timetablesByDate = {};
 
-      if (!state.timetablesByDate[key]) {
+      if (!Array.isArray(state.timetablesByDate[key])) {
+        const legacy = mode === 'sunday' ? null : state.timetablesByDate['plan-'+targetDate] ?? state.timetablesByDate['tom-'+addDaysISO(targetDate,-1)];
+        if(Array.isArray(legacy)) {state.timetablesByDate[key]=legacy.map(b=>({...b}));saveState();}
+      }
+      if (!Array.isArray(state.timetablesByDate[key])) {
         if (mode === 'sunday') {
           state.timetablesByDate[key] = [
             { id: 's1', time: '06:30 AM - 08:30 AM', startTime: '06:30', endTime: '08:30', durationMins: 120, subject: 'Revision', priority: 'High', title: 'Formula Sheet & Inorganic NCERT Rapid Revision', tag: 'Revision', done: false, dppDone: false, notesDone: false },
@@ -1706,13 +1701,14 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
         const chap = state.chapters.find(c => c.id === b.chapterId);
         const lec = chap && (chap.lectures || []).find(l => l.number === b.lecNumber);
         if (!lec) return;
-        const expectedTitle = `${chap.subject}: ${chap.name} (Lec ${lec.number})${b.title.includes('[0.5 Slot]') ? ' [0.5 Slot]' : ''}`;
+        const expectedTitle = b.taskType ? b.title : `${chap.subject}: ${chap.name} (Lec ${lec.number})${String(b.title||'').includes('[0.5 Slot]') ? ' [0.5 Slot]' : ''}`;
+        const taskDone=b.taskType==='dpp'?Boolean(lec.dppDone):b.taskType==='notes'?Boolean(lec.notesDone):b.taskType==='ncert'?Boolean(chap.ncertDone):(!b.taskType||b.taskType==='lecture')?Boolean(lec.done):Boolean(b.done);
         if (b.title !== expectedTitle) {
           b.title = expectedTitle;
           syncedAny = true;
         }
-        if (b.done !== Boolean(lec.done) || b.dppDone !== Boolean(lec.dppDone) || b.notesDone !== Boolean(lec.notesDone)) {
-          b.done = Boolean(lec.done);
+        if (b.done !== taskDone || b.dppDone !== Boolean(lec.dppDone) || b.notesDone !== Boolean(lec.notesDone)) {
+          b.done = taskDone;
           b.dppDone = Boolean(lec.dppDone);
           b.notesDone = Boolean(lec.notesDone);
           syncedAny = true;
@@ -1724,8 +1720,9 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
     }
 
     function parseSlotTimeWindow(timeStr) {
+      if(timeStr && typeof timeStr==='object') timeStr=timeStr.startTime&&timeStr.endTime?`${timeStr.startTime} - ${timeStr.endTime}`:timeStr.time;
       if (!timeStr || typeof timeStr !== 'string') return null;
-      const parts = timeStr.split('-').map(p => p.trim());
+      const parts = timeStr.split(/[-–—]/).map(p => p.trim());
       if (parts.length !== 2) return null;
       const parseTime = str => {
         const m12 = str.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
@@ -1769,7 +1766,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
 
       const activeDateKey = `day-${state.referenceDate}`;
       if (!state.timetablesByDate) state.timetablesByDate = {};
-      if (!Array.isArray(state.timetablesByDate[activeDateKey])) {
+      {
         const prevMode = state.timetableMode;
         state.timetableMode = 'today';
         getTimetableKeyAndBlocks();
@@ -1780,7 +1777,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
 
       let ongoingIdx = -1;
       for (let i = 0; i < blocks.length; i++) {
-        const win = parseSlotTimeWindow(blocks[i].time);
+        const win = parseSlotTimeWindow(blocks[i]);
         if (!win) continue;
         if (!blocks[i].done && nowMins >= win.start && nowMins < win.end) {
           ongoingIdx = i;
@@ -1795,17 +1792,17 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
       if (ongoingIdx !== -1) {
         ongoingItem = blocks[ongoingIdx];
         if (ongoingIdx > 0) prevItem = blocks[ongoingIdx - 1];
-        if (ongoingIdx + 1 < blocks.length) upcomingItem = blocks[ongoingIdx + 1];
+        upcomingItem = blocks.slice(ongoingIdx+1).find(b=>!b.done && parseSlotTimeWindow(b)) || null;
       } else {
         for (let i = blocks.length - 1; i >= 0; i--) {
-          const win = parseSlotTimeWindow(blocks[i].time);
+          const win = parseSlotTimeWindow(blocks[i]);
           if (blocks[i].done || (win && nowMins >= win.end)) {
             prevItem = blocks[i];
             break;
           }
         }
         for (let i = 0; i < blocks.length; i++) {
-          const win = parseSlotTimeWindow(blocks[i].time);
+          const win = parseSlotTimeWindow(blocks[i]);
           if (!blocks[i].done && win && nowMins < win.start) {
             upcomingItem = blocks[i];
             break;
@@ -1838,7 +1835,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
             </div>
           `;
         }
-        const win = parseSlotTimeWindow(item.time);
+        const win = parseSlotTimeWindow(item);
         const minsLeft = win && isLive ? Math.max(1, win.end - nowMins) : null;
         return `
           <div class="p-4 rounded-2xl border ${borderStyle} flex flex-col justify-between gap-2.5 transition">
@@ -1884,7 +1881,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
 
       if (headlineEl && subtextEl && countdownEl && progressBarEl) {
         if (ongoingItem) {
-          const win = parseSlotTimeWindow(ongoingItem.time);
+          const win = parseSlotTimeWindow(ongoingItem);
           const totalSpan = win ? Math.max(1, win.end - win.start) : 120;
           const elapsed = win ? Math.min(totalSpan, Math.max(0, nowMins - win.start)) : 0;
           const minsLeft = Math.max(1, totalSpan - elapsed);
@@ -1904,7 +1901,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
           countdownEl.textContent = liveCountdownText;
           progressBarEl.style.width = `${pctElapsed}%`;
         } else if (upcomingItem) {
-          const win = parseSlotTimeWindow(upcomingItem.time);
+          const win = parseSlotTimeWindow(upcomingItem);
           const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
           const startSecs = win ? win.start * 60 : nowSecs;
           const remSecs = win && nowSecs < startSecs ? Math.max(1, startSecs - nowSecs) : null;
@@ -2004,7 +2001,8 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
     }
 
     function timetableDateForKey(key) {
-      if (key.startsWith('day-')) return state.referenceDate;
+      if (key.startsWith('day-')) return key.slice(4);
+      if (key.startsWith('plan-')) return key.slice(5);
       if (key.startsWith('tom-')) return addDaysISO(state.referenceDate, 1);
       const d = iqNow(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7));
       return d.toISOString().slice(0, 10);
@@ -2082,8 +2080,9 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
       const item = blocks.find(b => b.id === id);
       if (!item) return;
 
-      if (item.chapterId && item.lecNumber) {
-        const lecField = field === 'done' ? 'done' : field === 'dppDone' ? 'dppDone' : 'notesDone';
+      if (item.chapterId && item.lecNumber && !(field==='done'&&['practice','revision','test','break'].includes(item.taskType))) {
+        if(field==='done'&&item.taskType==='ncert'){toggleChapterNcert(item.chapterId);return;}
+        const lecField = field === 'done' ? (item.taskType==='dpp'?'dppDone':item.taskType==='notes'?'notesDone':'done') : field === 'dppDone' ? 'dppDone' : 'notesDone';
         toggleLectureSubItem(item.chapterId, item.lecNumber, lecField);
         return;
       }
@@ -2566,7 +2565,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
         if (!query) return true;
         return chap.name.toLowerCase().includes(query) ||
           chap.subject.toLowerCase().includes(query) ||
-          (chap.topics || []).some(t => t.toLowerCase().includes(query));
+          (Array.isArray(chap.topics) ? chap.topics : Object.values(chap.topics || {})).some(t => String(t || "").toLowerCase().includes(query));
       });
 
       if (filtered.length === 0) {
@@ -3027,7 +3026,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
           const lec = (chap.lectures || []).find(l => !l.done);
           if (lec) return { chapter: chap, lecture: lec };
         }
-        return chaps[0] ? { chapter: chaps[0], lecture: (chaps[0].lectures || [])[0] || null } : null;
+        return null;
       }
 
       function populateSlots() {
@@ -3300,6 +3299,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
         if (!state.smartPlannerPlans[selectedDate]) {
           state.smartPlannerPlans[selectedDate] = { blocks: [], implemented: false };
         }
+        if(!Array.isArray(state.smartPlannerPlans[selectedDate].blocks))state.smartPlannerPlans[selectedDate].blocks=[];
         state.smartPlannerPlans[selectedDate].blocks.push(spec);
         saveState();
         refresh();
@@ -3313,6 +3313,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
         if (!state.smartPlannerPlans[selectedDate]) {
           state.smartPlannerPlans[selectedDate] = { blocks: [], implemented: false };
         }
+        if(!Array.isArray(state.smartPlannerPlans[selectedDate].blocks))state.smartPlannerPlans[selectedDate].blocks=[];
         state.smartPlannerPlans[selectedDate].blocks.push({
           id: 'sp-brk-' + Date.now(),
           time: slotObj.label,
@@ -3357,12 +3358,10 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
         }
         plan.implemented = true;
         if (!state.timetablesByDate) state.timetablesByDate = {};
-        const ttKey = selectedDate === state.referenceDate ? `day-${state.referenceDate}` : `plan-${selectedDate}`;
+        const ttKey = `day-${selectedDate}`;
         state.timetablesByDate[ttKey] = plan.blocks.map(b => ({ ...b }));
         saveState();
-        refresh();
-        renderTimetable();
-        renderTopTimeslotRadar();
+        renderAll();
         showToast(`Implemented ${plan.blocks.length} blocks for ${formatReadableDate(selectedDate)}`);
       }
 
@@ -3370,6 +3369,8 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
         ensureStore();
         const base = getLocalTodayISO();
         let addedDays = 0;
+        const reserved=[];
+        for(const [date,p] of Object.entries(state.smartPlannerPlans||{})){if(date>=base)for(const b of p?.blocks||[])if(b.chapterId&&b.lecNumber&&b.taskType==='lecture')reserved.push({chapterId:b.chapterId,lecNumber:b.lecNumber});}
         for (let i = 0; i < 14; i++) {
           const dISO = addDaysISO(base, i);
           const existing = state.smartPlannerPlans[dISO]?.blocks || [];
@@ -3386,28 +3387,12 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
             continue;
           }
           const blocks = [];
-          SUBJECT_ORDER.slice(0, 4).forEach((sub, idx) => {
-            const next = getNextPendingLecture(sub);
-            const slotObj = SLOTS[idx] || SLOTS[0];
-            if (next?.chapter && next?.lecture) {
-              blocks.push({
-                id: `auto-${dISO}-${idx}`,
-                time: slotObj.label,
-                startTime: slotObj.start,
-                endTime: slotObj.end,
-                durationMins: 105,
-                subject: sub,
-                taskType: 'lecture',
-                chapterId: next.chapter.id,
-                lecNumber: next.lecture.number,
-                title: `🎥 Watch Lecture • ${next.chapter.name} (L${next.lecture.number}: ${next.lecture.title})`,
-                tag: 'Study',
-                priority: 'High',
-                done: false,
-                dppDone: false,
-                notesDone: false
-              });
-            }
+          const locked=i===0?state.dailyLockedQueues?.[dISO]:null;
+          const refs=Array.isArray(locked)&&locked.length?locked.filter(r=>!reserved.some(x=>x.chapterId===r.chapterId&&x.lecNumber===r.lecNumber)):buildSerialQueueForDate(dISO,reserved);
+          reserved.push(...refs);
+          resolveQueueRefs(refs).filter(x=>!x.lecture.done).forEach((next,idx)=>{
+            const slotObj=SLOTS[idx];if(!slotObj)return;
+            blocks.push({id:`auto-${dISO}-${idx}`,time:slotObj.label,startTime:slotObj.start,endTime:slotObj.end,durationMins:105,subject:next.chapter.subject,taskType:'lecture',chapterId:next.chapter.id,lecNumber:next.lecture.number,title:`🎥 Watch Lecture • ${next.chapter.name} (L${next.lecture.number}: ${next.lecture.title})`,tag:'Study',priority:'High',done:false,dppDone:false,notesDone:false});
           });
           if (blocks.length > 0) {
             state.smartPlannerPlans[dISO] = { blocks, implemented: false };
@@ -3522,7 +3507,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
     scope.expose({getLocalTodayISO,addDaysISO,formatReadableDate,isSundayISO,buildLecturesForChapter,syncChapterCountersFromLectures,createFreshState,loadState,ensureLiveTodaySync,updatePCNotificationButtonUI,requestPCNotificationPermission,showInAppAlertPopup,dismissInAppAlertPopup,fireTaskAlert,sendTestTaskAlert,checkScheduledTaskAndSalahAlerts,playRadarReminderChime,toggleRadarSoundAlert,acknowledgeActiveRadarSlot,onSalahTimeChange,updateSalahWidget,updateTopDateAndClock,saveState,syncThemeToggleIcon,applyThemeClass,toggleTheme,openDataMenu,closeDataMenu,toggleDataMenu,showToast,switchTab,switchPlannerSubtab,openDailyTimetableSection,onReferenceDateChange,resetToLiveToday,syncToLiveBatchDate,getNextSerialLectureForChapter,toggleSerialLecture,toggleLectureSubItem,buildSerialQueueForDate,resolveQueueRefs,getTodayLockedQueue,getFutureSerialPlans,computeStats,preserveSyncSnapshot,firebaseReady,setSyncStatusPill,updateIQRAAuthUI,signInWithGoogle,signOutIQRA,saveProgressEverywhere,syncStateToCloud,loadProgressEverywhere,applyCloudStateSnapshot,initIQRACloud,downloadSyncRecovery,downloadIQRABackup,restoreIQRABackup,startLiveSync,renderPendingAlert,renderBatchCalendar,getFourteenDayDiagnosis,syncDiagnosisFormForDate,saveDayDiagnosisLog,renderDailyDiagnosisSection,renderKPIs,renderSubjectCards,openSubjectInPlanner,renderTodayTarget,renderCustomDailyTasks,addDailyExtraTask,toggleDailyExtraTask,deleteDailyExtraTask,renderTomorrowPlan,renderFourteenDayPlan,setTimetableMode,getTimetableKeyAndBlocks,parseSlotTimeWindow,renderTopTimeslotRadar,renderTimetable,timetableDateForKey,parseTimetableTime,exportTimetableToICS,exportRecurringTimetableToICS,exportTimetableToGoogleCalendar,toggleTimetableBlockField,addTimetableSlot,deleteTimetableBlock,yakeenNormalize,yakeenChapterFor,getYakeenTestProgress,setYakeenTestFilter,getTestResult,yakeenTestResultKey,saveYakeenTestResult,deleteYakeenTestResult,renderTestAnalytics,renderYakeenTestPlanner,renderUpcomingTests,addCustomTest,deleteCustomTest,renderMistakeLog,addMistakeEntry,toggleMistakeMastered,deleteMistakeEntry,openDailyEntryModal,closeDailyEntryModal,saveDailyReport,renderDailyReportSection,setSubjectFilter,renderSyllabus,incrementChapterDpp,toggleChapterNotes,toggleChapterNcert,openChapterDetailModal,toggleLectureInModal,toggleLectureSubItemInModal,closeChapterDetailModal,openImportModal,closeImportModal,addCustomChapter,populateSettingsForm,saveSettingsForm,openConfirmModal,closeConfirmModal,confirmResetAll,applySampleProgress,openBackupModal,closeBackupModal,exportProgressJSON,downloadProgressFile,restoreProgressJSON,renderAll,IQRA_PLANNER});
     scope.debug={get state(){return state},save:saveState,render:renderAll};
     IQRA_SHARED.seed(state);
-    scope.applyShared=()=>{const nav={activeTab:state.activeTab,plannerSubtab:state.plannerSubtab,timetableMode:state.timetableMode};state=loadState();Object.assign(state,nav);state.referenceDate=getLocalTodayISO();IQRA_SHARED.seed(state);applyThemeClass();IQRA_PLANNER.syncWithLiveDate(state.referenceDate);renderAll();if(state.activeTab==='settings')populateSettingsForm();if(activeModalChapterId&&state.chapters.some(c=>c.id===activeModalChapterId))openChapterDetailModal(activeModalChapterId);};
+    scope.applyShared=()=>{const nav={activeTab:state.activeTab,plannerSubtab:state.plannerSubtab,timetableMode:state.timetableMode,subjectFilter:state.subjectFilter};state=loadState();Object.assign(state,nav);state.referenceDate=getLocalTodayISO();IQRA_SHARED.seed(state);applyThemeClass();IQRA_PLANNER.syncWithLiveDate(state.referenceDate);renderAll();if(state.activeTab==='settings')populateSettingsForm();if(activeModalChapterId&&state.chapters.some(c=>c.id===activeModalChapterId))openChapterDetailModal(activeModalChapterId);};
     scope.cloudUI=(text,user)=>{iqraCurrentUser=user;updateIQRAAuthUI();setSyncStatusPill(text,text.startsWith('Live')?'live':text.startsWith('Saving')?'syncing':'offline')};
     scope.cloudUI(IQRA_LIVE.view().status,IQRA_LIVE.view().user);
 
@@ -3651,9 +3636,9 @@ const IQRA_NOTIFY=(()=>{
   for(let i=0;i<days;i++){let d=add(date,i);
    for(let [key,label] of Object.entries(names)){let m=minute(state.salahTimes?.[key]);if(m===null)continue;for(let n of offsets(p.salah))out.push(event(`salah:${d}:${key}:${m}:${n}`,'salah',ts(d,m-n),`${label} Salah ${n?'in '+n+' min':'now'}`,`${timeLabel(m)} · Prepare for Wudu and Salah.`,0,{target:ts(d,m),offset:n}));}
    // A dated timetable wins; tomorrow's template is keyed by the previous day in Chronicle.
-   let blocks=table['day-'+d]??table['tom-'+add(d,-1)]??(new Date(d+'T12:00:00Z').getUTCDay()===0?table['sunday-template']:undefined)??[];
+   let blocks=table['day-'+d]??table['plan-'+d]??table['tom-'+add(d,-1)]??(new Date(d+'T12:00:00Z').getUTCDay()===0?table['sunday-template']:undefined)??[];
    for(let [idx,b] of (Array.isArray(blocks)?blocks:[]).entries()){
-    if(!b)continue;let lecture=b.chapterId&&state.chapters?.find(c=>c.id===b.chapterId)?.lectures?.find(l=>Number(l.number)===Number(b.lecNumber));if(lecture?lecture.done:b.done)continue;
+    if(!b)continue;let chapter=b.chapterId&&state.chapters?.find(c=>c.id===b.chapterId),lecture=chapter?.lectures?.find(l=>Number(l.number)===Number(b.lecNumber));if(b.chapterId&&b.lecNumber&&!lecture)continue;const done=b.taskType==='dpp'?lecture?.dppDone:b.taskType==='notes'?lecture?.notesDone:b.taskType==='ncert'?chapter?.ncertDone:lecture&&(!b.taskType||b.taskType==='lecture')?lecture.done:b.done;if(done)continue;
     let m=minute(b.startTime??b.start)??minute(String(b.time||'').split(/\s*[-–—]\s*/)[0]);if(m===null)continue;
     for(let n of offsets(p.task))out.push(event(`task:${d}:${b.id??idx}:${m}:${n}`,'task',ts(d,m-n),`${n?'In '+n+' min: ':'Starting now: '}${b.title||'Study task'}`,`${b.time||timeLabel(m)} · ${b.subject||'Daily timetable'}`,2,{target:ts(d,m),offset:n}));
    }
@@ -3662,7 +3647,7 @@ const IQRA_NOTIFY=(()=>{
   }
   return out.sort((a,b)=>a.at-b.at||a.priority-b.priority||a.id.localeCompare(b.id));
  }
- let reg=null,regError='',registering=null,busy=false,active=null,queue=[],audio=null,lastPushHash='',pushStatus='',lastPushAt=0,pushBusy=false; const processed=new Map();let pushedIds=new Set();
+ let deliveryStatus='',reg=null,regError='',registering=null,busy=false,active=null,queue=[],audio=null,lastPushHash='',pushStatus='',lastPushAt=0,pushBusy=false; const processed=new Map();let pushedIds=new Set();
  const btn=document.createElement('button');btn.type='button';btn.id='iqra-notification-btn';btn.textContent='🔔 Smart alerts';document.getElementById('iqra-switch-status').before(btn);
  const css=document.createElement('style');css.textContent=`#iqra-alert-settings,#iqra-alert-card{font:14px/1.45 system-ui;color:#edf6f1;background:#17352d;border:1px solid #729e8c;border-radius:15px;box-shadow:0 14px 50px #0005}#iqra-alert-settings{padding:20px;width:min(620px,calc(100% - 24px));max-height:85vh;overflow:auto;z-index:100002}#iqra-alert-settings::backdrop{background:#101b18aa}#iqra-alert-settings label{display:block;margin:8px 0}#iqra-alert-settings input,#iqra-alert-settings select,#iqra-alert-settings button,#iqra-alert-card button{color:#eaf5ee;background:#294a3f;border:1px solid #78998a;border-radius:7px;padding:7px 10px;font:inherit}#iqra-alert-settings input[type=checkbox]{width:auto;accent-color:#bce18c;margin-right:6px}#iqra-alert-settings input[type=url],#iqra-alert-settings input[type=password]{width:100%}#iqra-alert-settings p{margin:9px 0;color:#d2e3d9}#iqra-alert-settings fieldset{border:1px solid #6c8e7e;padding:10px;margin:10px 0;border-radius:9px}#iqra-alert-settings fieldset label{display:inline-flex;align-items:center;margin:5px 10px 5px 0}#iqra-alert-card{position:fixed;right:16px;bottom:16px;z-index:100001;width:min(385px,calc(100% - 32px));padding:17px}#iqra-alert-card[hidden]{display:none!important}#iqra-alert-card strong,#iqra-alert-card p{display:block;margin:8px 0}#iqra-alert-card[data-kind=salah]{border:2px solid #d7e89e}#iqra-alert-card button{margin:4px 6px 0 0}#iqra-alert-settings button{margin:4px 4px 0 0;cursor:pointer}`;document.head.append(css);
  const card=document.createElement('section');card.id='iqra-alert-card';card.hidden=true;card.setAttribute('role','alert');card.innerHTML='<small id="iqra-alert-kind"></small><strong id="iqra-alert-title"></strong><p id="iqra-alert-body"></p><button type="button" id="iqra-alert-snooze">Snooze</button><button type="button" id="iqra-alert-dismiss">Dismiss</button>';document.body.append(card);
@@ -3671,30 +3656,31 @@ const IQRA_NOTIFY=(()=>{
  document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('keydown',unlock);
  function chime(kind){if(!prefs().sound||!audio||audio.state!=='running')return;try{let start=audio.currentTime;for(let [i,hz] of (kind==='salah'?[660,880,990]:[740,880]).entries()){let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=hz;g.gain.setValueAtTime(.001,start+i*.18);g.gain.exponentialRampToValueAtTime(.12,start+i*.18+.035);g.gain.exponentialRampToValueAtTime(.001,start+i*.18+.25);o.connect(g);g.connect(audio.destination);o.start(start+i*.18);o.stop(start+i*.18+.26)}}catch{}}
  function show(e){if(!e?.id)return;if(active?.id===e.id||queue.some(x=>x.id===e.id))return;if(active&&e.priority<active.priority){queue.unshift(active);active=null}queue.push(e);queue.sort((a,b)=>a.priority-b.priority||a.at-b.at);chime(e.kind);try{navigator.vibrate?.(e.kind==='salah'?[180,100,180]:120)}catch{};next()}
- function next(){if(active)return;active=queue.shift()||null;card.hidden=!active;if(!active)return;card.dataset.kind=active.kind;document.getElementById('iqra-alert-kind').textContent=active.kind==='salah'?'SALAH · PRIORITY':active.kind.toUpperCase()+' REMINDER';document.getElementById('iqra-alert-title').textContent=active.title;document.getElementById('iqra-alert-body').textContent=active.body;document.getElementById('iqra-alert-snooze').textContent=`Snooze ${prefs().snooze} min`;}
+ function next(){if(active)return;active=queue.shift()||null;card.hidden=!active;if(!active)return;card.dataset.kind=active.kind;document.getElementById('iqra-alert-kind').textContent=active.kind==='salah'?'SALAH · PRIORITY':active.kind.toUpperCase()+' REMINDER';document.getElementById('iqra-alert-title').textContent=active.title;document.getElementById('iqra-alert-body').textContent=active.id.startsWith('manual:')&&deliveryStatus?deliveryStatus:active.body;document.getElementById('iqra-alert-snooze').textContent=`Snooze ${prefs().snooze} min`;}
  async function dismiss(snooze=false){let e=active;if(!e)return;active=null;card.hidden=true;if(snooze)addSnooze(e);if(reg)try{for(let n of await reg.getNotifications({tag:e.id}))n.close()}catch{};next()}
  function addSnooze(e){let at=Date.now()+Number(prefs().snooze)*60000;let list=get(snoozeKey,[]).filter(x=>x.at>Date.now()-600000);let item={...e,id:e.id.slice(0,300)+':snooze:'+at,at,title:'Snoozed: '+e.title.replace(/^Snoozed: /,''),offset:undefined,target:undefined};list.push(item);put(snoozeKey,list);lastPushHash='';syncPush(true);return item}
  document.getElementById('iqra-alert-snooze').onclick=()=>dismiss(true);document.getElementById('iqra-alert-dismiss').onclick=()=>dismiss();
  async function register(){if(reg)return reg;if(registering)return registering;if(!('serviceWorker' in navigator)||!window.isSecureContext){regError='Service worker needs HTTPS (or localhost).';return null}registering=(async()=>{try{let r=await navigator.serviceWorker.register('./iqra-sw.js',{scope:'./'});let ready=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Worker not ready')),5000))]);reg=ready;regError='';return ready}catch(e){regError=e.message;return null}finally{registering=null;updateButton()}})();return registering}
  function updateButton(){let on=prefs().enabled,permission=globalThis.Notification?.permission;const legacy=document.getElementById('radar-sound-toggle-btn');if(legacy)legacy.textContent=prefs().sound?'🔔 Chime: ON':'🔕 Chime: OFF';if(typeof window.updatePCNotificationButtonUI==='function')window.updatePCNotificationButtonUI();btn.textContent=!on?'🔕 Smart alerts off':permission==='granted'?'🔔 Smart alerts on':'🔔 Enable smart alerts';btn.title=reg?'Unified alerts · service worker ready':regError||'Unified alerts';}
+ function setDeliveryStatus(message){deliveryStatus=message;btn.title=message;const body=document.getElementById('iqra-alert-body');if(active?.id.startsWith('manual:')&&body)body.textContent=message;const el=document.getElementById('iqra-a-status');if(el)el.textContent=message;console.info('IQRA notification:',message)}
  function workerCall(data){return new Promise((resolve,reject)=>{let w=reg?.active;if(!w)return reject(Error('No worker'));let c=new MessageChannel(),timer=setTimeout(()=>{c.port1.close();reject(Error('Worker timeout'))},3500);c.port1.onmessage=e=>{clearTimeout(timer);c.port1.close();resolve(e.data)};w.postMessage(data,[c.port2])})}
  async function claimFallback(id){if(!globalThis.indexedDB)return null;try{return await new Promise((resolve,reject)=>{let req=indexedDB.open('iqra-smart-notification-v2',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('claims'))req.result.createObjectStore('claims');if(!req.result.objectStoreNames.contains('config'))req.result.createObjectStore('config')};req.onerror=()=>reject(req.error);req.onsuccess=()=>{let db=req.result,tx=db.transaction('claims','readwrite'),store=tx.objectStore('claims'),r=store.get(id),claimed=false;r.onsuccess=()=>{if(!r.result||r.result<Date.now()-3*864e5){store.put(Date.now(),id);claimed=true}};tx.oncomplete=()=>{db.close();resolve(claimed)};tx.onerror=()=>{db.close();reject(tx.error)}}})}catch{return null}}
- async function deliver(e){let p=prefs();if(processed.has(e.id))return;processed.set(e.id,Date.now());for(let [id,at] of processed)if(at<Date.now()-3*864e5)processed.delete(id);if(reg?.active){try{let result=await workerCall({type:'iqra-deliver',event:e,desktop:p.desktop&&globalThis.Notification?.permission==='granted',snooze:p.snooze});if(result?.ok)return}catch{}}
+ async function deliver(e){let p=prefs();if(processed.has(e.id))return;processed.set(e.id,Date.now());for(let [id,at] of processed)if(at<Date.now()-3*864e5)processed.delete(id);if(reg?.active){try{let result=await workerCall({type:'iqra-deliver',event:e,desktop:p.desktop&&globalThis.Notification?.permission==='granted',snooze:p.snooze});if(result?.ok){if(e.id.startsWith('manual:'))setDeliveryStatus(result.desktopShown===true?'System notification accepted by browser. Check Windows notification centre.':result.desktopShown===false?'In-app alert delivered; system pop-up unavailable or disabled.':'Test already delivered or worker needs update.');return}}catch{}}
   let claimed=await claimFallback(e.id);if(claimed===false)return;
   // Fallback if worker unavailable: cross-tab lock with shared, expiring ledger.
-  const run=()=>{let ledger=get(ledgerKey,{});if(ledger[e.id])return;ledger[e.id]=Date.now();for(let k of Object.keys(ledger))if(ledger[k]<Date.now()-3*864e5)delete ledger[k];put(ledgerKey,ledger);show(e);if(p.desktop&&globalThis.Notification?.permission==='granted')try{let n=new Notification('IQRA · '+e.title,{body:e.body,tag:e.id,requireInteraction:e.kind==='salah'});n.onclick=()=>{window.focus();n.close()}}catch{}};
+  const run=()=>{let ledger=get(ledgerKey,{});if(ledger[e.id]>Date.now()-3*864e5)return;ledger[e.id]=Date.now();for(let k of Object.keys(ledger))if(ledger[k]<Date.now()-3*864e5)delete ledger[k];put(ledgerKey,ledger);show(e);if(p.desktop&&globalThis.Notification?.permission==='granted')try{let n=new Notification('IQRA · '+e.title,{body:e.body,tag:e.id,requireInteraction:e.kind==='salah'});n.onclick=()=>{window.focus();n.close()};if(e.id.startsWith('manual:'))setDeliveryStatus('System notification accepted by browser. Check Windows notification centre.')}catch(err){if(e.id.startsWith('manual:'))setDeliveryStatus('System pop-up failed: '+err.message)}else if(e.id.startsWith('manual:'))setDeliveryStatus('In-app alert only: allow desktop notifications first.')};
   if(navigator.locks)await navigator.locks.request('iqra-alert-ledger',run);else run();
  }
  async function tick(){if(busy)return;busy=true;try{let p=prefs();if(!p.enabled)return;let now=Date.now(),d=iqDate(),s=iqRead(IQRA_KEY)||scope?.debug?.state;let due=[...build(s,p,add(d,-1),3),...get(snoozeKey,[])].filter(e=>e.at<=now&&now-e.at<=(e.kind==='test'?30*60000:e.offset?Math.min(90000,e.offset*60000):120000)&&(!e.offset||now<e.target));
   // If a suspended tab resumes between stages, show only the most recent stage for each event.
   let latest=new Map();for(let e of due){let k=e.target?e.id.split(':').slice(0,-1).join(':'):e.id;let old=latest.get(k);if(!old||e.at>old.at)latest.set(k,e)}for(let e of [...latest.values()].sort((a,b)=>a.priority-b.priority||a.at-b.at)){if(navigator.onLine&&pushedIds.has(e.id)&&now-e.at<25000)continue;await deliver(e);}
   if(now-lastPushAt>15000)syncPush();}catch(e){console.warn('IQRA alerts',e)}finally{busy=false}}
- async function enable(silent=false){unlock();if(!silent&&globalThis.Notification?.permission==='default')try{await Notification.requestPermission()}catch{};await register();updateButton();if(settings.open){let el=document.getElementById('iqra-a-status');if(el)el.textContent=`Browser permission: ${globalThis.Notification?.permission||'unsupported'} · ${reg?'Service worker ready':regError||'Service worker not ready'}`}if(!silent&&globalThis.Notification?.permission==='granted')test()}
- function test(){unlock();return deliver(event('manual:'+Date.now(),'test',Date.now(),'Smart notifications are working','Switch to another application to test desktop pop-ups. Both IQRA versions use this engine.',1))}
+ async function enable(silent=false){unlock();if(!silent){savePref({desktop:true});if(globalThis.Notification?.permission==='default')try{await Notification.requestPermission()}catch{}};await register();updateButton();if(settings.open){let el=document.getElementById('iqra-a-status');if(el)el.textContent=`Browser permission: ${globalThis.Notification?.permission||'unsupported'} · ${reg?'Service worker ready':regError||'Service worker not ready'}`}if(!silent&&globalThis.Notification?.permission==='granted')test()}
+ async function test(delay=0){deliveryStatus='';if(active?.id.startsWith('manual:'))await dismiss();unlock();if(globalThis.Notification?.permission==='default')try{await Notification.requestPermission()}catch{};await register();if(delay)await new Promise(resolve=>setTimeout(resolve,delay));return deliver(event('manual:'+Date.now()+'-'+Math.random().toString(36).slice(2),'test',Date.now(),'IQRA test reminder','This is a test of the shared notification engine. Check for the system pop-up and chime.',1))}
  function savePref(p){put(prefKey,{...prefs(),...p});updateButton();lastPushHash='';syncPush(true)}
- function renderSettings(){let p=prefs(),pc=get(pushKey,{});settings.innerHTML=`<h2 style="margin:0">IQRA Smart Notifications</h2><p>Shared by Chronicle and Atlas · Indian Standard Time · settings apply to this browser/device.</p><label><input type="checkbox" id="iqra-a-enabled" ${p.enabled?'checked':''}> Enable scheduled reminders</label><label><input type="checkbox" id="iqra-a-desktop" ${p.desktop?'checked':''}> Desktop / system pop-ups</label><label><input type="checkbox" id="iqra-a-sound" ${p.sound?'checked':''}> Chime (click inside IQRA once to unlock sound)</label>${['task','salah'].map(k=>`<fieldset><legend>${k==='task'?'Study tasks':'Salah · priority'} · before start</legend>${[15,10,5,2].map(n=>`<label><input type="checkbox" data-alert-type="${k}" value="${n}" ${p[k].includes(n)?'checked':''}>${n} min</label>`).join('')}<p>Start-time reminder always enabled.</p></fieldset>`).join('')}<label><input type="checkbox" id="iqra-a-tests" ${p.tests?'checked':''}> Test reminders (7 days, 1 day, and same day)</label><label>Test reminder time (IST) <input type="time" id="iqra-a-testtime" value="${p.testTime}"></label><label>Test batch <select id="iqra-a-batch"><option value="all">Both batches</option>${[...new Set(IQRA_OFFICIAL_TESTS.map(t=>t.batch))].map(b=>`<option>${b}</option>`).join('')}</select></label><label>Snooze <select id="iqra-a-snooze"><option>5</option><option>10</option><option>15</option></select> minutes</label><p id="iqra-a-status"></p><button type="button" id="iqra-a-save">Save settings</button><button type="button" id="iqra-a-enable">Allow desktop pop-ups</button><button type="button" id="iqra-a-test">Test alert</button><button type="button" id="iqra-a-close">Close</button><fieldset><legend>Optional background Web Push</legend><p>For reminders with the site closed, connect your own running IQRA push server. GitHub Pages alone cannot schedule push messages. Only reminder titles, times and subscription details are sent; never Firebase credentials or study records.</p><label>Push server HTTPS URL <input type="url" id="iqra-a-server" placeholder="https://your-push-server.example"></label><label>Private server access token <input type="password" id="iqra-a-token" autocomplete="off"></label><button type="button" id="iqra-a-connect">Connect push</button><button type="button" id="iqra-a-pushtest">Test background push</button><button type="button" id="iqra-a-disconnect">Disconnect push</button><p id="iqra-a-pushstatus"></p></fieldset>`;
+ function renderSettings(){let p=prefs(),pc=get(pushKey,{});settings.innerHTML=`<h2 style="margin:0">IQRA Smart Notifications</h2><p>Shared by Chronicle and Atlas · Indian Standard Time · settings apply to this browser/device.</p><label><input type="checkbox" id="iqra-a-enabled" ${p.enabled?'checked':''}> Enable scheduled reminders</label><label><input type="checkbox" id="iqra-a-desktop" ${p.desktop?'checked':''}> Desktop / system pop-ups</label><label><input type="checkbox" id="iqra-a-sound" ${p.sound?'checked':''}> Chime (click inside IQRA once to unlock sound)</label>${['task','salah'].map(k=>`<fieldset><legend>${k==='task'?'Study tasks':'Salah · priority'} · before start</legend>${[15,10,5,2].map(n=>`<label><input type="checkbox" data-alert-type="${k}" value="${n}" ${p[k].includes(n)?'checked':''}>${n} min</label>`).join('')}<p>Start-time reminder always enabled.</p></fieldset>`).join('')}<label><input type="checkbox" id="iqra-a-tests" ${p.tests?'checked':''}> Test reminders (7 days, 1 day, and same day)</label><label>Test reminder time (IST) <input type="time" id="iqra-a-testtime" value="${p.testTime}"></label><label>Test batch <select id="iqra-a-batch"><option value="all">Both batches</option>${[...new Set(IQRA_OFFICIAL_TESTS.map(t=>t.batch))].map(b=>`<option>${b}</option>`).join('')}</select></label><label>Snooze <select id="iqra-a-snooze"><option>5</option><option>10</option><option>15</option></select> minutes</label><p id="iqra-a-status"></p><button type="button" id="iqra-a-save">Save settings</button><button type="button" id="iqra-a-enable">Allow desktop pop-ups</button><button type="button" id="iqra-a-test">Test alert</button><button type="button" id="iqra-a-delayed">Test in 5 seconds</button><button type="button" id="iqra-a-close">Close</button><fieldset><legend>Optional background Web Push</legend><p>For reminders with the site closed, connect your own running IQRA push server. GitHub Pages alone cannot schedule push messages. Only reminder titles, times and subscription details are sent; never Firebase credentials or study records.</p><label>Push server HTTPS URL <input type="url" id="iqra-a-server" placeholder="https://your-push-server.example"></label><label>Private server access token <input type="password" id="iqra-a-token" autocomplete="off"></label><button type="button" id="iqra-a-connect">Connect push</button><button type="button" id="iqra-a-pushtest">Test background push</button><button type="button" id="iqra-a-disconnect">Disconnect push</button><p id="iqra-a-pushstatus"></p></fieldset>`;
  const $=id=>document.getElementById('iqra-a-'+id);$('batch').value=p.batch;$('snooze').value=p.snooze;$('server').value=pc.url||'';$('token').value=pc.token||'';$('status').textContent=`Browser permission: ${globalThis.Notification?.permission||'unsupported'} · ${reg?'Service worker ready':regError||'Service worker not ready'}`;$('pushstatus').textContent=pushStatus||(pc.url?'Push configured · open IQRA to refresh schedule':'Push not connected');
- $('close').onclick=()=>settings.close();$('save').onclick=()=>{savePref({enabled:$('enabled').checked,desktop:$('desktop').checked,sound:$('sound').checked,task:[...settings.querySelectorAll('[data-alert-type=task]:checked')].map(x=>+x.value),salah:[...settings.querySelectorAll('[data-alert-type=salah]:checked')].map(x=>+x.value),tests:$('tests').checked,testTime:$('testtime').value||'08:00',batch:$('batch').value,snooze:+$('snooze').value});settings.close();tick()};$('enable').onclick=()=>enable();$('test').onclick=()=>test();$('connect').onclick=()=>connectPush($('server').value,$('token').value);$('disconnect').onclick=disconnectPush;$('pushtest').onclick=pushTest;}
+ $('close').onclick=()=>settings.close();$('save').onclick=()=>{savePref({enabled:$('enabled').checked,desktop:$('desktop').checked,sound:$('sound').checked,task:[...settings.querySelectorAll('[data-alert-type=task]:checked')].map(x=>+x.value),salah:[...settings.querySelectorAll('[data-alert-type=salah]:checked')].map(x=>+x.value),tests:$('tests').checked,testTime:$('testtime').value||'08:00',batch:$('batch').value,snooze:+$('snooze').value});settings.close();tick()};$('enable').onclick=()=>enable();$('test').onclick=()=>test();$('delayed').onclick=()=>{settings.close();test(5000)};$('connect').onclick=()=>connectPush($('server').value,$('token').value);$('disconnect').onclick=disconnectPush;$('pushtest').onclick=pushTest;}
  btn.onclick=()=>{unlock();renderSettings();settings.showModal()};
  function setPushStatus(s){pushStatus=s;let el=document.getElementById('iqra-a-pushstatus');if(el)el.textContent=s}
  async function api(pc,path,body){let res=await fetch(pc.url+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+pc.token,...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})});if(!res.ok)throw Error('Push server returned '+res.status);return res.json()}
@@ -3708,7 +3694,7 @@ const IQRA_NOTIFY=(()=>{
  if(location.hash.startsWith('#iqra-snooze=')){try{addSnooze(JSON.parse(decodeURIComponent(location.hash.slice(13))));history.replaceState(null,'',location.pathname+location.search)}catch{}}
  window.addEventListener('storage',e=>{if(e.key===prefKey){updateButton();if(settings.open)renderSettings();lastPushHash=''}if([IQRA_KEY,prefKey,snoozeKey].includes(e.key))tick()});window.addEventListener('focus',()=>{tick();updateButton()});window.addEventListener('online',()=>{tick();syncPush(true)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
  register();updateButton();setInterval(tick,2000);setTimeout(tick,1200);
- return {build,tick,enable,test,settings:()=>{renderSettings();if(!settings.open)settings.showModal()},sound:()=>prefs().sound,toggleSound:()=>{savePref({sound:!prefs().sound});unlock();if(prefs().sound)chime('task');return prefs().sound},updateButton};
+ return {build,tick,enable,test,settings:()=>{renderSettings();if(!settings.open)settings.showModal()},desktop:()=>prefs().desktop,sound:()=>prefs().sound,toggleSound:()=>{savePref({sound:!prefs().sound});unlock();if(prefs().sound)chime('task');return prefs().sound},updateButton};
 })();
 
 // On an ordinary hosted page the optional separate-tab URL can choose either version.
