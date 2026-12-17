@@ -68,7 +68,7 @@ const iqBotMode=s=>s?.botanyTrack==='rupesh'?'rupesh':'original';
 const iqBotActive=(id,s)=>!iqBotKind(id)||iqBotKind(id)===iqBotMode(s);
 const iqBotTestIds=(ids,s)=>ids.map(id=>iqBotMode(s)==='rupesh'&&iqBotKind(id)==='original'?id.replace('bot-','bot-rupesh-'):id);
 function iqBotDate(key){let m=String(key).match(/\d{4}-\d{2}-\d{2}/);if(!m)return null;return String(key).startsWith('tom-')?new Date(Date.parse(m[0]+'T00:00:00Z')+864e5).toISOString().slice(0,10):m[0]}
-function iqBotView(raw){if(!iqValid(raw))return raw;let s=iqClone(raw);s.chapters=s.chapters.filter(c=>iqBotActive(c.id,s));const allowed=x=>iqBotActive(x?.chapterId||x?.cid,s);for(let [k,a] of Object.entries(s.dailyLockedQueues||{}))if(Array.isArray(a))s.dailyLockedQueues[k]=a.filter(allowed);for(let [k,a] of Object.entries(s.timetablesByDate||{}))if(Array.isArray(a)&&(!iqBotDate(k)||iqBotDate(k)>=iqDate()))s.timetablesByDate[k]=a.filter(allowed);for(let [k,p] of Object.entries(s.smartPlannerPlans||{}))if(k>=iqDate()&&Array.isArray(p?.blocks))p.blocks=p.blocks.filter(allowed);for(let k of ['pins','done'])for(let [d,a] of Object.entries(s.atlas?.[k]||{}))if(Array.isArray(a))s.atlas[k][d]=a.filter(allowed);return s}
+function iqBotView(raw){if(!iqValid(raw))return raw;let s=iqClone(raw);for(const [k,a] of Object.entries(s.timetablesByDate||{}))if(Array.isArray(a))s.timetablesByDate[k]=iqCleanBlocks(a);for(const p of Object.values(s.smartPlannerPlans||{}))if(Array.isArray(p?.blocks))p.blocks=iqCleanBlocks(p.blocks);s.chapters=s.chapters.filter(c=>iqBotActive(c.id,s));const allowed=x=>iqBotActive(x?.chapterId||x?.cid,s);for(let [k,a] of Object.entries(s.dailyLockedQueues||{}))if(Array.isArray(a))s.dailyLockedQueues[k]=a.filter(allowed);for(let [k,a] of Object.entries(s.timetablesByDate||{}))if(Array.isArray(a)&&(!iqBotDate(k)||iqBotDate(k)>=iqDate()))s.timetablesByDate[k]=a.filter(allowed);for(let [k,p] of Object.entries(s.smartPlannerPlans||{}))if(k>=iqDate()&&Array.isArray(p?.blocks))p.blocks=p.blocks.filter(allowed);for(let k of ['pins','done'])for(let [d,a] of Object.entries(s.atlas?.[k]||{}))if(Array.isArray(a))s.atlas[k][d]=a.filter(allowed);return s}
 function iqBotBackup(s){const raw=iqRead(IQRA_KEY);return iqValid(raw)?raw:s}
 function iqBotSwitch(raw,target,fromDate){
  if(!iqValid(raw)||!['original','rupesh'].includes(target)||iqBotMode(raw)===target)return raw;
@@ -113,7 +113,9 @@ function iqDiff(a,b,path=[],out=[]){
  if(a===undefined&&Array.isArray(b)&&iqArrayKey([],b)){let k=iqArrayKey([],b);for(let x of b)iqDiff(undefined,x,[...path,{k,id:String(x[k])}],out);return out}
  out.push({p:path,...(b===undefined?{del:true}:{v:iqClone(b)})});return out;
 }
-function iqApply(root,ops){root=iqClone(root)||{};for(let op of ops){if(op.botanySwitch){root=iqBotSwitch(root,op.botanySwitch,op.fromDate);continue}let p=op.p;if(!p.length){if(!op.del&&(!op.ifEmpty||!iqValid(root)))root=iqClone(op.v);continue}let node=root;for(let i=0;i<p.length;i++){let s=p[i],last=i===p.length-1,next=p[i+1];if(typeof s==='object'){if(!Array.isArray(node))break;let idx=node.findIndex(x=>x&&String(x[s.k])===s.id);if(last){if(op.del){if(idx>=0)node.splice(idx,1)}else if(idx<0)node.push(iqClone(op.v));else node[idx]=iqClone(op.v);break}if(idx<0){if(op.del)break;node.push({[s.k]:s.k==='number'?Number(s.id):s.id});idx=node.length-1}node=node[idx]}else{if(['__proto__','constructor','prototype'].includes(s)||!node||typeof node!=='object')break;if(last){if(op.del)delete node[s];else if(op.planWhole&&Array.isArray(op.v)){if(op.planIfMissing&&Array.isArray(node[s]))break;let old=Array.isArray(node[s])?node[s]:[],visible=op.v.map(b=>{let prior=old.find(x=>x.id===b.id&&iqPlanIdentity(x)===iqPlanIdentity(b));return prior?.done?{...b,done:true}:b});let hidden=iqBotDate(p[1])>=iqDate()?old.filter(b=>!iqBotActive(b.chapterId,root)&&!visible.some(x=>x.id===b.id)):[];node[s]=iqClone([...visible,...hidden])}else node[s]=iqClone(op.v);break}if(!node[s]||typeof node[s]!=='object'){if(op.del)break;node[s]=typeof next==='object'?[]:{}}node=node[s]}}}return root}
+function iqPlanOpDate(p){return ['timetablesByDate','smartPlannerPlans'].includes(p?.[0])?iqBotDate(p[1]):null}
+function iqPlanGuard(s,d){return JSON.stringify([iqPlanSig(iqPlanSaved(s,d)||[]),Object.keys(s.aiPlannerReceipts||{}).filter(k=>s.aiPlannerReceipts[k]?.date===d).sort()]);}
+function iqApply(root,ops){root=iqClone(root)||{};const guardBase=iqClone(root);for(let op of ops){const d=iqPlanOpDate(op.p);if(d&&Object.values(guardBase.aiPlannerReceipts||{}).some(x=>x?.date===d)&&op.planGuard!==iqPlanGuard(guardBase,d))continue;if(op.botanySwitch){root=iqBotSwitch(root,op.botanySwitch,op.fromDate);continue}let p=op.p;if(!p.length){if(!op.del&&(!op.ifEmpty||!iqValid(root)))root=iqClone(op.v);continue}let node=root;for(let i=0;i<p.length;i++){let s=p[i],last=i===p.length-1,next=p[i+1];if(typeof s==='object'){if(!Array.isArray(node))break;let idx=node.findIndex(x=>x&&String(x[s.k])===s.id);if(last){if(op.del){if(idx>=0)node.splice(idx,1)}else if(idx<0)node.push(iqClone(op.v));else node[idx]=iqClone(op.v);break}if(idx<0){if(op.del||['timetablesByDate','smartPlannerPlans'].includes(p[0]))break;node.push({[s.k]:s.k==='number'?Number(s.id):s.id});idx=node.length-1}node=node[idx]}else{if(['__proto__','constructor','prototype'].includes(s)||!node||typeof node!=='object')break;if(last){if(op.del)delete node[s];else if(op.planWhole&&Array.isArray(op.v)){if(op.planIfMissing&&Array.isArray(node[s]))break;let old=Array.isArray(node[s])?node[s]:[],visible=op.v.map(b=>{let prior=old.find(x=>x.id===b.id&&iqPlanIdentity(x)===iqPlanIdentity(b));return prior?.done?{...b,done:true}:b});let hidden=iqBotDate(p[1])>=iqDate()?old.filter(b=>!iqBotActive(b.chapterId,root)&&!visible.some(x=>x.id===b.id)):[];node[s]=iqClone([...visible,...hidden])}else node[s]=iqClone(op.v);break}if(!node[s]||typeof node[s]!=='object'){if(op.del)break;node[s]=typeof next==='object'?[]:{}}node=node[s]}}}return root}
 function iqCounters(s){if(!iqValid(s))return s;for(let c of s.chapters){if(!Array.isArray(c.lectures))continue;c.lecs=c.dpps=c.lectures.length;c.completedLectures=c.lectures.filter(l=>l?.done).length;c.dppsSolved=c.lectures.filter(l=>l?.dppDone).length;c.notesCompleted=c.lectures.filter(l=>l?.notesDone).length;c.notesDone=c.notesCompleted===c.lecs}const byId=new Map(s.chapters.map(c=>[c.id,c]));for(let blocks of [...Object.values(s.timetablesByDate||{}),...Object.values(s.smartPlannerPlans||{}).map(p=>p?.blocks)]){if(!Array.isArray(blocks))continue;for(let b of blocks){if(!b?.chapterId||b.lecNumber==null)continue;let l=byId.get(b.chapterId)?.lectures?.find(l=>Number(l.number)===Number(b.lecNumber));if(l){if(!b.taskType||b.taskType==='lecture'){b.done=!!l.done;b.dppDone=!!l.dppDone;b.notesDone=!!l.notesDone}else if(b.taskType==='dpp')b.done=!!l.dppDone;else if(b.taskType==='notes')b.done=!!l.notesDone}}}return s}
 const IQRA_LIVE=(()=>{
  let auth=null,db=null,user=null,ref=null,remote=null,ready=false,connected=false,busy=false,paused=false,initializing=false,initPromise=null,off=[],statusText='Local only',seq=0;
@@ -126,7 +128,7 @@ const IQRA_LIVE=(()=>{
  function link(){return iqRead(IQRA_LINK)}
  function setLocal(s){if(!iqValid(s))return;const raw=JSON.stringify(iqCounters(iqHydrate(s)));if(localStorage.getItem(IQRA_KEY)!==raw){localStorage.setItem(IQRA_KEY,raw);scope?.sharedChanged?.()}}
  function publish(){if(!iqValid(remote))return;let next=iqClone(remote);for(let j of pending(remote))next=iqApply(next,j.ops);setLocal(next)}
- function save(base,next,explicitOps){let stored=iqRead(IQRA_KEY),latest=stored||base||next,ops=explicitOps||iqDiff(base||latest,next);if(!iqValid(latest))latest=next;if(!ops.length&&iqValid(stored))return stored;
+ function save(base,next,explicitOps){let stored=iqRead(IQRA_KEY),latest=stored||base||next,ops=explicitOps||iqDiff(base||latest,next);if(!iqValid(latest))latest=next;if(!ops.length&&iqValid(stored))return stored;for(const op of ops){const d=iqPlanOpDate(op.p);if(d)op.planGuard=iqPlanGuard(base||latest,d);}
    if(ops.length){let j={writer,seq:++seq,at:Date.now(),owner:user?.uid||link()?.uid||null,ops};localStorage.setItem(IQRA_J+writer+'_'+seq,JSON.stringify(j));latest=iqApply(latest,ops);}
    latest=iqCounters(latest);latest.stateMeta={...latest.stateMeta,updatedAt:Math.max(Number(latest.stateMeta?.updatedAt)||0,Date.now())};localStorage.setItem(IQRA_KEY,JSON.stringify(latest));if(ops.length){if(ready)report(connected?'Saving changes…':'Offline · changes queued');flush()}return latest;
  }
@@ -2046,7 +2048,7 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
         }
       });
       const doneCount = blocks.filter(b => b.done).length;
-      if (badge) badge.textContent = `${doneCount} / ${blocks.length} Blocks Done`;
+      if (badge) badge.textContent = `${key.startsWith("day-")?key.slice(4)+" · ":""}${doneCount} / ${blocks.length} Blocks Done`;
 
       const totalMinutes = blocks.reduce((sum, b) => sum + (b.durationMins || 60), 0);
       const studyMinutes = blocks.filter(b => b.tag !== 'Break').reduce((sum, b) => sum + (b.durationMins || 60), 0);
@@ -2067,7 +2069,13 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
           <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div style="width:${Math.round(mins / maxTag * 100)}%;background:${colors[tag] || '#6366f1'}" class="h-full rounded-full"></div></div>
         </div>`).join('') : '<div class="text-[11px] text-slate-400">No blocks yet.</div>';
 
-      listEl.innerHTML = blocks.map(b => {
+      const planDate=key.startsWith('day-')?key.slice(4):null;
+      const approved=planDate&&Object.values(state.aiPlannerReceipts||{}).some(x=>x?.date===planDate);
+      const dateLabel=planDate?`<div class="iq-diag-note" style="padding:8px">${planDate} · ${approved?'AI-approved plan (saved)':state.smartPlannerPlans?.[planDate]?.implemented?'Saved Smart Planner':'Saved routine / generated schedule'}</div>`:'';
+      listEl.innerHTML = dateLabel+blocks.map(b => {
+        const chapter=state.chapters.find(c=>c.id===b.chapterId);
+        const prior=chapter?.lectures?.filter(l=>!l.done&&Number(l.number)<Number(b.lecNumber))||[];
+        const prerequisite=(!b.taskType||b.taskType==='lecture')&&!b.done&&prior.length?`<div class="text-[10px] text-amber-600">Earlier unfinished lecture(s): ${prior.map(l=>Number(l.number)).join(', ')}. Review order before starting.</div>`:'';
         const priorityColor = b.priority === 'High' ? 'border-rose-500/50 bg-rose-500/[0.06]' : b.priority === 'Medium' ? 'border-amber-500/40 bg-amber-500/[0.05]' : 'border-slate-200/80 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900/70';
         return `
         <div class="flex flex-wrap items-start justify-between gap-3 p-3 rounded-2xl border transition ${b.done ? 'bg-emerald-500/[0.07] border-emerald-500/30 opacity-80' : priorityColor}">
@@ -2082,7 +2090,8 @@ const setTimeout=scope.setTimeout,setInterval=scope.setInterval;
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-pw-indigo/10 text-pw-indigo dark:text-indigo-300">${b.tag || 'Study'}</span>
                 ${b.priority === 'High' ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-500 text-white">HIGH</span>' : ''}
               </div>
-              <div class="text-xs font-bold mt-1 ${b.done ? 'line-through text-slate-400' : ''}">${b.title}</div>
+              <div class="text-xs font-bold mt-1 ${b.done ? 'line-through text-slate-400' : ''}">${iqNativeText(b.title,1000)}</div>
+              ${prerequisite}
               ${b.notes ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${b.notes}</div>` : ''}
             </div>
           </div>
@@ -3673,15 +3682,16 @@ iqBotButton.onclick=()=>{const s=iqRead(IQRA_KEY)||scope?.debug?.state,active=iq
 
 // Independent notification engine. No changes to the Firebase project or progress keys.
 // Nightly review: the date key is tomorrow in IST, stored alongside shared progress.
-function iqPlanStart(b){return b.startTime||b.start||''}
-function iqPlanEnd(b){return b.endTime||b.end||''}
+function iqCleanBlocks(a){return (Array.isArray(a)?a:[]).filter(b=>b&&typeof b.id==='string'&&b.id&&typeof b.title==='string'&&b.title.trim()&&b.title!=='undefined'&&Number.isFinite(iqPlanMinutes(iqPlanStart(b)))&&iqPlanMinutes(iqPlanEnd(b))>iqPlanMinutes(iqPlanStart(b))).map(b=>({...b,startTime:iqPlanStart(b),endTime:iqPlanEnd(b),time:b.time&&b.time!=='undefined'?b.time:iqPlanStart(b)+' – '+iqPlanEnd(b),durationMins:iqPlanMinutes(iqPlanEnd(b))-iqPlanMinutes(iqPlanStart(b))}));}
+function iqPlanStart(b){return b?.startTime||b?.start||''}
+function iqPlanEnd(b){return b?.endTime||b?.end||''}
 function iqPlanMinutes(t){let m=String(t).match(/^(\d{1,2}):(\d{2})$/);return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:NaN}
 function iqPlanOverlap(a,b){return iqPlanMinutes(iqPlanStart(a))<iqPlanMinutes(iqPlanEnd(b))&&iqPlanMinutes(iqPlanStart(b))<iqPlanMinutes(iqPlanEnd(a))}
 function iqPlanType(b){return b.taskType||(b.chapterId&&b.lecNumber?'lecture':b.tag==='Break'?'break':'custom')}
 function iqPlanIdentity(b){return b.chapterId&&b.lecNumber!=null?[iqPlanType(b),b.chapterId,b.lecNumber].join('|'):null}
 function iqPlanSort(a){return [...a].sort((x,y)=>iqPlanStart(x).localeCompare(iqPlanStart(y))||String(x.id).localeCompare(String(y.id)))}
 function iqPlanSig(a){return JSON.stringify(iqPlanSort(a).map(b=>[b.id,iqPlanStart(b),iqPlanEnd(b),b.title,b.subject,iqPlanType(b),b.chapterId,b.lecNumber]))}
-function iqPlanSaved(s,d){let t=s?.timetablesByDate||{};let a=t['day-'+d]??t['plan-'+d]??t['tom-'+iqNightDate(d,-1)]??(s?.smartPlannerPlans?.[d]?.implemented?s.smartPlannerPlans[d].blocks:undefined);return Array.isArray(a)?iqPlanSort(a.filter(b=>b&&b.title)):null}
+function iqPlanSaved(s,d){let t=s?.timetablesByDate||{};let a=t['day-'+d]??t['plan-'+d]??t['tom-'+iqNightDate(d,-1)]??(s?.smartPlannerPlans?.[d]?.implemented?s.smartPlannerPlans[d].blocks:undefined);return Array.isArray(a)?iqPlanSort(iqCleanBlocks(a)):null}
 function iqPlanProblems(a){let issues=[];for(let i=0;i<a.length;i++){let b=a[i],st=iqPlanMinutes(iqPlanStart(b)),en=iqPlanMinutes(iqPlanEnd(b));if(!Number.isFinite(st)||!Number.isFinite(en)||en<=st)issues.push('Invalid time: '+b.title);for(let j=0;j<i;j++){if(iqPlanOverlap(a[j],b))issues.push('Overlapping blocks: '+a[j].title+' / '+b.title);if(b.id===a[j].id||iqPlanIdentity(b)&&iqPlanIdentity(b)===iqPlanIdentity(a[j]))issues.push('Duplicate task: '+b.title)}}return issues}
 function iqRepairDay(a,slots,cap=5){
  const kept=[],changes=[],waiting=[],rank=b=>b.done?0:(String(b.id).startsWith('tt-')&&!String(b.id).startsWith('tt-custom-'))||String(b.id).startsWith('sp-suggest-')?2:1;
@@ -3898,7 +3908,9 @@ function iqNativeImport(raw,reports,today){
   if(![r.correct,r.incorrect,r.unattempted].every(x=>Number.isInteger(x)&&x>=0)||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!r.title)continue;
   const total=r.correct+r.incorrect+r.unattempted;if(!total||total>1000)continue;
   const key='ai-report-'+id,title=iqNativeText(r.title,300),existing=s.customTests.find(t=>t.date===r.date&&String(t.name).trim().toLowerCase()===title.trim().toLowerCase());
-  const official=IQRA_OFFICIAL_TESTS.filter(t=>t.date===r.date&&String(t.name).trim().toLowerCase()===title.trim().toLowerCase());
+  const norm=x=>String(x||'').toLowerCase().replace(/\bpractice\b/g,'').replace(/[^a-z0-9]/g,'').replace(/0+(?=\d+$)/g,'');
+  const candidates=IQRA_OFFICIAL_TESTS.filter(t=>norm(t.name)===norm(r.title));
+  const dated=candidates.filter(t=>t.date===r.date);const official=dated.length===1?dated:candidates.length===1?candidates:[];
   const testId=iqShortOne(r)?'yakeen-1':existing?.id||(official.length===1?'yakeen-'+official[0].no:key);
   if(!iqShortOne(r)&&!existing&&official.length!==1&&!s.customTests.some(t=>t.id===key))s.customTests.push({id:key,name:title,date:r.date,syllabus:'ChatGPT test report',pattern:'NEET',testType:'Recorded report',aiReportId:id});
   let subjects={};for(const sub of ['Physics','Chemistry','Botany','Zoology']){let v=r.subjects?.[sub];if(!v||typeof v!=='object')continue;let c=v.correct,w=v.incorrect??v.wrong,u=v.unattempted??v.skipped;if([c,w,u].every(x=>Number.isInteger(x)&&x>=0)&&c+w+u>0)subjects[sub]={correct:c,wrong:w,unattempted:u,total:c+w+u,score:4*c-w};}
@@ -3937,9 +3949,10 @@ let official=IQRA_OFFICIAL_TESTS.find(t=>'yakeen-'+t.no===id),title=official?.na
 let overview=sec('01 · Performance');e('strong',r.score+' / '+r.maxMarks+' marks',overview);e('p','Attempt date: '+(r.attemptedAt||'Not recorded')+' · Score: '+fmt(max>0?100*r.score/max:NaN),overview);if(valid){e('p',`${c} correct · ${w} incorrect · ${u} skipped · ${n} questions`,overview);e('p','Attempt rate: '+fmt(100*(c+w)/n)+' · Accuracy: '+fmt(c+w?100*c/(c+w):NaN),overview);let track=e('div',undefined,overview);track.className='iq-diag-track';for(let [v,color] of [[c,'#249866'],[w,'#c74d4d'],[u,'#9ca3af']]){let x=e('i',undefined,track);x.style.width=100*v/n+'%';x.style.background=color;}e('p',`Marks lost vs full score: ${5*w} from wrong answers + ${4*u} from skipped = ${5*w+4*u}. Negative marking deducted ${w} marks.`,overview);}
 let subj=sec('02 · Subject performance');subj.insertAdjacentHTML('beforeend',iqSubjectSummary(r));
 let d=sec('03 · Diagnosis and priorities');if(ai?.diagnosis)e('p',ai.diagnosis,d);else e('p','No detailed AI diagnosis loaded for this attempt. The summary below uses saved counts only.',d);if(valid)e('p',w||u?`Review ${w} incorrect and ${u} skipped questions. Classify each as concept gap, recall, calculation, misreading or time pressure before choosing a remedy.`:'All recorded questions correct; reinforce retention with mixed practice.',d);for(let [label,arr] of [['Weak topics',ai?.weakTopics],['Question review',ai?.mistakes],['Recommendations',ai?.recommendations]]){if(!Array.isArray(arr)||!arr.length)continue;e('h4',label,d);let ul=e('ul',undefined,d);for(let item of arr)e('li',typeof item==='object'?Object.entries(item).map(([k,v])=>k+': '+String(v)).join(' · '):String(item),ul);}
-let rev=sec('04 · Revision plan');e('p','Day 1: reattempt incorrect and skipped questions without notes. Day 3: solve related questions under time limits. Day 7: mixed retest and mark mastered only after independent success.',rev);if(id==='yakeen-1'&&r.aiReportId==='7aefd195-bf1b-4eed-83e1-a6e7e96ff159')button('Open 16 related practice questions',()=>{dlg.close();iqShortRevisionOpen()},rev);else e('p','Question-specific practice requires the original questions or verified topics; none are invented here.',rev);if(!dlg.open)dlg.showModal();}
+let rev=sec('04 · Revision plan');e('p','Day 1: reattempt incorrect and skipped questions without notes. Day 3: solve related questions under time limits. Day 7: mixed retest and mark mastered only after independent success.',rev);if(id==='yakeen-1'&&r.aiReportId==='7aefd195-bf1b-4eed-83e1-a6e7e96ff159')button('Open 16 related practice questions',()=>{dlg.close();iqShortRevisionOpen()},rev);else if(Array.isArray(ai?.mistakes)){let found=0;for(const m of ai.mistakes){if(!m||typeof m!=='object')continue;let group=e('section',undefined,rev);e('h4','Q'+String(m.question??'?')+' · '+String(m.status||'Review'),group);for(const [label,val] of [['Topic',m.topic],['Original question',m.questionText||m.originalQuestion],['Correct answer',m.correctAnswer],['Explanation',m.explanation],['Concept revision',m.conceptRevision]])if(typeof val==='string'&&val.trim())e('p',label+': '+val,group);for(const q of (Array.isArray(m.practiceQuestions)?m.practiceQuestions:[])){if(!q||typeof q.question!=='string'||!q.question.trim())continue;found++;let detail=e('details',undefined,group);e('summary',q.question,detail);if(Array.isArray(q.options))for(const opt of q.options)e('p',String(opt),detail);if(q.answer!=null)e('p','Answer: '+String(q.answer),detail);if(q.explanation)e('p',String(q.explanation),detail);}}if(!found)e('p','No related practice questions were supplied with this report. Request a detailed report including practiceQuestions.',rev);}else e('p','Question-specific practice requires the original questions or verified topics; none are invented here.',rev);if(!dlg.open)dlg.showModal();}
 window.iqOpenDiagnostic=iqOpenDiagnostic;
 
+document.getElementById('iqra-switch').querySelector('strong').textContent='IQRA R9';
 // On an ordinary hosted page the optional separate-tab URL can choose either version.
 switchVersion(new URLSearchParams(location.search).get('version')==='atlas'?'atlas':'chronicle');IQRA_NIGHT.update(false);if(location.hash.startsWith('#iqra-night=')){let d=location.hash.slice(12);history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>IQRA_NIGHT.fromPush(d),300)}
 })();
