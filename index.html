@@ -3926,10 +3926,116 @@ function iqNativeImport(raw,reports,today){
 function iqAIRevision(s,d){return JSON.stringify([iqPlanSig(iqNightBlocks(s,d)),iqNightBlocks(s,d).map(b=>[b.id,!!b.done,!!b.dppDone,!!b.notesDone]),!!s.smartPlannerPlans?.[d]?.draft,iqBotMode(s)]);}
 function iqAISnapshot(s){const v=iqBotView(s),today=iqDate(),daily={},progress={subjects:{},chapters:[],date:today,lectureCap:v.config?.maxLecturesPerDay||4.5};for(let i=-1;i<14;i++){let d=iqNightDate(today,i),a=iqNightBlocks(v,d);daily[d]={date:d,revision:iqAIRevision(v,d),saved:!!iqPlanSaved(v,d),draft:!!v.smartPlannerPlans?.[d]?.draft,blocks:a.map(b=>({id:b.id||'',start:iqPlanStart(b),end:iqPlanEnd(b),title:b.title,subject:b.subject||'Study',done:!!b.done,dppDone:!!b.dppDone,notesDone:!!b.notesDone,taskType:iqPlanType(b),chapterId:b.chapterId||'',lecNumber:b.lecNumber??null,notes:b.notes||''})),extraTasks:v.dailyExtraTasks?.[d]||[],dailyReport:v.dailyReportsByDate?.[d]||null};}for(const c of v.chapters){let a=c.lectures||[],p={subject:c.subject,chapter:c.name,chapterId:c.id,total:a.length,completed:a.filter(l=>l.done).length,dpp:a.filter(l=>l.dppDone).length,notes:a.filter(l=>l.notesDone).length,backlog:a.filter(l=>!l.done&&l.date<=today).length,next:a.filter(l=>!l.done).slice(0,3).map(l=>({number:l.number,title:l.title,date:l.date}))};progress.chapters.push(p);let t=progress.subjects[c.subject]??={total:0,completed:0,dpp:0,notes:0,backlog:0};for(let k of Object.keys(t))t[k]+=p[k];}progress.salahTimes=v.salahTimes||{};let upcomingTests=[...IQRA_OFFICIAL_TESTS,...(v.customTests||[])].filter(t=>t.date>=today).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,20).map(t=>{let ids=iqBotTestIds(t.chapterIds||[],v),ch=t.scope?.__full__?v.chapters:v.chapters.filter(c=>ids.includes(c.id)),total=ch.reduce((n,c)=>n+c.lectures.length,0),done=ch.reduce((n,c)=>n+c.lectures.filter(l=>l.done).length,0);return {name:t.name||t.title||'Test',date:t.date,scope:t.scope||t.syllabus||'',readiness:total?Math.round(done/total*100):null,mappedChapters:ch.length};});return {date:today,sourceRevision:Number(s.stateMeta?.liveRevision)||0,daily,progress,upcomingTests};}
 function iqAIApply(s,p,id){if(!iqValid(s)||!p||p.status!=='pending_application'||p.source!=='ChatGPT'||!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||p.date<iqDate()||p.date>iqNightDate(iqDate(),13)||!Array.isArray(p.blocks)||!p.blocks.length||p.blocks.length>40)throw Error('Invalid or expired proposal');if(s.aiPlannerReceipts?.[id])throw Error('Already applied');const d=p.date,v=iqBotView(s),old=iqNightBlocks(v,d);if(v.smartPlannerPlans?.[d]?.draft)throw Error('Save or discard the existing Smart Planner draft first');if(iqAIRevision(v,d)!==p.baseRevision)throw Error('Plan changed: request a fresh proposal');const used=new Set(),now=iqNow(),minute=now.getHours()*60+now.getMinutes(),protectedBlock=b=>b.done||b.dppDone||b.notesDone||(d===iqDate()&&iqPlanMinutes(iqPlanStart(b))<=minute);const safe=x=>typeof x==='string'&&x.length<=1000&&!/[<>"'`&]/.test(x);let blocks=p.blocks.map((b,i)=>{if(!b||!/^([01]\d|2[0-3]):[0-5]\d$/.test(b.start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(b.end)||b.start>=b.end||typeof b.title!=='string'||!b.title.trim()||typeof b.subject!=='string'||!b.subject.trim())throw Error('Invalid block');let matches=old.filter(x=>!used.has(x.id)&&x.title===b.title&&x.subject===b.subject);let prior=matches.find(x=>iqPlanStart(x)===b.start&&iqPlanEnd(x)===b.end)||(matches.length===1?matches[0]:null);if(prior){used.add(prior.id);if(protectedBlock(prior)&&(iqPlanStart(prior)!==b.start||iqPlanEnd(prior)!==b.end))throw Error('Completed or started blocks cannot move');}else if(!safe(b.title)||!safe(b.subject)||!safe(b.notes||'')||b.title.length>300||b.subject.length>100)throw Error('New task contains unsupported text');if(!prior&&d===iqDate()&&iqPlanMinutes(b.start)<=minute)throw Error('Cannot add a block in the past');return {...(prior||{id:'ai-'+id+'-'+i,tag:b.subject==='Break'?'Break':b.subject==='Revision'?'Revision':'Study',taskType:b.subject==='Break'?'break':'custom',priority:'Medium',done:false,dppDone:false,notesDone:false,notes:b.notes||''}),title:b.title,subject:b.subject,startTime:b.start,endTime:b.end,start:b.start,end:b.end,time:b.start+' – '+b.end,durationMins:iqPlanMinutes(b.end)-iqPlanMinutes(b.start)};});if(old.some(b=>protectedBlock(b)&&!used.has(b.id)))throw Error('Proposal removes completed or started work');if(iqPlanProblems(blocks).length)throw Error(iqPlanProblems(blocks)[0]);if(blocks.filter(b=>iqPlanType(b)==='lecture').length>Math.ceil(Number(s.config?.maxLecturesPerDay)||4.5))throw Error('Lecture cap exceeded');let next=iqClone(s),hidden=(iqPlanSaved(s,d)||[]).filter(b=>!iqBotActive(b.chapterId,s));blocks=iqPlanSort([...blocks,...hidden]);next.timetablesByDate??={};next.smartPlannerPlans??={};next.timetablesByDate['day-'+d]=blocks;next.smartPlannerPlans[d]={blocks:iqClone(blocks),implemented:true,draft:false};next.aiPlannerReceipts??={};next.aiPlannerReceipts[id]={date:d,appliedAt:Date.now()};return iqCounters(next);}
-const IQRA_AI=(()=>{let refs=[],account=null,reports={},proposals={},last='',busy=false,notice='',enabled=true;const bar=document.getElementById('iqra-switch'),btn=document.createElement('button');btn.type='button';btn.textContent='AI Connect';btn.id='iqra-ai-btn';bar.insertBefore(btn,status);const dlg=document.createElement('dialog');dlg.id='iqra-ai-dialog';document.body.append(dlg);dlg.style.cssText='width:min(800px,96vw);max-height:88dvh;overflow:auto;padding:18px;color:#f5eee0;background:#22231f;border:1px solid #bca171;border-radius:16px;';const el=(tag,text,parent=dlg)=>{let x=document.createElement(tag);if(text!==undefined)x.textContent=text;parent.append(x);return x};const heading=el('h2','IQRA · AI Connect');const msg=el('p','');msg.setAttribute('role','status');const controls=el('div');controls.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0';function button(label,fn,parent=controls){let x=el('button',label,parent);x.type='button';x.style.cssText='background:#40382c;color:#fff1d9;border:1px solid #bca171;border-radius:8px;padding:8px;cursor:pointer';x.onclick=fn;return x}button('Close',()=>dlg.close());button('Share / refresh planner',()=>tick(true));button('Copy nightly review prompt',async()=>{try{await navigator.clipboard.writeText('Review my IQRA planner for today, completed and unfinished tasks, study progress, upcoming tests and real test report weaknesses. Propose tomorrow’s revised timetable; ask approval before submitting.');notice='Review prompt copied.'}catch{notice='Clipboard unavailable. Ask ChatGPT to review your IQRA planner.'}render()});const content=el('div');function line(p,t){let x=el('p',t,p);x.style.cssText='margin:6px 0;overflow-wrap:anywhere';return x}function section(t){let x=el('section',undefined,content);x.style.cssText='padding:12px;margin:12px 0;border:1px solid #bca17155;border-radius:12px';el('h3',t,x);return x}function list(p,a){if(!a?.length)return;let u=el('ul',undefined,p);u.style.paddingLeft='20px';for(let x of a)el('li',typeof x==='string'?x:JSON.stringify(x),u)}function render(){msg.textContent=notice||(!account?'Sign in with the owner Google account.':'Connected · reports and proposals update live.');if(!dlg.open)return;content.replaceChildren();let state=iqRead(IQRA_KEY),today=iqDate(),p=section('Daily planner · nightly review');line(p,'Share saved timetable and progress with ChatGPT. New proposals require review here before changing the live plan.');for(let d of [today,iqNightDate(today)]){let a=iqNightBlocks(state,d);line(p,d+' · '+a.length+' saved blocks · '+a.filter(x=>x.done).length+' completed');if(!a.length)line(p,'No saved timetable — create it in Smart Planner first.');else list(p,a.map(b=>iqPlanStart(b)+'–'+iqPlanEnd(b)+' '+b.title+(b.done?' ✓':'')))}let q=section('Approved proposals · review and apply');let entries=Object.entries(proposals).filter(([id,x])=>x?.status==='pending_application'&&!state?.aiPlannerReceipts?.[id]).sort((a,b)=>String(b[1].createdAt).localeCompare(String(a[1].createdAt)));if(!entries.length)line(q,'No pending proposals.');for(let [id,x] of entries){let card=el('details',undefined,q);el('summary',x.date+' · '+(x.reason||'Planner proposal'),card);list(card,(Array.isArray(x.blocks)?x.blocks:[]).map(b=>b.start+'–'+b.end+' '+b.title));button('Apply this proposal',async()=>{if(!confirm('Apply this exact timetable to '+x.date+'? Existing completed work is protected.'))return;try{await IQRA_LIVE.aiApply(x,id);notice='Applied and synced: '+x.date;await tick(true)}catch(e){notice=e.message;render()}},card)}let r=section('Test intelligence · ChatGPT reports');let all=Object.entries(reports).filter(([,x])=>x&&typeof x==='object').sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date)));let demo=x=>/demonstration|synchronization test/i.test(String(x.title||'')+' '+String(x.diagnosis||''));let real=all.filter(([,x])=>!demo(x));line(r,real.length+' real reports · '+(all.length-real.length)+' demonstration reports excluded from statistics');if(real.length){let a=real.filter(([,x])=>Number(x.maximumScore)>0);if(a.length)line(r,'Average score: '+(a.reduce((n,[,x])=>n+100*Number(x.score)/Number(x.maximumScore),0)/a.length).toFixed(1)+'%');let graph=el('div',undefined,r);for(let [,x] of a.slice(0,10).reverse()){line(graph,x.date+' · '+x.score+'/'+x.maximumScore);let meter=el('progress',undefined,graph);meter.max=100;meter.value=Math.max(0,Math.min(100,100*x.score/x.maximumScore));meter.style.width='100%'}let topics=[...new Set(real.flatMap(([,x])=>Array.isArray(x.weakTopics)?x.weakTopics:[]))];if(topics.length){el('h4','Weak topic tracker',r);list(r,topics)}}for(let [id,x] of all){let card=el('details',undefined,r);el('summary',(demo(x)?'[DEMO] ':'')+(x.title||id)+' · '+x.score+'/'+x.maximumScore,card);line(card,x.date+' · Accuracy '+(x.accuracy??'—')+'% · Correct '+(x.correct??'—')+' · Incorrect '+(x.incorrect??'—')+' · Unattempted '+(x.unattempted??'—'));if(x.diagnosis)line(card,x.diagnosis);for(let [name,data] of Object.entries(x.subjects||{}))line(card,name+': '+JSON.stringify(data));for(let [label,a] of [['Weak topics',x.weakTopics],['Mistake notebook',x.mistakes],['Revision recommendations',x.recommendations]])if(Array.isArray(a)&&a.length){el('h4',label,card);list(card,a)}}if(!all.length)line(r,'No reports saved yet.');}
+// Select one newest ChatGPT proposal per date. Missing/ambiguous ordering blocks that date.
+function iqAILatestProposals(proposals,today,lastDay){
+ const groups=new Map();
+ for(const [id,x] of Object.entries(proposals||{})){
+  if(!x||x.source!=='ChatGPT'||typeof x.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||x.date<today||x.date>lastDay)continue;
+  if(!groups.has(x.date))groups.set(x.date,[]);
+  const ts=typeof x.createdAt==='number'?x.createdAt:Date.parse(x.createdAt);
+  groups.get(x.date).push({id,x,ts});
+ }
+ return [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([date,group])=>{
+  if(group.some(p=>!Number.isFinite(p.ts)))return {date,error:'Proposal order unavailable; request a fresh proposal'};
+  group.sort((a,b)=>b.ts-a.ts);
+  if(group.length>1&&group[0].ts===group[1].ts)return {date,error:'Two proposals have the same timestamp; request a fresh proposal'};
+  return {date,id:group[0].id,x:group[0].x,older:group.length-1};
+ });
+}
+const IQRA_AI=(()=>{let refs=[],account=null,reports={},proposals={},last='',busy=false,notice='',planNotice='',planErrors=new Map(),proposalsReady=false;const bar=document.getElementById('iqra-switch'),btn=document.createElement('button');btn.type='button';btn.textContent='AI Connect';btn.id='iqra-ai-btn';btn.title='Approved ChatGPT plans sync automatically';bar.insertBefore(btn,status);const dlg=document.createElement('dialog');dlg.id='iqra-ai-dialog';document.body.append(dlg);dlg.style.cssText='width:min(800px,96vw);max-height:88dvh;overflow:auto;padding:18px;color:#f5eee0;background:#22231f;border:1px solid #bca171;border-radius:16px;';const el=(tag,text,parent=dlg)=>{let x=document.createElement(tag);if(text!==undefined)x.textContent=text;parent.append(x);return x};const heading=el('h2','IQRA · AI Connect');const msg=el('p','');msg.setAttribute('role','status');const controls=el('div');controls.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0';function button(label,fn,parent=controls){let x=el('button',label,parent);x.type='button';x.style.cssText='background:#40382c;color:#fff1d9;border:1px solid #bca171;border-radius:8px;padding:8px;cursor:pointer';x.onclick=fn;return x}button('Close',()=>dlg.close());button('Sync now',()=>tick(true));const content=el('div');function line(p,t){let x=el('p',t,p);x.style.cssText='margin:6px 0;overflow-wrap:anywhere';return x}function section(t){let x=el('section',undefined,content);x.style.cssText='padding:12px;margin:12px 0;border:1px solid #bca17155;border-radius:12px';el('h3',t,x);return x}function list(p,a){if(!a?.length)return;let u=el('ul',undefined,p);u.style.paddingLeft='20px';for(let x of a)el('li',typeof x==='string'?x:JSON.stringify(x),u)}function render(){
+ const state=iqRead(IQRA_KEY),today=iqDate(),items=iqAILatestProposals(proposals,today,iqNightDate(today,13));
+ const receipts=state?.aiPlannerReceipts||{};
+ const waiting=items.filter(q=>q.x?.status==='pending_application'&&!receipts[q.id]);
+ const blocked=items.some(q=>q.error||planErrors.has(q.id));
+ btn.textContent=blocked?'AI Connect · Review':waiting.length?'AI Connect · Syncing':'AI Connect';
+ msg.textContent=!account?'Sign in with your owner Google account.':planNotice||notice||'Connected. Approved plans apply automatically.';
+ if(!dlg.open)return;
+ content.replaceChildren();
+ const p=section('Planner sync');
+ line(p,'Approve the exact timetable in ChatGPT once. IQRA applies it when owner cloud sync is ready. Completed or started tasks and changed revisions remain protected.');
+ for(const d of [today,iqNightDate(today)]){
+  const a=iqNightBlocks(state,d);
+  line(p,d+' · '+a.length+' saved blocks · '+a.filter(x=>x.done).length+' completed');
+ }
+ const q=section('Latest approved plans');
+ if(!proposalsReady)line(q,'Checking for approved plans…');
+ else if(!items.length)line(q,'No current approved plans.');
+ for(const item of items){
+  if(item.error){line(q,item.date+' · '+item.error);continue;}
+  const {date,id,x}=item,receipt=receipts[id],err=planErrors.get(id);
+  const label=receipt?'Applied and synced':x.status!=='pending_application'?'Not pending':err?'Needs attention':'Waiting for safe sync';
+  line(q,date+' · '+label+' · '+(Array.isArray(x.blocks)?x.blocks.length:0)+' blocks');
+  if(err)line(q,err);
+  const detail=el('details',undefined,q);el('summary','View latest plan',detail);
+  line(detail,x.reason||'Approved ChatGPT proposal');
+  list(detail,(Array.isArray(x.blocks)?x.blocks:[]).map(b=>b.start+'–'+b.end+' '+b.title));
+ }
+ const r=section('Test reports');
+ const all=Object.values(reports).filter(x=>x&&typeof x==='object');
+ const real=all.filter(x=>!/demonstration|synchronization test/i.test(String(x.title||'')+' '+String(x.diagnosis||'')));
+ line(r,real.length+' real reports. Detailed analysis and revision are available in Tests & Mistakes.');
+}
+
 function nativeDetails(){let host=document.getElementById('planner-panel-tests')||(!document.documentElement.classList.contains('iqra-chronicle')&&document.querySelector('#nav button[data-value="tests"].active')?document.getElementById('app'):null);if(!host)return;let old=document.getElementById('iqra-native-report-details');if(old?.parentNode===host)old.remove();let panel=document.createElement('section');panel.id='iqra-native-report-details';panel.className='panel';panel.style.cssText='margin:12px 0;padding:14px;border:1px solid #bca17180;border-radius:12px;overflow-wrap:anywhere';host.prepend(panel);el('h3','ChatGPT test reports · detailed analysis',panel);let real=Object.entries(reports).filter(([,r])=>r&& !/demonstration|synchronization test/i.test(String(r.title||'')+' '+String(r.diagnosis||'')));if(!real.length)line(panel,'No real reports loaded yet. Sign in and allow cloud sync.');for(let [id,r] of real.sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date)))){let card=el('details',undefined,panel);el('summary',String(r.title)+' · '+r.score+'/'+r.maximumScore+' · '+r.date,card);if(iqShortOne(r))button('Open Short Test 1 revision',iqShortRevisionOpen,card);line(card,'Accuracy '+r.accuracy+'% · '+r.correct+' correct · '+r.incorrect+' incorrect · '+r.unattempted+' skipped');if(r.diagnosis)line(card,r.diagnosis);for(let [label,a] of [['Weak topics',r.weakTopics],['Question review',r.mistakes],['Revision recommendations',r.recommendations]])if(Array.isArray(a)&&a.length){el('h4',label,card);list(card,a)}let receipt=iqRead(IQRA_KEY)?.aiReportReceipts?.[id];line(card,receipt?(receipt.existingScorePreserved?'Existing manually recorded score retained.':'Imported into native test analytics and revision records.'):'Awaiting native import.');}}
-function detach(){for(let [ref,fn] of refs)ref.off('value',fn);refs=[];account=null;reports={};proposals={};last='';notice='';render();nativeDetails()}
-async function tick(force=false){let ctx=IQRA_LIVE.aiContext();if(!ctx){if(account)detach();if(force){notice='Owner cloud sync is not ready. Sign in and resolve sync first.';render()}return}if(account!==ctx.user.uid){detach();account=ctx.user.uid;for(let [path,set] of [['iqra_test_reports',v=>reports=v||{}],['iqra_planner_updates',v=>proposals=v||{}]]){let ref=ctx.db.ref(path),fn=s=>{set(s.val());render();nativeDetails()};ref.on('value',fn,e=>{notice='AI access denied or unavailable: '+path;render()});refs.push([ref,fn])}}if(busy||ctx.pending)return;try{if(await IQRA_LIVE.aiImportReports(reports)){notice='Test reports imported into Tests & Mistakes.';render();return}}catch(e){notice='Native report import failed: '+(e.code||e.message);render();return}let snap=iqAISnapshot(ctx.remote),key=snap.date+'|'+snap.sourceRevision;if(!force&&key===last)return;busy=true;try{let ref=ctx.db.ref('iqra_planner_snapshot');let result=await ref.transaction(old=>{if(old&&(Number(old.sourceRevision)>snap.sourceRevision||String(old.date)>snap.date))return;return {...snap,sharedAt:firebase.database.ServerValue.TIMESTAMP}},undefined,false);if(result.committed){last=key;notice='Planner snapshot shared · '+snap.date}else notice='A newer snapshot already exists.';}catch(e){notice='Snapshot sharing failed: '+(e.code||e.message)}finally{busy=false;render()}}
+function detach(){for(let [ref,fn] of refs)ref.off('value',fn);refs=[];account=null;reports={};proposals={};proposalsReady=false;last='';notice='';planNotice='';planErrors.clear();render();nativeDetails()}
+async function tick(force=false){
+ let ctx=IQRA_LIVE.aiContext();
+ if(!ctx){if(account)detach();if(force){notice='Owner cloud sync is not ready. Sign in and resolve sync first.';render()}return}
+ if(account!==ctx.user.uid){
+  detach();account=ctx.user.uid;
+  for(let [path,set] of [['iqra_test_reports',v=>reports=v||{}],['iqra_planner_updates',v=>{proposals=v||{};proposalsReady=true}]]){
+   let ref=ctx.db.ref(path),fn=s=>{set(s.val());render();nativeDetails();if(path==='iqra_planner_updates')setTimeout(()=>{void tick()},0)};
+   ref.on('value',fn,e=>{if(path==='iqra_planner_updates'){proposalsReady=false;planNotice='Planner proposals unavailable; check owner sync.'}notice='AI access denied or unavailable: '+path;render()});refs.push([ref,fn]);
+  }
+ }
+ if(busy||ctx.pending)return;
+ busy=true;
+ try{
+  if(proposalsReady){
+   // Re-read the latest proposal collection before automatically applying a candidate.
+   // Existing IQRA_LIVE.aiApply performs the guarded cloud transaction and stores a receipt.
+   const accountAtRead=account;
+   let latest=iqAILatestProposals(proposals,iqDate(),iqNightDate(iqDate(),13));
+   const candidateExists=latest.some(q=>q.x?.status==='pending_application'&&!ctx.remote.aiPlannerReceipts?.[q.id]);
+   if(candidateExists){
+    const snapshot=await ctx.db.ref('iqra_planner_updates').once('value');
+    const afterRead=IQRA_LIVE.aiContext();if(!afterRead||afterRead.pending||account!==accountAtRead||afterRead.user.uid!==accountAtRead)return;
+    proposals=snapshot.val()||{};ctx=afterRead;
+    latest=iqAILatestProposals(proposals,iqDate(),iqNightDate(iqDate(),13));
+   }
+   const activeIds=new Set(latest.map(q=>q.id));for(const id of planErrors.keys())if(!activeIds.has(id))planErrors.delete(id);
+   for(const q of latest){
+    if(q.error){planNotice=q.date+' · '+q.error;continue;}
+    const {id,x,date}=q;
+    if(ctx.remote.aiPlannerReceipts?.[id]){planErrors.delete(id);continue;}
+    if(x.status!=='pending_application')continue;
+    if(planErrors.has(id)&&!force)continue;
+    try{
+     // Preflight validation is pure: revision, draft, protection, time, overlaps and cap.
+     iqAIApply(ctx.remote,x,id);
+    }catch(e){planErrors.set(id,e.message);planNotice=date+' · '+e.message;continue;}
+    try{
+     await IQRA_LIVE.aiApply(x,id);
+     planErrors.delete(id);planNotice='Applied and synced: '+date;
+     // Refresh the snapshot from the committed revision in this same tick.
+     ctx=IQRA_LIVE.aiContext();if(!ctx||ctx.pending)return;
+    }catch(e){
+     const fresh=IQRA_LIVE.aiContext();
+     if(fresh?.remote?.aiPlannerReceipts?.[id]){planErrors.delete(id);planNotice='Applied and synced: '+date;ctx=fresh;}
+     else{planErrors.set(id,e.message);planNotice=date+' · '+e.message;}
+     // Do not fall back to an older proposal or silently retry a failed transaction.
+     break;
+    }
+   }
+  }
+  ctx=IQRA_LIVE.aiContext();if(!ctx||ctx.pending)return;
+  try{if(await IQRA_LIVE.aiImportReports(reports)){notice='Test reports imported into Tests & Mistakes.';ctx=IQRA_LIVE.aiContext();if(!ctx||ctx.pending)return}}catch(e){notice='Native report import failed: '+(e.code||e.message);}
+  let snap=iqAISnapshot(ctx.remote),key=snap.date+'|'+snap.sourceRevision;if(!force&&key===last)return;
+  let ref=ctx.db.ref('iqra_planner_snapshot');let result=await ref.transaction(old=>{if(old&&(Number(old.sourceRevision)>snap.sourceRevision||String(old.date)>snap.date))return;return {...snap,sharedAt:firebase.database.ServerValue.TIMESTAMP}},undefined,false);
+  if(result.committed){last=key;notice='Planner snapshot shared · '+snap.date}else notice='A newer snapshot already exists.';
+ }catch(e){notice='AI sync unavailable: '+(e.code||e.message);if(!planNotice)planNotice=notice;}
+ finally{busy=false;render()}
+}
 btn.onclick=()=>{dlg.showModal();render();tick(true)};iqAdaptiveLoop(()=>tick(),5000,30000);return {tick,nativeDetails,report:id=>reports[id]};})();
 
 
