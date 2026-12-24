@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+const dialog=html.slice(html.indexOf('function iqChooseCopy'),html.indexOf('function iqSummary'));
+let buttons=[];
+const document={body:{append(){}},createElement(tag){
+ const el={style:{},dataset:{},setAttribute(){},append(){},showModal(){},remove(){},close(){this.onclose()},querySelector(){},scrollIntoView(){}};
+ if(tag==='button')buttons.push(el);
+ return el;
+}};
+const ctx={document,iqSummary:v=>v};
+vm.runInNewContext(dialog,ctx);
+const choose=()=>{buttons=[];return ctx.iqChooseCopy([['CLOUD','40 lectures'],['LOCAL','0 lectures']],1)};
+let p=choose();
+assert.match(buttons[0].textContent,/Use Cloud\n40 lectures/);
+buttons[0].onclick();assert.equal(await p,'CLOUD');
+p=choose();buttons[2].onclick();assert.equal(await p,null);
+p=choose();buttons[1].onclick();assert.match(buttons[3].textContent,/Confirm replacement/);buttons[3].onclick();assert.equal(await p,'LOCAL');
+console.log('Cloud selection, cancellation and replacement confirmation passed');

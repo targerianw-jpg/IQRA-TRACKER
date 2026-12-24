@@ -94,6 +94,40 @@ function iqBotSwitch(raw,target,fromDate){
 
 function iqCompare(a,b){return iqDiff(iqHydrate(a),iqHydrate(b)).length===0}
 function iqExact(a,b){if(a===b)return true;if(a==null||b==null||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;const ak=Object.keys(a),bk=Object.keys(b);return ak.length===bk.length&&ak.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&iqExact(a[k],b[k]))}
+function iqChooseCopy(existing,pendingCount){
+ return new Promise(resolve=>{
+   const dialog=document.createElement('dialog');
+   dialog.id='iq-copy-dialog';
+   dialog.setAttribute('aria-labelledby','iq-copy-heading');
+   dialog.style.cssText='margin:auto;width:min(440px,92vw);max-height:90dvh;overflow:auto;border:1px solid #8f743e;border-radius:18px;background:#14130f;color:#f5efdf;padding:22px;font:15px/1.55 system-ui;box-shadow:0 18px 80px #000c';
+   const add=(tag,text)=>{
+     const el=document.createElement(tag);el.textContent=text;dialog.append(el);return el;
+   };
+   const title=add('h2','Choose your IQRA progress');
+   title.id='iq-copy-heading';title.style.cssText='margin:0 0 10px;color:#efcb83;font-size:21px';
+   add('p','Saved copies differ. Using Cloud loads your Firebase progress here. This device’s previous copy and '+pendingCount+' queued edits are retained in the recovery backup.');
+   const names={CLOUD:'Cloud',ACCOUNT:'Previous account',LOCAL:'This device'};
+   const button=(text,action,primary=false)=>{
+     const b=add('button',text);b.type='button';
+     b.style.cssText='display:block;width:100%;padding:11px;margin:10px 0;border:1px solid #927849;border-radius:10px;cursor:pointer;text-align:left;font:inherit;white-space:pre-line;background:'+(primary?'#e6c17b;color:#191508':'#242119;color:#fff1d5');
+     b.onclick=action;return b;
+   };
+   let selected=null;
+   const finish=k=>{selected=k;dialog.close()};
+   dialog.onclose=()=>{dialog.remove();resolve(selected)};
+   for(const [key,value] of existing){
+     button('Use '+names[key]+'\n'+iqSummary(value),()=>{
+       if(key==='CLOUD')return finish(key);
+       if(dialog.querySelector('[data-confirm]'))return;
+       const confirmButton=button('Replace cloud progress with '+names[key]+'? Confirm replacement',()=>finish(key));
+       confirmButton.dataset.confirm='yes';
+       confirmButton.scrollIntoView({block:'nearest'});
+     },key==='CLOUD');
+   }
+   button('Cancel and keep sync paused',()=>finish(null));
+   document.body.append(dialog);dialog.showModal();
+ });
+}
 function iqSummary(s){if(!iqValid(s))return 'no saved data';s=iqBotView(s);let lectures=0,dpp=0,notes=0;for(let c of s.chapters){lectures+=Array.isArray(c.lectures)?c.lectures.filter(l=>l?.done).length:Number(c.completedLectures)||0;dpp+=Array.isArray(c.lectures)?c.lectures.filter(l=>l?.dppDone).length:Number(c.dppsSolved)||0;notes+=Array.isArray(c.lectures)?c.lectures.filter(l=>l?.notesDone).length:Number(c.notesCompleted)||0}return `${lectures} lectures, ${dpp} DPPs, ${notes} notes, ${Object.keys(s.testResults||{}).length} test results`}
 const iqClone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
 const iqEqual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -132,7 +166,7 @@ const IQRA_LIVE=(()=>{
    if(ops.length){let j={writer,seq:++seq,at:Date.now(),owner:user?.uid||link()?.uid||null,ops};localStorage.setItem(IQRA_J+writer+'_'+seq,JSON.stringify(j));latest=iqApply(latest,ops);}
    latest=iqCounters(latest);latest.stateMeta={...latest.stateMeta,updatedAt:Math.max(Number(latest.stateMeta?.updatedAt)||0,Date.now())};localStorage.setItem(IQRA_KEY,JSON.stringify(latest));if(ops.length){if(ready)report(connected?'Saving changes…':'Offline · changes queued');flush()}return latest;
  }
- function clearConnection(){for(let f of off.splice(0))try{f()}catch{};ref=null;remote=null;ready=false;connected=false;paused=false;initializing=false;busy=false;}
+ function clearConnection(){document.getElementById("iq-copy-dialog")?.close();for(let f of off.splice(0))try{f()}catch{};ref=null;remote=null;ready=false;connected=false;paused=false;initializing=false;busy=false;}
  function backup(){let s=localStorage.getItem(IQRA_KEY);if(s)localStorage.setItem(IQRA_KEY+'_sync_recovery',s)}
  async function accept(s){
   if(!user||paused)return;
@@ -156,11 +190,20 @@ const IQRA_LIVE=(()=>{
     if(conflict){
      backup();
      localStorage.setItem(IQRA_BACKUP,JSON.stringify({savedAt:new Date().toISOString(),legacy:s,previousAccount:previous,device:local,pending:jobs}));
-     const labels=existing.map(([k,v])=>`${k}: ${iqSummary(v)}`).join('\n');
-     choice=prompt('IQRA one-time sync setup: saved copies differ. Backups are retained.\n'+labels+'\nType '+existing.map(([k])=>k).join(' or ')+' to choose the starting copy. Cancel pauses sync without changing cloud data. Default CLOUD means the original database.');
-     choice=choice?.trim().toUpperCase();
-     if(!existing.some(([k])=>k===choice)){paused=true;report('Sync paused · click Sync / resolve');return}
-     if(choice!=='CLOUD'&&iqValid(s)&&!confirm('Use '+choice+' instead of the original cloud progress? The original cloud copy will be backed up first.')){paused=true;report('Sync paused · click Sync / resolve');return}
+     report('Choose a saved copy · sync paused');
+     choice=await iqChooseCopy(existing,jobs.length);
+     if(r!==ref||owner!==user?.uid)return;
+     if(!choice){paused=true;report('Sync paused · click Sync / resolve');return}
+     // A value event may arrive while the dialog is open. Never act on a stale choice.
+     const fresh=(await r.once('value')).val();
+     if(r!==ref||owner!==user?.uid)return;
+     if(!iqExact(s,fresh)||!iqExact(local,iqRead(IQRA_KEY))||!iqExact(jobs,entries().filter(relevant))){
+       paused=true;report('Saved copies changed · click Sync / resolve to compare again');return
+     }
+     const recovery=iqRead(IQRA_BACKUP);
+     if(!iqExact(recovery?.device,local)||!iqExact(recovery?.pending,jobs)||!iqExact(recovery?.legacy,s)){
+       paused=true;report('Recovery copy unavailable · sync paused');return
+     }
     }
     let selected=candidates[choice];if(!iqValid(selected))selected=scope?.debug?.state;
     if(!iqValid(selected)){paused=true;report('No valid progress to initialize · import backup');return}
