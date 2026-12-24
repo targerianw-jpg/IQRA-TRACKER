@@ -31,3 +31,7 @@ assert.ok(plan.some(b=>b.startTime==='17:15'&&b.endTime==='18:45'));
 assert.ok(plan.some(b=>b.title==='Fajr'));
 assert.equal(context.iqStudyMinutes(plan),120);
 console.log('Web checklist, fixed times, repeated carry-over and Night Planner passed');
+
+const prayer={id:'prayer',title:'Dhuhr',subject:'Salah',start:'08:15',end:'08:30'};
+assert.equal(context.iqPlanProblems([rows[0],prayer]).length,0);
+assert.ok(context.iqPlanProblems([{...rows[4],start:'08:00'},prayer]).length);
